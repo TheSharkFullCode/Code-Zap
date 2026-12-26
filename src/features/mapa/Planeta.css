@@ -14,3 +14,4 @@
 .planeta-cuerpo { transition: scale 0.45s cubic-bezier(0.2, 1.6, 0.4, 1), filter 0.35s ease; }
 .planeta:is(:hover, :focus-visible) .planeta-cuerpo { scale: 1.16; }
 .planeta:active .planeta-cuerpo { scale: 1.08; }
+.planeta:is(:hover, :focus-visible) .planeta-cuerpo { filter: brightness(1.18) saturate(1.2) drop-shadow(0 0 22px var(--acento)); }
