@@ -1,0 +1,46 @@
+// Efectos de sonido del juego, creados con código (no hay archivos de audio).
+import { abrirAudio, silenciar } from './contexto'
+import { golpear, tocar } from './notas'
+
+type Salida = NonNullable<ReturnType<typeof abrirAudio>>
+
+const melodia = (s: Salida, t: number, notas: number[], paso: number, dura: number) =>
+  notas.forEach((frecuencia, i) => tocar(s, 'efectos', t + i * paso, { frecuencia, onda: 'square', volumen: 0.22, dura, filtro: 3200 }))
+
+const EFECTOS = {
+  disparo: (s: Salida, t: number) =>
+    tocar(s, 'efectos', t, { frecuencia: 1500 + Math.random() * 300, hasta: 320, onda: 'sawtooth', volumen: 0.13, dura: 0.09, filtro: 4200 }),
+  explosion: (s: Salida, t: number) => {
+    golpear(s, 'efectos', t, { volumen: 0.75, dura: 0.55, filtro: 3200, hasta: 90 })
+    tocar(s, 'efectos', t, { frecuencia: 170, hasta: 38, onda: 'sine', volumen: 0.7, dura: 0.4 })
+  },
+  fallo: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 150, hasta: 95, onda: 'square', volumen: 0.2, dura: 0.16, filtro: 900 }),
+  escudo: (s: Salida, t: number) => {
+    tocar(s, 'efectos', t, { frecuencia: 900, hasta: 110, onda: 'triangle', volumen: 0.5, dura: 0.6 })
+    golpear(s, 'efectos', t, { volumen: 0.35, dura: 0.35, filtro: 2600, tipo: 'bandpass' })
+  },
+  ciudad: (s: Salida, t: number) => {
+    golpear(s, 'efectos', t, { volumen: 1, dura: 1.3, filtro: 1800, hasta: 45 })
+    tocar(s, 'efectos', t, { frecuencia: 110, hasta: 26, onda: 'sine', volumen: 0.95, dura: 1.1 })
+  },
+  alarma: (s: Salida, t: number) => [0, 0.17].forEach((pausa) =>
+    tocar(s, 'efectos', t + pausa, { frecuencia: 720, hasta: 980, onda: 'square', volumen: 0.14, dura: 0.13, filtro: 2400 })),
+  combo: (s: Salida, t: number) => melodia(s, t, [523, 659, 784, 1047], 0.06, 0.13),
+  onda: (s: Salida, t: number) => {
+    tocar(s, 'efectos', t, { frecuencia: 70, hasta: 900, onda: 'sawtooth', volumen: 0.45, dura: 0.65, filtro: 1800 })
+    golpear(s, 'efectos', t, { volumen: 0.5, dura: 0.7, filtro: 300, hasta: 5000 })
+  },
+  cuenta: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 440, onda: 'square', volumen: 0.2, dura: 0.14, filtro: 2000 }),
+  salida: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 880, onda: 'square', volumen: 0.25, dura: 0.35, filtro: 3000 }),
+  victoria: (s: Salida, t: number) => melodia(s, t, [523, 523, 659, 784, 1047, 1319, 1568], 0.12, 0.3),
+  derrota: (s: Salida, t: number) => melodia(s, t, [392, 349, 311, 233], 0.22, 0.4),
+} as const
+
+export type NombreEfecto = keyof typeof EFECTOS
+
+export function sonar(nombre: NombreEfecto): void {
+  const salida = abrirAudio()
+  if (salida) EFECTOS[nombre](salida, salida.ctx.currentTime)
+}
+
+export const silenciarEfectos = (mudo: boolean): void => silenciar('efectos', mudo)

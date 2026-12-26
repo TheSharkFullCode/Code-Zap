@@ -1,0 +1,47 @@
+// Piezas básicas de sonido: una nota y un golpe de ruido.
+import type { abrirAudio } from './contexto'
+
+type Salida = NonNullable<ReturnType<typeof abrirAudio>>
+type Canal = 'musica' | 'efectos'
+
+export interface Nota { frecuencia: number; hasta?: number; onda: OscillatorType; volumen: number; dura: number; filtro?: number }
+export interface Golpe { volumen: number; dura: number; filtro: number; hasta?: number; tipo?: BiquadFilterType }
+
+function envolver(s: Salida, canal: Canal, cuando: number, volumen: number, dura: number): GainNode {
+  const nodo = s.ctx.createGain()
+  nodo.gain.setValueAtTime(0.0001, cuando)
+  nodo.gain.exponentialRampToValueAtTime(volumen, cuando + 0.006)
+  nodo.gain.exponentialRampToValueAtTime(0.0001, cuando + dura)
+  nodo.connect(s[canal])
+  return nodo
+}
+
+function filtrar(s: Salida, destino: AudioNode, tipo: BiquadFilterType, frecuencia: number): BiquadFilterNode {
+  const filtro = s.ctx.createBiquadFilter()
+  filtro.type = tipo
+  filtro.frequency.value = frecuencia
+  filtro.connect(destino)
+  return filtro
+}
+
+export function tocar(s: Salida, canal: Canal, cuando: number, nota: Nota): void {
+  const oscilador = s.ctx.createOscillator()
+  oscilador.type = nota.onda
+  oscilador.frequency.setValueAtTime(nota.frecuencia, cuando)
+  if (nota.hasta) oscilador.frequency.exponentialRampToValueAtTime(nota.hasta, cuando + nota.dura)
+  const volumen = envolver(s, canal, cuando, nota.volumen, nota.dura)
+  oscilador.connect(nota.filtro ? filtrar(s, volumen, 'lowpass', nota.filtro) : volumen)
+  oscilador.start(cuando)
+  oscilador.stop(cuando + nota.dura + 0.02)
+}
+
+export function golpear(s: Salida, canal: Canal, cuando: number, golpe: Golpe): void {
+  const fuente = s.ctx.createBufferSource()
+  fuente.buffer = s.ruido
+  const filtro = filtrar(s, envolver(s, canal, cuando, golpe.volumen, golpe.dura), golpe.tipo ?? 'lowpass', golpe.filtro)
+  filtro.frequency.setValueAtTime(golpe.filtro, cuando)
+  if (golpe.hasta) filtro.frequency.exponentialRampToValueAtTime(golpe.hasta, cuando + golpe.dura)
+  fuente.connect(filtro)
+  fuente.start(cuando, Math.random() * 0.4)
+  fuente.stop(cuando + golpe.dura + 0.02)
+}
