@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest'
+import { DIFICULTADES, MOTOR } from '../../data/ajustes'
+import { MUNDOS } from '../../data/mundos'
+import { crearAzar } from '../azar'
+import { trocear } from '../trocear'
+import { avanzar } from './avanzar'
+import { crearBatalla } from './crear'
+import { lanzarOnda, letraSiguiente, soltar, teclear } from './teclear'
+import type { Batalla } from './tipos'
+
+const nueva = (codigo = 'const total = 10', azar = () => 0): Batalla => {
+  const b = crearBatalla(trocear([[codigo, '']]), DIFICULTADES.cadete, false, azar)
+  avanzar(b, MOTOR.cuentaAtras)
+  avanzar(b, 0.01)
+  return b
+}
+
+/** Un jugador robot que escribe a un ritmo fijo y sin fallar. */
+function jugar(b: Batalla, ppm: number): void {
+  const paso = 0.05
+  let turno = 0
+  for (let t = 0; t < 3600 && (b.fase === 'cuenta' || b.fase === 'jugando'); t += paso) {
+    avanzar(b, paso)
+    turno += (ppm * 5) / 60 * paso
+    while (turno >= 1) {
+      turno--
+      const letra = letraSiguiente(b)
+      if (letra) teclear(b, letra)
+    }
+  }
+}
+
+describe('motor', () => {
+  it('no acepta teclas durante la cuenta atrás', () => {
+    const b = crearBatalla(trocear([['const a = 1', '']]), DIFICULTADES.cadete)
+    expect(teclear(b, 'c')).toEqual([])
+  })
+  it('destruye un cometa al escribirlo entero', () => {
+    const b = nueva()
+    const sucesos = [...'const'].flatMap((letra) => teclear(b, letra))
+    expect(sucesos.at(-1)?.tipo).toBe('destruido')
+    expect(b.estados[0]).toBe('hecha')
+    expect(b.puntos).toBeGreaterThan(0)
+  })
+  it('un fallo rompe el combo, cuenta la tecla esperada y no baja de 0 puntos', () => {
+    const b = nueva()
+    teclear(b, 'c')
+    expect(teclear(b, 'x')).toEqual([{ tipo: 'fallo', esperada: 'o' }])
+    expect([b.combo, b.fallos, b.puntos]).toEqual([0, 1, 0])
+  })
+  it('el primer impacto quita el escudo y el segundo destruye la ciudad', () => {
+    const b = nueva('const')
+    b.cometas[0].y = 0.9999
+    expect(avanzar(b, 0.1).some((s) => s.tipo === 'escudo')).toBe(true)
+    avanzar(b, 0.4)
+    avanzar(b, 0.4)
+    b.cometas[0].ciudad = 0
+    b.cometas[0].y = 0.9999
+    expect(avanzar(b, 0.1).some((s) => s.tipo === 'ciudad')).toBe(true)
+    expect(b.ciudades[0].viva).toBe(false)
+  })
+  it('el código perdido vuelve a caer hasta que se escribe', () => {
+    const b = nueva('const')
+    b.cometas[0].y = 0.9999
+    avanzar(b, 0.1)
+    expect([b.fase, b.estados[0], b.perdidas]).toEqual(['jugando', 'perdida', 1])
+    avanzar(b, 0.4)
+    avanzar(b, 0.4)
+    for (const letra of 'const') teclear(b, letra)
+    expect(avanzar(b, 0.01).at(-1)?.tipo).toBe('victoria')
+  })
+  it('caer sobre una ciudad en ruinas también avisa', () => {
+    const b = nueva()
+    b.ciudades[b.cometas[0].ciudad] = { viva: false, escudo: false }
+    b.cometas[0].y = 0.9999
+    expect(avanzar(b, 0.1)[0].tipo).toBe('ruina')
+  })
+  it('sin ciudades hay derrota', () => {
+    const b = nueva()
+    b.ciudades.forEach((c) => { c.viva = false })
+    expect(avanzar(b, 0.01).at(-1)?.tipo).toBe('derrota')
+  })
+  it('no castiga las teclas que sobran al perder el cometa que escribías', () => {
+    const b = nueva()
+    teclear(b, 'c')
+    b.cometas[0].y = 0.9999
+    avanzar(b, 0.05)
+    avanzar(b, 0.4)
+    teclear(b, 'z')
+    expect(b.fallos).toBe(0)
+  })
+  it('soltar deja elegir otro cometa', () => {
+    const b = nueva()
+    teclear(b, 'c')
+    soltar(b)
+    expect([b.objetivo, b.cometas[0].escrito]).toEqual([null, 0])
+    expect([b.aciertos, b.combo]).toEqual([0, 0])
+  })
+  it('la onda solo sale con la energía llena y sube los cometas', () => {
+    const b = nueva()
+    b.cometas[0].y = 0.7
+    expect(lanzarOnda(b)).toEqual([])
+    b.energia = MOTOR.energiaMax
+    expect(lanzarOnda(b)).toEqual([{ tipo: 'onda' }])
+    expect(b.cometas[0].y).toBeCloseTo(0.3)
+  })
+  it.each(Object.entries(DIFICULTADES))('todos los niveles se ganan escribiendo al ritmo de %s', (_, dificultad) => {
+    for (const nivel of MUNDOS.flatMap((m) => m.niveles)) {
+      for (let semilla = 1; semilla <= 20; semilla++) {
+        const b = crearBatalla(trocear(nivel.lineas), dificultad, nivel.jefe, crearAzar(semilla))
+        jugar(b, dificultad.ppm)
+        expect(b.fase, `${nivel.id} ${semilla}`).toBe('victoria')
+      }
+    }
+  })
+  it('quien no escribe pierde en todos los niveles', () => {
+    for (const nivel of MUNDOS.flatMap((m) => m.niveles)) {
+      const b = crearBatalla(trocear(nivel.lineas), DIFICULTADES.cadete, nivel.jefe)
+      jugar(b, 0)
+      expect(b.fase, nivel.id).toBe('derrota')
+    }
+  })
+})

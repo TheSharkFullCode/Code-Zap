@@ -1,0 +1,70 @@
+// Tipos del dominio: contenido (mundos y niveles) y progreso guardado.
+export type Tema = 'hielo' | 'selva' | 'dorado' | 'tecno' | 'volcan'
+export type IdDificultad = 'cadete' | 'piloto' | 'comandante'
+export type TipoPieza = 'palabra' | 'etiqueta' | 'funcion' | 'texto' | 'numero' | 'nombre' | 'simbolo'
+
+/** Una línea de código y su explicación. */
+export type Linea = readonly [codigo: string, explicacion: string]
+
+export interface Nivel {
+  id: string
+  titulo: string
+  /** Qué es el concepto, en corto. */
+  concepto: string
+  /** Página oficial de donde sale el concepto. */
+  fuente: string
+  lineas: readonly Linea[]
+  /** Lo que sale por consola al ejecutarlo (un test lo comprueba). */
+  salida?: readonly string[]
+  /** Lo que se ve en pantalla, en los niveles de React. */
+  resultado?: string
+  jefe?: boolean
+}
+
+export interface Mundo {
+  id: string
+  nombre: string
+  resumen: string
+  icono: string
+  tema: Tema
+  niveles: readonly Nivel[]
+}
+
+export interface Pieza {
+  id: number
+  texto: string
+  linea: number
+  /** Lo que va delante al reconstruir la línea: sangría, espacio o nada. */
+  antes: string
+  tipo: TipoPieza
+}
+
+export interface Marca {
+  estrellas: number
+  puntos: number
+  ppm: number
+  precision: number
+}
+
+export interface DatoTecla { bien: number; mal: number }
+
+export interface Progreso {
+  version: 1
+  marcas: Record<string, Marca>
+  teclas: Record<string, DatoTecla>
+  dificultad: IdDificultad
+  musica: boolean
+  efectos: boolean
+  teclado: boolean
+}
+
+export interface Resumen {
+  victoria: boolean
+  puntos: number
+  ppm: number
+  precision: number
+  comboMax: number
+  ciudadesVivas: number
+  estrellas: number
+  perdidas: number
+}

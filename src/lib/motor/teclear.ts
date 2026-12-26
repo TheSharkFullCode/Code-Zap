@@ -1,0 +1,70 @@
+// Resuelve cada tecla: elige cometa, dispara, destruye o cuenta el fallo.
+import { MOTOR, PUNTOS } from '../../data/ajustes'
+import { multiplicador, puntosCometa } from '../puntos'
+import type { Batalla, Cometa, Suceso } from './tipos'
+
+const masBajo = (cometas: Cometa[]): Cometa | undefined =>
+  cometas.reduce<Cometa | undefined>((bajo, c) => (!bajo || c.y > bajo.y ? c : bajo), undefined)
+
+export function cometaObjetivo(b: Batalla): Cometa | undefined {
+  return b.cometas.find((cometa) => cometa.pieza.id === b.objetivo)
+}
+
+/** La letra que toca ahora: la del cometa elegido o, si no hay, la del más bajo. */
+export function letraSiguiente(b: Batalla): string | null {
+  const cometa = cometaObjetivo(b) ?? masBajo(b.cometas)
+  return cometa ? cometa.pieza.texto[cometa.escrito] : null
+}
+
+function fallar(b: Batalla): Suceso[] {
+  b.fallos++
+  b.combo = 0
+  b.puntos = Math.max(0, b.puntos - PUNTOS.fallo)
+  return [{ tipo: 'fallo', esperada: letraSiguiente(b) }]
+}
+
+function destruir(b: Batalla, cometa: Cometa): Suceso {
+  const puntos = puntosCometa(cometa.pieza.texto.length, 1 - cometa.y, b.combo, b.dificultad.bonus)
+  b.puntos += puntos
+  b.energia = Math.min(MOTOR.energiaMax, b.energia + MOTOR.energiaPorCometa)
+  b.estados[cometa.pieza.id] = 'hecha'
+  b.cometas = b.cometas.filter((otro) => otro !== cometa)
+  b.objetivo = null
+  return { tipo: 'destruido', cometa, puntos }
+}
+
+export function teclear(b: Batalla, letra: string): Suceso[] {
+  if (b.fase !== 'jugando' || b.cometas.length === 0) return []
+  const cometa = cometaObjetivo(b) ?? masBajo(b.cometas.filter((c) => c.pieza.texto[0] === letra))
+  if (!cometa || cometa.pieza.texto[cometa.escrito] !== letra) return b.gracia > 0 ? [] : fallar(b)
+
+  const antes = multiplicador(b.combo)
+  b.objetivo = cometa.pieza.id
+  cometa.escrito++
+  b.aciertos++
+  b.combo++
+  b.comboMax = Math.max(b.comboMax, b.combo)
+  const sucesos: Suceso[] = [{ tipo: 'acierto', cometa, letra }]
+  if (multiplicador(b.combo) > antes) sucesos.push({ tipo: 'combo', por: multiplicador(b.combo) })
+  if (cometa.escrito === cometa.pieza.texto.length) sucesos.push(destruir(b, cometa))
+  return sucesos
+}
+
+/** Suelta el cometa elegido. Lo escrito a medias deja de contar: si no, se podría inflar el combo sin avanzar. */
+export function soltar(b: Batalla): void {
+  const cometa = cometaObjetivo(b)
+  if (cometa) {
+    b.aciertos -= cometa.escrito
+    b.combo = Math.max(0, b.combo - cometa.escrito)
+    cometa.escrito = 0
+  }
+  b.objetivo = null
+}
+
+/** Gasta la energía y empuja todos los cometas hacia arriba. */
+export function lanzarOnda(b: Batalla): Suceso[] {
+  if (b.fase !== 'jugando' || b.energia < MOTOR.energiaMax || b.cometas.length === 0) return []
+  b.energia = 0
+  for (const cometa of b.cometas) cometa.y = Math.max(0, cometa.y - MOTOR.empujeOnda)
+  return [{ tipo: 'onda' }]
+}
