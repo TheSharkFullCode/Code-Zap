@@ -17,3 +17,4 @@
 | 2026-12-26 | T-13 | Portada: tras dos ventiscas deja de nevar poco a poco, para y vuelve a empezar |
 | 2026-12-26 | T-14 | Portada: más rato sin nieve, arranque más lento y cada vuelta con duración distinta |
 | 2026-12-26 | T-15 | Mapa vivo: planetas sueltos con hover, giro 3D, luz, partículas propias, cielo con estrellas y ruta que se enciende |
+| 2026-12-26 | T-16 | Reto de memoria y explicación de cada línea. Proyecto finalizado (v1.8) |

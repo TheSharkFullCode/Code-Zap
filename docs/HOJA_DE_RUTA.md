@@ -14,10 +14,12 @@
 - Modo solo palabras, cometas en grupo, rayo en cadena y gestos de Titán
 - Villano con gestos y asteroides gigantes con el código de cada desafío
 - 30 canciones, planetas al azar y ventisca en la portada
+- Mapa con planetas vivos
+- Reto de memoria y explicación de cada línea
 - Documentación y pruebas
 
-## 🔜 Siguiente
-- Ajustar la dificultad después de jugarlo
+## 🏁 Estado
+**Proyecto finalizado** el 26 de diciembre de 2026 (v1.8). Lo de abajo son ideas, no tareas.
 
 ## 💡 Ideas, sin decidir
 - Guardar el progreso en Supabase

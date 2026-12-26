@@ -3,7 +3,7 @@
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏆 &nbsp; ✨</p>
 
 ## 📍 Estado
-v1.7 jugable: en cada desafío el villano lanza el código del nivel en dos o tres asteroides gigantes, ventisca de nieve en la portada, villano de lava que mueve los brazos, ruge y lanza asteroides gigantes con funciones completas, batalla a pantalla completa con código y teclado en una franja pequeña, tres formas de escribir (minúsculas, con mayúsculas, código completo), solo vocabulario de programación, cometas desde todo el cielo en grupos de hasta cinco, 30 canciones (una por nivel, elegibles y con favoritas), 15 planetas que cambian al azar, palabras fáciles mezcladas en todos los modos, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
+**Finalizado (v1.8).** Reto de memoria con huecos y explicación de cada línea al completarla. Además, en cada desafío el villano lanza el código del nivel en dos o tres asteroides gigantes, ventisca de nieve en la portada, villano de lava que mueve los brazos, ruge y lanza asteroides gigantes con funciones completas, batalla a pantalla completa con código y teclado en una franja pequeña, tres formas de escribir (minúsculas, con mayúsculas, código completo), solo vocabulario de programación, cometas desde todo el cielo en grupos de hasta cinco, 30 canciones (una por nivel, elegibles y con favoritas), 15 planetas que cambian al azar, palabras fáciles mezcladas en todos los modos, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
 
 ## ✨ Qué es
 Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y React.
@@ -25,6 +25,8 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | villano: gestos, furia, vida | `render/jefe.ts`, `FURIAS` en `src/data/ajustes.ts` | niveles de jefe y supervivencia |
 | cómo se monta un desafío: qué cometas caen y en cuántas partes va el código | `src/lib/desafio.ts`, `DESAFIO` en `src/data/ajustes.ts` | todos los niveles |
 | asteroides gigantes de supervivencia: qué código llevan | `src/data/megas.ts` | supervivencia |
+| reto de memoria: qué se esconde | `src/lib/memoria.ts`, `MEMORIA` en `src/data/ajustes.ts` | desafíos, motor y cartel |
+| explicación al completar una línea | `notaDe` en `src/lib/megas.ts`, `pintarNota` en `render/libreto.ts` | batalla |
 | nieve de la portada: velocidad y copos | `src/features/inicio/Nieve.tsx` | portada |
 | nieve de la portada: cuánto dura la calma, la ventisca y el rato sin nevar | `FASES` en `src/features/inicio/ventisca.ts` | portada |
 | asteroide gigante: reglas, tiempo, daño | `src/lib/megas.ts`, `src/lib/motor/grupos.ts`, `MEGA` en `src/data/ajustes.ts` | motor |
@@ -91,6 +93,8 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | En los desafíos caen como mucho 8 piezas distintas por parte y el resto se escribe en el gigante | Para no escribir el programa dos veces |
 | 2026-12-26 | El superdisparo le completa una línea al gigante en vez de destruirlo | Destruirlo se saltaba el ejercicio |
 | 2026-12-26 | En un gigante, el espacio entre palabras no cuenta como fallo y Enter al acabar una línea no gasta el superdisparo | Son el gesto natural y gastaban el superdisparo o contaban como fallo |
+| 2026-12-26 | El reto de memoria tiene su medalla 🧠 y no cambia estrellas ni récord | Es otra prueba, no una forma de subir la marca |
+| 2026-12-26 | Tras dos fallos en una letra escondida, se enseña | Que nadie se quede atascado |
 | 2026-12-26 | Cada letra bien escrita da energía | Para que el superdisparo llegue aunque se escriba despacio |
 | 2026-12-26 | Los destellos se encienden y apagan con el botón ✨, no con el ajuste del sistema | Si Windows tenía las animaciones apagadas, no se veían |
 | 2026-12-26 | El superdisparo sustituye a la onda de choque | Oscar quiere un disparo que lo destruya todo |

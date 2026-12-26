@@ -16,6 +16,8 @@ Un juego de defensa espacial para ganar velocidad escribiendo **código de verda
 - Cada tecla correcta dispara. La última destruye el cometa y su trozo encaja en el programa.
 - El primer impacto rompe el escudo de la ciudad. El segundo la destruye. Sin ciudades, se pierde.
 - Cada desafío va en **dos o tres partes**: primero caen piezas sueltas y luego el **villano** lanza un asteroide gigante con esa parte del código entera. Al destruirlos todos, has construido el programa.
+- Al completar cada línea sale **qué hace**.
+- Al superar una misión se abre su **🧠 reto de memoria**: el mismo código con palabras que faltan. Tras dos fallos te enseña la letra.
 - El código que se pierde **vuelve a caer**: solo se gana construyéndolo todo. Un gigante vuelve por donde ibas.
 - El cometa **dorado** repara un escudo. Destruir uno en el último momento da puntos de más.
 - `Enter` suelta el **superdisparo** cuando la energía está llena: Titán despega, el tiempo se para y revientan todos los cometas a la vez. A un gigante le completa una línea.
