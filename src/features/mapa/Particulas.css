@@ -7,3 +7,7 @@
 /* Glaciar: nieve. */
 [data-tema='hielo'] .particulas i { top: 0; border-radius: 50%; background: #f2fbff; box-shadow: 0 0 8px var(--acento); animation-name: nevar; }
 @keyframes nevar { from { opacity: 0; transform: translateY(0); } 20%, 70% { opacity: 0.95; } to { opacity: 0; transform: translate(var(--desvio), 210px); } }
+
+/* Selva: hojas que suben dando vueltas. */
+[data-tema='selva'] .particulas i { bottom: 6%; border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #b8ffb0, #2fae5c); animation-name: brotar; }
+@keyframes brotar { from { opacity: 0; transform: translateY(0) rotate(0); } 25%, 65% { opacity: 1; } to { opacity: 0; transform: translate(var(--desvio), -210px) rotate(540deg); } }
