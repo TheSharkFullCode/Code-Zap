@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react'
 import { PLANETAS } from '../../data/imagenes'
 import type { Mundo } from '../../types/juego'
+import './Planeta.css'
 
 /** Ancho del botón, en tanto por ciento del mapa: algo más que la esfera. */
 const BOTON = 16

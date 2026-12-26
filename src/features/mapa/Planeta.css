@@ -1,0 +1,10 @@
+/* Los planetas del mapa y todo lo que hacen al pasar el ratón. */
+.planeta { position: absolute; left: var(--x); top: var(--y); width: 16%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: none; }
+.planeta-cuerpo { position: absolute; left: 50%; top: 50%; width: var(--dibujo); max-width: none; translate: -50% -50%; }
+.planeta-aro { position: absolute; inset: 0; border: 3px solid transparent; border-radius: 50%; transition: all var(--suave); }
+.planeta:hover .planeta-aro { border-color: var(--acento); }
+.planeta[aria-pressed='true'] .planeta-aro { border-color: var(--acento); box-shadow: 0 0 46px var(--acento), inset 0 0 30px var(--acento); animation: pulsar 1.6s ease infinite alternate; }
+.planeta-nombre { position: absolute; top: 101%; left: 50%; transform: translateX(-50%); display: grid; white-space: nowrap; font-weight: 700; text-shadow: 0 2px 10px var(--oscuro), 0 0 4px var(--oscuro); }
+.planeta[aria-pressed='true'] .planeta-nombre { color: var(--acento); }
+.planeta-nombre small { font-weight: 500; color: var(--texto); }
+@keyframes pulsar { to { transform: scale(1.06); } }
