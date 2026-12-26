@@ -1,6 +1,6 @@
-// Nieve de la portada: copos lentos que caen y se desvanecen y, cada cierto tiempo, una ventisca rápida.
+// Nieve de la portada: copos lentos que se desvanecen, ventiscas rápidas y, al rato, deja de nevar y vuelve a empezar.
 import { useEffect, useRef } from 'react'
-import { fuerzaVentisca } from './ventisca'
+import { cantidadNieve, fuerzaVentisca } from './ventisca'
 
 const COPOS = 190
 /** Píxeles por segundo de los copos de delante. Los del fondo van más despacio. */
@@ -42,6 +42,7 @@ export function Nieve() {
       antes = ahora
       t += dt
       const fuerza = fuerzaVentisca(t)
+      const nievan = cantidadNieve(t) * COPOS
       const { width: ancho, height: alto } = lienzo
       ctx.clearRect(0, 0, ancho, alto)
       ctx.strokeStyle = '#f2f8ff'
@@ -54,7 +55,12 @@ export function Nieve() {
         copo.x += vx * dt
         copo.y += vy * dt
         copo.edad += dt / copo.vida
-        if (copo.edad >= 1 || copo.y > alto + MARGEN) copos[i] = nuevoCopo()
+        if (copo.edad >= 1 || copo.y > alto + MARGEN) {
+          // Si está dejando de nevar, el copo deshecho espera hasta que vuelva a tocarle.
+          copo.edad = 1
+          if (i < nievan) copos[i] = nuevoCopo()
+          return
+        }
         if (copo.x > ancho + MARGEN) copo.x = -MARGEN
         const seVe = Math.max(0, Math.min(1, copo.edad / APARECE, (1 - copo.edad) / DESAPARECE))
         ctx.globalAlpha = seVe * (0.35 + copo.lejos * 0.55)
