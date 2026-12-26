@@ -30,6 +30,7 @@ export function Planeta({ mundo, numero, elegido, estrellas, alElegir }: Props) 
       <span className="planeta-flota"><img className="planeta-cuerpo" src={imagen} alt="" /></span>
       <span className="planeta-luz" aria-hidden="true" />
       <span className="planeta-aro" aria-hidden="true" />
+      <span className="planeta-ficha">{mundo.icono} {mundo.resumen}</span>
       <span className="planeta-nombre">{numero}. {mundo.nombre}<small>⭐ {estrellas}/{mundo.niveles.length * 3}</small></span>
     </button>
   )
