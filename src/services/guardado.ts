@@ -7,6 +7,7 @@ const CLAVE = 'code-zap:progreso'
 
 export const progresoVacio = (): Progreso => ({
   version: 1, marcas: {}, teclas: {}, dificultad: 'cadete', escritura: 'palabras', heroe: 'armadura', xp: 0, racha: { dias: 0, ultimo: '' }, musica: true, efectos: true, teclado: true,
+  destellos: true, mundos: 'azar', modoMusica: 'nivel', favoritas: [],
 })
 
 const esObjeto = (dato: unknown): dato is Record<string, unknown> => typeof dato === 'object' && dato !== null && !Array.isArray(dato)
@@ -29,7 +30,7 @@ export function interpretar(texto: string | null): Progreso {
   try {
     const dato: unknown = JSON.parse(texto ?? 'null')
     if (!esObjeto(dato) || dato.version !== 1) return vacio
-    const si = (campo: 'musica' | 'efectos' | 'teclado') => (typeof dato[campo] === 'boolean' ? dato[campo] : vacio[campo])
+    const si = (campo: 'musica' | 'efectos' | 'teclado' | 'destellos') => (typeof dato[campo] === 'boolean' ? dato[campo] : vacio[campo])
     const dificultad = String(dato.dificultad)
     const heroe = String(dato.heroe)
     return {
@@ -41,7 +42,10 @@ export function interpretar(texto: string | null): Progreso {
       heroe: Object.hasOwn(HEROES, heroe) ? (heroe as IdHeroe) : vacio.heroe,
       xp: typeof dato.xp === 'number' && Number.isFinite(dato.xp) && dato.xp > 0 ? Math.round(dato.xp) : 0,
       racha: leerRacha(dato.racha),
-      musica: si('musica'), efectos: si('efectos'), teclado: si('teclado'),
+      musica: si('musica'), efectos: si('efectos'), teclado: si('teclado'), destellos: si('destellos'),
+      mundos: dato.mundos === 'fijos' ? 'fijos' : 'azar',
+      modoMusica: dato.modoMusica === 'azar' || dato.modoMusica === 'favoritas' ? dato.modoMusica : 'nivel',
+      favoritas: Array.isArray(dato.favoritas) ? [...new Set(dato.favoritas.filter((id) => typeof id === 'string'))] : [],
     }
   } catch {
     return vacio

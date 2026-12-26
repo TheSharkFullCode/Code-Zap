@@ -4,7 +4,7 @@ import type { abrirAudio } from './contexto'
 type Salida = NonNullable<ReturnType<typeof abrirAudio>>
 type Canal = 'musica' | 'efectos'
 
-export interface Nota { frecuencia: number; hasta?: number; onda: OscillatorType; volumen: number; dura: number; filtro?: number; eco?: number; entrada?: number }
+export interface Nota { frecuencia: number; hasta?: number; onda: OscillatorType; volumen: number; dura: number; filtro?: number; eco?: number; entrada?: number; /** Cuánto tiembla la nota, en centésimas de semitono. */ vibrato?: number }
 export interface Golpe { volumen: number; dura: number; filtro: number; hasta?: number; tipo?: BiquadFilterType; eco?: number }
 
 function envolver(s: Salida, canal: Canal, cuando: number, volumen: number, dura: number, eco = 0, entrada = 0.006): GainNode {
@@ -29,11 +29,24 @@ function filtrar(s: Salida, destino: AudioNode, tipo: BiquadFilterType, frecuenc
   return filtro
 }
 
+const VIBRATO_HZ = 5.6
+
+function temblar(s: Salida, oscilador: OscillatorNode, cuando: number, cuanto: number, dura: number): void {
+  const onda = s.ctx.createOscillator()
+  const fuerza = s.ctx.createGain()
+  onda.frequency.value = VIBRATO_HZ
+  fuerza.gain.value = cuanto
+  onda.connect(fuerza).connect(oscilador.detune)
+  onda.start(cuando)
+  onda.stop(cuando + dura + 0.02)
+}
+
 export function tocar(s: Salida, canal: Canal, cuando: number, nota: Nota): void {
   const oscilador = s.ctx.createOscillator()
   oscilador.type = nota.onda
   oscilador.frequency.setValueAtTime(nota.frecuencia, cuando)
   if (nota.hasta) oscilador.frequency.exponentialRampToValueAtTime(nota.hasta, cuando + nota.dura)
+  if (nota.vibrato) temblar(s, oscilador, cuando, nota.vibrato, nota.dura)
   const volumen = envolver(s, canal, cuando, nota.volumen, nota.dura, nota.eco, nota.entrada)
   oscilador.connect(nota.filtro ? filtrar(s, volumen, 'lowpass', nota.filtro) : volumen)
   oscilador.start(cuando)

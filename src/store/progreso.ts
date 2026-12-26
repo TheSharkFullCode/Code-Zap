@@ -29,7 +29,12 @@ function suscribir(avisar: () => void): () => void {
 
 export const leerProgreso = (): Progreso => progreso
 export const useProgreso = (): Progreso => useSyncExternalStore(suscribir, leerProgreso)
-export const cambiarOpcion = (opcion: Partial<Pick<Progreso, 'dificultad' | 'escritura' | 'heroe' | 'musica' | 'efectos' | 'teclado'>>): void => cambiar(opcion)
+export const cambiarOpcion = (opcion: Partial<Pick<Progreso, 'dificultad' | 'escritura' | 'heroe' | 'musica' | 'efectos' | 'teclado' | 'destellos' | 'mundos' | 'modoMusica'>>): void => cambiar(opcion)
+
+export function alternarFavorita(id: string): void {
+  const { favoritas } = progreso
+  cambiar({ favoritas: favoritas.includes(id) ? favoritas.filter((otra) => otra !== id) : [...favoritas, id] })
+}
 
 /** Se queda con lo mejor de cada cifra. */
 export function mejorMarca(antes: Marca | undefined, ahora: Marca): Marca {

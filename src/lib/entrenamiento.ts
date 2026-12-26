@@ -31,7 +31,7 @@ export function teclasFlojas(teclas: Record<string, DatoTecla>, cuantas = 6): st
 /** Las piezas con más teclas flojas, sin repetir texto. Sin datos todavía, salen al azar. */
 export function crearEntrenamiento(todas: readonly Pieza[], teclas: Record<string, DatoTecla>, azar = Math.random, sinMayusculas = false): Pieza[] {
   const flojas = new Set(teclasFlojas(teclas))
-  const unicas = [...new Map(todas.map((pieza) => [pieza.texto, pieza])).values()]
+  const unicas = sinRepetir(todas)
   const peso = (texto: string) => [...texto].filter((letra) => flojas.has(letra) || (sinMayusculas && flojas.has(letra.toLowerCase()))).length / texto.length
   return unicas
     .map((pieza) => ({ pieza, orden: peso(pieza.texto) + azar() * 0.25 }))
@@ -40,9 +40,12 @@ export function crearEntrenamiento(todas: readonly Pieza[], teclas: Record<strin
     .map(({ pieza }, id) => ({ ...pieza, id, linea: id, antes: '', despues: undefined }))
 }
 
-/** Baraja todo el código y lo repite hasta tener de sobra. */
+const sinRepetir = (piezas: readonly Pieza[]): Pieza[] => [...new Map(piezas.map((pieza) => [pieza.texto, pieza])).values()]
+
+/** Baraja todas las palabras, sin repetir ninguna hasta que han salido todas. */
 export function crearSupervivencia(todas: readonly Pieza[], azar = Math.random): Pieza[] {
-  const barajar = () => todas.map((pieza) => ({ pieza, orden: azar() })).sort((a, b) => a.orden - b.orden).map(({ pieza }) => pieza)
+  const unicas = sinRepetir(todas)
+  const barajar = () => unicas.map((pieza) => ({ pieza, orden: azar() })).sort((a, b) => a.orden - b.orden).map(({ pieza }) => pieza)
   const piezas: Pieza[] = []
   while (todas.length > 0 && piezas.length < PIEZAS_SUPERVIVENCIA) piezas.push(...barajar())
   return piezas.slice(0, PIEZAS_SUPERVIVENCIA).map((pieza, id) => ({ ...pieza, id, linea: id, antes: '', despues: undefined }))

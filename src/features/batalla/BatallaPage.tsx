@@ -1,8 +1,11 @@
 // La pantalla de juego: marcador, escena, código y teclado.
 import { useRef } from 'react'
+import { Tocadiscos } from '../../components/Tocadiscos'
+import type { IdCancion } from '../../data/musica'
+import type { Paisaje } from '../../data/paisajes'
 import { useProgreso } from '../../store/progreso'
 import type { ModoBatalla } from '../../lib/motor/tipos'
-import type { Pieza, Resumen, Tema } from '../../types/juego'
+import type { Pieza, Resumen } from '../../types/juego'
 import { Marcador } from './components/Marcador'
 import { PanelCodigo } from './components/PanelCodigo'
 import { Teclado } from './components/Teclado'
@@ -12,7 +15,10 @@ import './Batalla.css'
 interface Props {
   titulo: string
   piezas: readonly Pieza[]
-  tema: Tema
+  paisaje: Paisaje
+  /** El planeta va cambiando durante la batalla. */
+  viaja: boolean
+  cancion: IdCancion
   modo: ModoBatalla
   lineas: readonly string[]
   alTerminar: (resumen: Resumen) => void
@@ -21,9 +27,9 @@ interface Props {
 
 const FINALES = { victoria: '¡Ciudad a salvo!', derrota: 'La ciudad ha caído' } as const
 
-export function BatallaPage({ titulo, piezas, tema, modo, lineas, alTerminar, alSalir }: Props) {
+export function BatallaPage({ titulo, piezas, paisaje, viaja, cancion, modo, lineas, alTerminar, alSalir }: Props) {
   const lienzoRef = useRef<HTMLCanvasElement>(null)
-  const { vista, pausa, lista, cambiarPausa, guardarTeclas } = useBatalla(lienzoRef, { piezas, tema, modo, alTerminar })
+  const { vista, pausa, lista, cambiarPausa, guardarTeclas } = useBatalla(lienzoRef, { piezas, paisaje, viaja, cancion, modo, alTerminar })
   const { teclado } = useProgreso()
   const { fase } = vista
   return (
@@ -49,6 +55,7 @@ export function BatallaPage({ titulo, piezas, tema, modo, lineas, alTerminar, al
                 <li><b>Cometa dorado</b>: repara un escudo</li>
                 <li><kbd>Esc</kbd> pausa y continúa</li>
               </ul>
+              <Tocadiscos />
               <button className="boton boton-principal" autoFocus onClick={() => cambiarPausa(false)}>Seguir</button>
               <button className="boton" onClick={() => { guardarTeclas(); alSalir() }}>Salir</button>
             </div>

@@ -74,3 +74,17 @@ test('la supervivencia se pierde al no escribir y guarda el récord', async ({ p
   await expect(page.getByText(/Récord:/)).toBeVisible()
   await expect(page.getByRole('button', { name: /Forajido/ })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('la canción favorita suena en la batalla y se puede cambiar', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '🎵 Música' }).click()
+  await page.getByRole('button', { name: 'Me gusta El carrusel maldito' }).click()
+  await page.getByRole('button', { name: /Mis favoritas/ }).click()
+  await page.getByRole('button', { name: /Inicio/ }).click()
+  await page.getByRole('button', { name: /Supervivencia/ }).click()
+  await expect(page.locator('.batalla')).toHaveAttribute('data-fase', 'jugando', { timeout: 20_000 })
+  const suena = page.locator('.tocadiscos > span').first()
+  await expect(suena).toHaveText(/El carrusel maldito/)
+  await page.getByRole('button', { name: 'Cambiar de canción' }).click()
+  await expect(suena).not.toHaveText(/El carrusel maldito/)
+})

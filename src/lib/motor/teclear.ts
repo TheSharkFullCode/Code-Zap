@@ -78,6 +78,7 @@ export function teclear(b: Batalla, pulsada: string): Suceso[] {
   b.aciertos++
   b.combo++
   b.comboMax = Math.max(b.comboMax, b.combo)
+  b.energia = Math.min(MOTOR.energiaMax, b.energia + MOTOR.energiaPorLetra)
   const sucesos: Suceso[] = [{ tipo: 'acierto', cometa, letra }]
   if (multiplicador(b.combo) > antes) sucesos.push({ tipo: 'combo', por: multiplicador(b.combo) })
   if (cometa.escrito === cometa.pieza.texto.length) sucesos.push(...destruir(b, cometa))
@@ -90,6 +91,8 @@ export function soltar(b: Batalla): void {
   if (cometa) {
     b.aciertos -= cometa.escrito
     b.combo = Math.max(0, b.combo - cometa.escrito)
+    // El superdisparo que ya está listo no se pierde.
+    if (b.energia < MOTOR.energiaMax) b.energia = Math.max(0, b.energia - cometa.escrito * MOTOR.energiaPorLetra)
     cometa.escrito = 0
   }
   b.objetivo = null

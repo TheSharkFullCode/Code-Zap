@@ -1,7 +1,9 @@
 // Los instrumentos de la música. Cada uno decide si suena según la tensión (0 a 2).
-import type { Cancion } from '../../data/canciones'
+import type { Cancion } from '../../data/musica/tipos'
 import type { abrirAudio } from './contexto'
+import { BATERIAS } from './baterias'
 import { golpear, tocar } from './notas'
+import { VOCES } from './voces'
 
 type Salida = NonNullable<ReturnType<typeof abrirAudio>>
 export interface Momento { s: Salida; t: number; cancion: Cancion; paso: number; compas: number; tension: number }
@@ -42,20 +44,28 @@ function bajo({ s, t, cancion, paso, compas, tension }: Momento): void {
   tocar(s, 'musica', t, { frecuencia: tono(cancion, acorde[grado]), onda: 'sawtooth', volumen: 0.3 + tension * 0.06, dura: duraPaso(cancion) * 1.4, filtro: 300 + tension * 520 })
 }
 
-function bateria({ s, t, paso, compas, tension }: Momento): void {
-  if (tension < 1) return
-  if (paso % 4 === 0) tocar(s, 'musica', t, { frecuencia: 140, hasta: 40, onda: 'sine', volumen: 0.85, dura: 0.2 })
-  if (paso % 8 === 4) golpear(s, 'musica', t, { volumen: 0.42, dura: 0.2, filtro: 1700, tipo: 'bandpass', eco: 0.3 })
-  if (paso % 2 === 1) golpear(s, 'musica', t, { volumen: 0.12, dura: 0.035, filtro: 8000, tipo: 'highpass' })
-  const redoble = tension >= 2 ? paso >= 10 : compas % 4 === 3 && paso >= 12
-  if (redoble) tocar(s, 'musica', t, { frecuencia: 105 - (paso % 4) * 9, hasta: 48, onda: 'triangle', volumen: 0.55, dura: 0.22, eco: 0.45 })
+function bateria(m: Momento): void {
+  if (m.tension >= 1) BATERIAS[m.cancion.bateria](m)
 }
 
+/** Canta dos compases de cada cuatro. La melodía puede durar uno o dos compases. */
 function melodia({ s, t, cancion, paso, compas, tension }: Momento): void {
-  const nota = cancion.melodia[paso]
-  if (tension < 1 || nota === null || compas % 4 < 2) return
-  for (const octava of tension >= 2 ? [0, 12] : [0]) {
-    tocar(s, 'musica', t, { frecuencia: tono(cancion, nota + 12 + octava), onda: 'sawtooth', volumen: 0.1, dura: duraPaso(cancion) * 2.6, filtro: 2300, eco: 0.35 })
+  if (compas % 4 < 2) return
+  const nota = cancion.melodia[(compas % 2) * PASOS + paso] ?? (cancion.melodia.length > PASOS ? null : cancion.melodia[paso])
+  if (nota === null) return
+  for (const octava of tension >= 2 ? [0, 12] : [0]) VOCES[cancion.voz](s, t, tono(cancion, nota + 12 + octava), duraPaso(cancion))
+}
+
+/** Lo que pone los pelos de punta: viento, susurros o una campana a lo lejos. */
+function misterio({ s, t, cancion, paso, compas }: Momento): void {
+  if (cancion.aire === 'viento' && paso === 0 && compas % 2 === 0) {
+    golpear(s, 'musica', t, { volumen: 0.16, dura: duraPaso(cancion) * PASOS * 1.8, filtro: 260, hasta: 1300, tipo: 'bandpass', eco: 0.6 })
+  } else if (cancion.aire === 'susurros' && paso % 4 === 2 && Math.random() < 0.4) {
+    golpear(s, 'musica', t, { volumen: 0.15, dura: 0.09 + Math.random() * 0.16, filtro: 3200 + Math.random() * 3000, tipo: 'bandpass', eco: 0.9 })
+  } else if (cancion.aire === 'campanada' && paso === 0 && compas % 2 === 0) {
+    for (const [parcial, volumen] of [[1, 0.24], [2.4, 0.12], [2.98, 0.08], [5.4, 0.04]]) {
+      tocar(s, 'musica', t, { frecuencia: tono(cancion, 12) * parcial, onda: 'sine', volumen, dura: 3.2 / Math.sqrt(parcial), eco: 0.5 })
+    }
   }
 }
 
@@ -66,5 +76,5 @@ function terror({ s, t, cancion, paso, tension }: Momento): void {
 }
 
 export function sonarPaso(momento: Momento): void {
-  for (const instrumento of [ambiente, corazon, campanas, bajo, bateria, melodia, terror]) instrumento(momento)
+  for (const instrumento of [ambiente, corazon, campanas, bajo, bateria, melodia, misterio, terror]) instrumento(momento)
 }

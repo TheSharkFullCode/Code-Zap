@@ -1,0 +1,5 @@
+.tocadiscos { display: flex; align-items: center; gap: var(--e2); min-width: 0; }
+.tocadiscos > span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; color: var(--texto-suave); }
+.pausa-caja .tocadiscos { justify-content: center; }
+.pausa-caja .tocadiscos > span { max-width: none; font-size: 1rem; color: var(--texto); }
+.tocadiscos .boton-icono[aria-pressed='false'] { opacity: 1; }

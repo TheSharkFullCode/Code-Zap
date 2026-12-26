@@ -4,16 +4,21 @@ interface Particula extends Punto { vx: number; vy: number; vida: number; dura: 
 interface Onda extends Punto { r: number; hasta: number; vida: number; dura: number; color: string }
 interface Cartel extends Punto { texto: string; vida: number; color: string; tamano: number }
 
-const MAX_PARTICULAS = 1100
+const MAX_PARTICULAS = { alta: 1100, baja: 320 } as const
 const DURA_CARTEL = 1.1
 
 export class Particulas {
   private lista: Particula[] = []
   private ondas: Onda[] = []
   private carteles: Cartel[] = []
+  private maximo: number = MAX_PARTICULAS.alta
+
+  aligerar(): void {
+    this.maximo = MAX_PARTICULAS.baja
+  }
 
   private echar(p: Punto, cuantas: number, fuerza: number, resto: Pick<Particula, 'clase' | 'r' | 'color' | 'dura' | 'dibujo'>): void {
-    for (let i = 0; i < cuantas && this.lista.length < MAX_PARTICULAS; i++) {
+    for (let i = 0; i < cuantas && this.lista.length < this.maximo; i++) {
       const angulo = Math.random() * Math.PI * 2
       const v = fuerza * (0.25 + Math.random() * 0.85)
       const dura = resto.dura * (0.6 + Math.random() * 0.7)

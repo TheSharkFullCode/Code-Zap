@@ -5,13 +5,14 @@ import type { Recursos } from './recursos'
 interface Rayo { desde: Punto; hasta: Punto; vida: number; dura: number; nivel: number; grosor: number; espera: number }
 interface Animacion extends Punto { fotogramas: readonly HTMLCanvasElement[]; ancho: number; alto: number; vida: number; dura: number; giro: number; alfa: number }
 
-const DURA = { rayo: 0.14, remate: 0.24, explosion: 0.62, relampago: 0.46 } as const
+const DURA = { rayo: 0.18, remate: 0.32, explosion: 0.7, relampago: 0.62 } as const
 /** Con cuánto combo cambia el rayo: fino, con electricidad y con espirales. */
-const NIVELES = [{ desde: 24, nivel: 2 }, { desde: 10, nivel: 1 }] as const
+const NIVELES = [{ desde: 18, nivel: 2 }, { desde: 8, nivel: 1 }] as const
 const GROSOR = { base: 26, porCombo: 1.1, maximo: 86 } as const
+const DESTELLO = { explosion: 0.16, relampago: 0.26, cadena: 0.32 } as const
 const ENTRE_DESTELLOS = 0.5
 const SUPER = { grosor: 58, dura: 0.75, destello: 0.6, destelloSuave: 0.2 } as const
-const RAFAGA = { desdeCombo: 10, tiros: 3, pausa: 0.055 } as const
+const RAFAGA = { desdeCombo: 8, tiros: 3, pausa: 0.055 } as const
 
 /** El rayo nace fino en el arma y se ensancha: sin esto se vería un corte recto. */
 function abrirEnPunta(ctx: CanvasRenderingContext2D, largo: number, medio: number): void {
@@ -35,7 +36,7 @@ export class Destellos {
   private readonly acento: string
   private readonly suave: boolean
 
-  /** suave: el jugador ha pedido menos movimiento en su sistema. */
+  /** suave: el jugador ha apagado los destellos. */
   constructor(recursos: Recursos, acento: string, suave: boolean) {
     this.recursos = recursos
     this.acento = acento
@@ -62,18 +63,19 @@ export class Destellos {
 
   explosion(p: Punto, tamano: number): void {
     this.animar(p, this.recursos.explosion, tamano * 1.186, tamano, DURA.explosion, Math.random() * Math.PI * 2, 1)
+    this.destellar(DESTELLO.explosion)
   }
 
   /** Relámpago que cae del cielo. Los de fondo van más apagados. */
   relampago(x: number, alto: number, alfa = 1): void {
     this.animar({ x, y: alto / 2 }, this.recursos.rayos, alto * 0.3, alto, DURA.relampago, 0, alfa)
-    this.destellar(alfa * 0.18)
+    this.destellar(alfa * DESTELLO.relampago)
   }
 
   /** Salta de un cometa a otro. */
   cadena(desde: Punto, hasta: Punto): void {
     this.rayos.push({ desde, hasta, vida: 0.4, dura: 0.4, nivel: 1, grosor: 60, espera: 0 })
-    this.destellar(0.22)
+    this.destellar(DESTELLO.cadena)
   }
 
   /** Como mucho dos por segundo: más seguidos marean y pueden ser peligrosos. */

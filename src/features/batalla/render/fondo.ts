@@ -1,4 +1,5 @@
 // Pinta el cielo de cada mundo: nebulosa, galaxia espiral, estrellas, planeta y montañas.
+import type { Paisaje } from '../../../data/paisajes'
 import type { Tema } from '../../../types/juego'
 import { crearAzar } from '../../../lib/azar'
 import { crearLienzo, crearRuido } from './azar'
@@ -94,17 +95,26 @@ function pintarMontanas(ctx: CanvasRenderingContext2D, ancho: number, alto: numb
   })
 }
 
-/** Imagen a pantalla completa sin deformarla, recortando lo que sobre. */
-function cubrir(ctx: CanvasRenderingContext2D, imagen: HTMLImageElement, ancho: number, alto: number): void {
+type Luz = Pick<Paisaje, 'espejo' | 'tono'>
+
+/** Imagen a pantalla completa sin deformarla, recortando lo que sobre. Puede ir del revés y con otra luz. */
+function cubrir(ctx: CanvasRenderingContext2D, imagen: HTMLImageElement, ancho: number, alto: number, { espejo, tono }: Luz): void {
   const escala = Math.max(ancho / imagen.naturalWidth, alto / imagen.naturalHeight)
   const [w, h] = [imagen.naturalWidth * escala, imagen.naturalHeight * escala]
+  ctx.save()
+  if (espejo) {
+    ctx.translate(ancho, 0)
+    ctx.scale(-1, 1)
+  }
+  if (tono) ctx.filter = `hue-rotate(${tono}deg)`
   ctx.drawImage(imagen, (ancho - w) / 2, (alto - h) / 2, w, h)
+  ctx.restore()
 }
 
-export function crearFondo(tema: Tema, ancho: number, alto: number, imagen: HTMLImageElement | null): HTMLCanvasElement {
+export function crearFondo(tema: Tema, ancho: number, alto: number, imagen: HTMLImageElement | null, luz: Luz = {}): HTMLCanvasElement {
   const [lienzo, ctx] = crearLienzo(ancho, alto)
   if (imagen) {
-    cubrir(ctx, imagen, ancho, alto)
+    cubrir(ctx, imagen, ancho, alto, luz)
     return lienzo
   }
   const cielo = CIELOS[tema]

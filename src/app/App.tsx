@@ -1,22 +1,23 @@
 // Decide qué pantalla se ve y pasa los datos de una a otra.
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CANCIONES } from '../data/canciones'
 import { buscarNivel, siguienteNivel } from '../data/mundos'
 import { BatallaPage } from '../features/batalla/BatallaPage'
 import { DedosPage } from '../features/dedos/DedosPage'
 import { InicioPage } from '../features/inicio/InicioPage'
 import { MapaPage } from '../features/mapa/MapaPage'
 import { MisionPage } from '../features/mapa/MisionPage'
+import { MusicaPage } from '../features/musica/MusicaPage'
 import { ResultadoPage } from '../features/resultado/ResultadoPage'
 import { abrirAudio } from '../services/audio/contexto'
 import { silenciarEfectos } from '../services/audio/efectos'
-import { empezarMusica, pausarMusica, silenciarMusica } from '../services/audio/musica'
+import { pausarMusica, silenciarMusica } from '../services/audio/musica'
+import { ponerCancion } from '../store/disco'
 import { leerProgreso } from '../store/progreso'
 import type { Resumen } from '../types/juego'
 import { montar, premiar, type Montaje, type Partida, type Premio } from './partidas'
 
 type Pantalla =
-  | { ver: 'inicio' | 'mapa' | 'dedos' }
+  | { ver: 'inicio' | 'mapa' | 'dedos' | 'musica' }
   | { ver: 'mision'; id: string }
   | { ver: 'batalla'; partida: Partida; montaje: Montaje }
   | { ver: 'resultado'; partida: Partida; resumen: Resumen; premio: Premio }
@@ -36,7 +37,7 @@ function useMusicaDeMenu(activa: boolean): void {
     const empezar = () => {
       esperar.abort()
       prepararSonido()
-      empezarMusica(CANCIONES.menu)
+      ponerCancion('menu')
     }
     const alOcultar = () => pausarMusica(document.hidden)
     document.addEventListener('visibilitychange', alOcultar)
@@ -82,9 +83,10 @@ export function App() {
     switch (pantalla.ver) {
       case 'inicio': return (
         <InicioPage alJugar={() => setPantalla({ ver: 'mapa' })} alSobrevivir={() => jugar({ tipo: 'supervivencia' })}
-          alEntrenar={() => setPantalla({ ver: 'dedos' })} />
+          alEntrenar={() => setPantalla({ ver: 'dedos' })} alElegirMusica={() => setPantalla({ ver: 'musica' })} />
       )
       case 'mapa': return <MapaPage inicial={mundo} alElegir={abrirMision} alVolver={irAlInicio} />
+      case 'musica': return <MusicaPage alVolver={() => { ponerCancion('menu'); irAlInicio() }} />
       case 'dedos': return <DedosPage alJugar={() => jugar({ tipo: 'dedos' })} alVolver={irAlInicio} />
       case 'mision': return actual ? (
         <MisionPage {...actual} alJugar={() => jugar({ tipo: 'nivel', id: actual.nivel.id })} alVolver={() => setPantalla({ ver: 'mapa' })} />
@@ -99,6 +101,6 @@ export function App() {
       }
     }
   }
-  const tema = pantalla.ver === 'batalla' ? pantalla.montaje.tema : actual?.mundo.tema ?? 'hielo'
+  const tema = pantalla.ver === 'batalla' ? pantalla.montaje.paisaje.tema : actual?.mundo.tema ?? 'hielo'
   return <div data-tema={tema} className="app">{pintar()}</div>
 }

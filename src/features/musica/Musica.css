@@ -1,0 +1,14 @@
+.musica { display: grid; gap: var(--e4); width: min(1180px, 100%); margin: 0 auto; }
+.musica-caja { display: grid; gap: var(--e4); padding: var(--e5); }
+.musica-modos { display: flex; flex-wrap: wrap; gap: var(--e3); }
+.musica-modos .boton { display: grid; text-align: left; border-radius: var(--radio); opacity: 1; }
+.musica-modos small { color: var(--texto-suave); font-weight: 400; }
+.musica-modos .boton[aria-pressed='true'] { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento); }
+.musica-aviso { color: var(--aviso); }
+.musica-generos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--e4); }
+.musica-generos h2 { font-size: 1.15rem; margin-bottom: var(--e2); }
+.musica-generos ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--e1); }
+.musica-generos li { display: flex; border-radius: var(--radio); background: var(--panel-claro); }
+.musica-generos li.suena { box-shadow: inset 0 0 0 2px var(--acento); }
+.musica-generos button { border: 0; background: none; color: var(--texto); font: inherit; cursor: pointer; padding: var(--e2) var(--e3); }
+.musica-nombre { flex: 1; text-align: left; }

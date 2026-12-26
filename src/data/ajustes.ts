@@ -27,7 +27,9 @@ export const MOTOR = {
   /** Segundos sin castigo tras perder el cometa que estabas escribiendo. */
   gracia: 0.8,
   energiaMax: 100,
-  energiaPorCometa: 15,
+  /** Cada letra bien escrita ya carga: así el superdisparo llega aunque se escriba despacio. */
+  energiaPorLetra: 2,
+  energiaPorCometa: 12,
   /** Segundos que tarda en cargar el superdisparo. Mientras, los cometas se paran. */
   cargaSuper: 0.85,
   /** Probabilidad de que un cometa sea dorado: repara un escudo. */
@@ -39,14 +41,20 @@ export const MOTOR = {
 
 export const PUNTOS = { porLetra: 10, alturaMax: 100, fallo: 5, porCiudad: 250, porLosPelos: 150 } as const
 /** Con cuántas teclas seguidas sin fallar sube el multiplicador. */
-export const COMBOS = [{ desde: 45, por: 4 }, { desde: 24, por: 3 }, { desde: 10, por: 2 }] as const
+export const COMBOS = [{ desde: 36, por: 4 }, { desde: 18, por: 3 }, { desde: 8, por: 2 }] as const
 /** Un fallo ya no borra el combo: se queda en esta parte. */
 export const COMBO_TRAS_FALLO = 0.5
 
 /** Cómo llegan los cometas: casi siempre dos o tres juntos y lentos; a veces uno solo y rápido. */
 export const GRUPOS = { rapido: 0.16, uno: 0.1, dos: 0.44, letrasRapido: 9, caidaRapido: 3.4, escrituraRapido: 1.8 } as const
-/** Con combo x3 o más, cada cuántos cometas el rayo salta y destruye otro gratis. */
-export const CADENA = { multiplicador: 3, cada: 3 } as const
+/** Palabras cortas que se mezclan con el código: antes de cada palabra del nivel pueden salir hasta tantas, cada una con esta probabilidad. */
+export const MEZCLA_FACILES = { hasta: 2, suerte: 0.42 } as const
+/** En modo palabras, las más largas se escriben solas. */
+export const LETRAS_MAXIMAS = 8
+/** Segundos en cada planeta cuando los mundos van al azar. */
+export const VIAJE = { cada: 35, dura: 2.2 } as const
+/** Con combo x2 o más, cada cuántos cometas el rayo salta y destruye otro gratis. */
+export const CADENA = { multiplicador: 2, cada: 3 } as const
 export const PRECISION_ESTRELLA = 95
 export const PELIGRO = { medio: 0.5, alto: 0.76 } as const
 export const PIEZAS_ENTRENAMIENTO = 24

@@ -1,5 +1,5 @@
 // Toca la canción del mundo por pasos. La tensión (0 a 2) va añadiendo instrumentos.
-import type { Cancion } from '../../data/canciones'
+import type { Cancion } from '../../data/musica/tipos'
 import { abrirAudio, silenciar } from './contexto'
 import { PASOS, sonarPaso } from './instrumentos'
 

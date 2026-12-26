@@ -1,16 +1,19 @@
 // Pone en marcha la batalla: bucle de animación, teclado, sonido y pausa.
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { DIFICULTADES } from '../../../data/ajustes'
-import { CANCIONES } from '../../../data/canciones'
 import { HEROES } from '../../../data/heroes'
+import type { IdCancion } from '../../../data/musica'
+import type { Paisaje } from '../../../data/paisajes'
 import { avanzar } from '../../../lib/motor/avanzar'
 import { crearBatalla } from '../../../lib/motor/crear'
 import { cargarSuper, soltar, teclear } from '../../../lib/motor/teclear'
 import type { Batalla, ModoBatalla, Suceso } from '../../../lib/motor/tipos'
 import { sonar } from '../../../services/audio/efectos'
-import { empezarMusica, pararMusica, pausarMusica } from '../../../services/audio/musica'
+import { pararMusica, pausarMusica } from '../../../services/audio/musica'
+import { ponerCancion } from '../../../store/disco'
 import { leerProgreso, sumarTeclas } from '../../../store/progreso'
-import type { DatoTecla, Pieza, Resumen, Tema } from '../../../types/juego'
+import type { DatoTecla, Pieza, Resumen } from '../../../types/juego'
+import { Calidad } from '../render/calidad'
 import { leerColores } from '../render/colores'
 import { Escena } from '../render/escena'
 import { cargarRecursos } from '../render/recursos'
@@ -18,13 +21,13 @@ import { ALTO } from '../render/terreno'
 import { crearVigia, sonarSucesos } from './sonidos'
 import { hacerResumen, hacerVista, type Vista } from './vista'
 
-interface Opciones { piezas: readonly Pieza[]; tema: Tema; modo: ModoBatalla; alTerminar: (resumen: Resumen) => void }
+interface Opciones { piezas: readonly Pieza[]; paisaje: Paisaje; viaja: boolean; cancion: IdCancion; modo: ModoBatalla; alTerminar: (resumen: Resumen) => void }
 interface Partida { batalla: Batalla; escena: Escena | null; teclas: Record<string, DatoTecla> }
 
 const REFRESCO_MS = 120
 const PASO_MAXIMO = 0.05
 const PAUSA_FINAL_MS = 2300
-/** Al salvarse por los pelos y al ganar, el tiempo se frena un instante. */
+/** Con el superdisparo y al ganar, el tiempo se frena un instante. */
 const CAMARA_LENTA = { ritmo: 0.3, dura: 0.38 } as const
 
 function apuntarTeclas(teclas: Record<string, DatoTecla>, sucesos: readonly Suceso[]): void {
@@ -45,8 +48,8 @@ function sacarTeclas(partida: Partida): Partida['teclas'] {
 /** Solo letras de verdad: AltGr llega como Ctrl+Alt en Windows, así que se deja pasar. */
 const esLetra = (e: KeyboardEvent) => e.key.length === 1 && !e.metaKey && (e.ctrlKey === e.altKey || e.getModifierState('AltGraph'))
 
-function ajustarLienzo(lienzo: HTMLCanvasElement, escena: Escena): number {
-  const nitidez = Math.min(devicePixelRatio || 1, 2)
+function ajustarLienzo(lienzo: HTMLCanvasElement, escena: Escena, baja: boolean): number {
+  const nitidez = Math.min(devicePixelRatio || 1, baja ? 1 : 2)
   const [ancho, alto] = [Math.round(lienzo.clientWidth * nitidez), Math.round(lienzo.clientHeight * nitidez)]
   if (lienzo.width !== ancho || lienzo.height !== alto) {
     lienzo.width = ancho
@@ -56,7 +59,7 @@ function ajustarLienzo(lienzo: HTMLCanvasElement, escena: Escena): number {
   return alto / ALTO
 }
 
-export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { piezas, tema, modo, alTerminar }: Opciones) {
+export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { piezas, paisaje, viaja, cancion, modo, alTerminar }: Opciones) {
   const [partida] = useState<Partida>(() => ({
     batalla: crearBatalla(piezas, DIFICULTADES[leerProgreso().dificultad], modo, Math.random, leerProgreso().escritura === 'palabras'), escena: null, teclas: {},
   }))
@@ -80,7 +83,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
 
   const procesar = useCallback((sucesos: readonly Suceso[]) => {
     if (sucesos.length === 0) return
-    if (sucesos.some((s) => s.tipo === 'victoria' || s.tipo === 'super' || (s.tipo === 'destruido' && s.apurado))) frenar.current = true
+    if (sucesos.some((s) => s.tipo === 'victoria' || s.tipo === 'super')) frenar.current = true
     apuntarTeclas(partida.teclas, sucesos)
     partida.escena?.manejar(sucesos, partida.batalla.combo)
     sonarSucesos(sucesos)
@@ -91,25 +94,30 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
     let viva = true
     const lienzo = lienzoRef.current
     if (lienzo) {
-      void Promise.all([cargarRecursos(tema, modo === 'jefe', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'").catch(() => [])]).then(([recursos]) => {
+      void Promise.all([cargarRecursos(paisaje, modo === 'jefe', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'").catch(() => [])]).then(([recursos]) => {
         if (!viva) return
-        partida.escena = new Escena(recursos, tema, leerColores(lienzo), HEROES[leerProgreso().heroe], modo !== 'normal')
+        partida.escena = new Escena(recursos, leerColores(lienzo), HEROES[leerProgreso().heroe], { tormenta: modo !== 'normal', viaja, destellos: leerProgreso().destellos })
         setLista(true)
       })
     }
     return () => { viva = false }
-  }, [partida, lienzoRef, tema, modo])
+  }, [partida, lienzoRef, paisaje, viaja, modo])
 
   useEffect(() => {
     const ctx = lienzoRef.current?.getContext('2d')
     if (!lista || !ctx) return
     const { batalla } = partida
     const vigilar = crearVigia()
+    const calidad = new Calidad()
     let lento = 0
     let [cuadro, antes, refresco] = [0, performance.now(), 0]
     let final: ReturnType<typeof setTimeout> | null = null
     const girar = (ahora: number) => {
       const dt = Math.max(0, Math.min(PASO_MAXIMO, (ahora - antes) / 1000))
+      if (!pausaRef.current && !calidad.baja) {
+        calidad.medir(ahora - antes)
+        if (calidad.baja) partida.escena?.aligerar()
+      }
       antes = ahora
       const { escena } = partida
       if (escena) {
@@ -122,7 +130,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
           escena.avanzar(paso, batalla)
           vigilar(batalla)
         }
-        const escala = ajustarLienzo(ctx.canvas, escena)
+        const escala = ajustarLienzo(ctx.canvas, escena, calidad.baja)
         ctx.setTransform(escala, 0, 0, escala, 0, 0)
         escena.pintar(ctx, batalla)
       }
@@ -139,7 +147,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
       }
       cuadro = requestAnimationFrame(girar)
     }
-    empezarMusica(CANCIONES[modo === 'normal' ? tema : modo])
+    ponerCancion(cancion)
     // Se ha podido pausar mientras cargaba.
     pausarMusica(pausaRef.current)
     if (modo === 'jefe') sonar('rugido')
@@ -149,7 +157,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
       if (final) clearTimeout(final)
       pararMusica()
     }
-  }, [lista, partida, lienzoRef, procesar, guardarTeclas, alTerminar, tema, modo])
+  }, [lista, partida, lienzoRef, procesar, guardarTeclas, alTerminar, cancion, modo])
 
   useEffect(() => {
     const pulsar = (e: KeyboardEvent) => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CADENA, DIFICULTADES, MOTOR, PUNTOS } from '../../data/ajustes'
 import { MUNDOS } from '../../data/mundos'
 import { crearAzar } from '../azar'
+import { mezclarFaciles } from '../faciles'
 import { sacarPalabras } from '../palabras'
 import { trocear } from '../trocear'
 import { avanzar } from './avanzar'
@@ -125,7 +126,7 @@ describe('motor', () => {
     expect(roto.ciudades[2].escudo).toBe(true)
     const entero = nueva('const')
     for (const letra of 'const') teclear(entero, letra)
-    expect(entero.energia).toBe(MOTOR.energiaPorCometa + MOTOR.energiaDorado)
+    expect(entero.energia).toBe(5 * MOTOR.energiaPorLetra + MOTOR.energiaPorCometa + MOTOR.energiaDorado)
   })
   it('destruirlo en el último momento da puntos de más', () => {
     const b = nueva('const', () => 0.5)
@@ -159,7 +160,7 @@ describe('motor', () => {
     teclear(b, 'c')
     soltar(b)
     expect([b.objetivo, b.cometas[0].escrito]).toEqual([null, 0])
-    expect([b.aciertos, b.combo]).toEqual([0, 0])
+    expect([b.aciertos, b.combo, b.energia]).toEqual([0, 0, 0])
   })
   it('el superdisparo pide energía llena, para el tiempo mientras carga y lo destruye todo', () => {
     const b = nueva()
@@ -189,7 +190,7 @@ describe('motor', () => {
   it.each(Object.entries(DIFICULTADES))('todos los niveles se ganan escribiendo al ritmo de %s', (_, dificultad) => {
     for (const nivel of MUNDOS.flatMap((m) => m.niveles)) {
       for (let semilla = 1; semilla <= 20; semilla++) {
-        for (const piezas of [trocear(nivel.lineas), sacarPalabras(nivel.lineas)]) {
+        for (const piezas of [trocear(nivel.lineas), sacarPalabras(nivel.lineas), mezclarFaciles(sacarPalabras(nivel.lineas), crearAzar(semilla))]) {
           const b = crearBatalla(piezas, dificultad, nivel.jefe ? 'jefe' : 'normal', crearAzar(semilla))
           jugar(b, dificultad.ppm)
           expect(b.fase, `${nivel.id} ${semilla}`).toBe('victoria')

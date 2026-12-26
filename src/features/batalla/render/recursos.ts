@@ -1,17 +1,19 @@
 // Carga las imágenes que haya y crea con código las que falten.
 import { HEROES } from '../../../data/heroes'
-import { CIUDADES, FONDOS, IMAGENES } from '../../../data/imagenes'
-import type { IdHeroe, Tema } from '../../../types/juego'
+import { CIUDADES, IMAGENES } from '../../../data/imagenes'
+import type { Paisaje } from '../../../data/paisajes'
+import type { IdHeroe } from '../../../types/juego'
 import { crearLienzo } from './azar'
 import { dibujarCiudades } from './ciudades'
 import { cortarRejilla, tenir } from './laminas'
 import { recortarHoja } from './recortar'
 import { dibujarRoca, ROCA_JEFE, ROCAS } from './rocas'
 
+export interface Vista { paisaje: Paisaje; imagen: HTMLImageElement | null; ciudades: HTMLCanvasElement[] }
+
 export interface Recursos {
-  fondo: HTMLImageElement | null
+  vista: Vista
   cometas: HTMLCanvasElement[]
-  ciudades: HTMLCanvasElement[]
   piloto: HTMLCanvasElement[]
   jefe: HTMLCanvasElement | null
   brillo: HTMLCanvasElement
@@ -72,11 +74,25 @@ async function cargarTitan(heroe: IdHeroe): Promise<Recursos['titan']> {
   return completo ? { piezas, combate, emociones, armadura } : null
 }
 
-export async function cargarRecursos(tema: Tema, jefe: boolean, heroe: IdHeroe, color: string): Promise<Recursos> {
-  const [fondo, cometas, ciudades, piloto, imagenJefe, pedazos, explosion, rayos, superrayo, titan] = await Promise.all([
-    cargarImagen(jefe ? IMAGENES.fondoJefe : FONDOS[tema]),
+/** Las ciudades se recortan una sola vez: hacerlo en plena batalla daría un tirón. */
+const ciudadesListas = new Map<string, Promise<HTMLCanvasElement[]>>()
+
+function cargarCiudades(ruta: string): Promise<HTMLCanvasElement[]> {
+  const lista = ciudadesListas.get(ruta) ?? cargarHoja(ruta, VISTAS_CIUDAD)
+  ciudadesListas.set(ruta, lista)
+  return lista
+}
+
+export async function cargarVista(paisaje: Paisaje): Promise<Vista> {
+  const [imagen, ciudades] = await Promise.all([cargarImagen(paisaje.imagen), cargarCiudades(CIUDADES[paisaje.tema])])
+  return { paisaje, imagen, ciudades: ciudades.length > 0 ? ciudades : dibujarCiudades() }
+}
+
+export async function cargarRecursos(paisaje: Paisaje, jefe: boolean, heroe: IdHeroe, color: string): Promise<Recursos> {
+  for (const ruta of new Set(Object.values(CIUDADES))) void cargarCiudades(ruta)
+  const [vista, cometas, piloto, imagenJefe, pedazos, explosion, rayos, superrayo, titan] = await Promise.all([
+    cargarVista(paisaje),
     cargarHoja(IMAGENES.cometas, 1),
-    cargarHoja(CIUDADES[tema], VISTAS_CIUDAD),
     cargarHoja(HEROES[heroe].hoja, POSTURAS),
     jefe ? cargarHoja(IMAGENES.jefe, 1) : Promise.resolve([]),
     cargarLamina(IMAGENES.pedazos, PEDAZOS_POR_ROCA, POSTURAS),
@@ -86,10 +102,9 @@ export async function cargarRecursos(tema: Tema, jefe: boolean, heroe: IdHeroe, 
     cargarTitan(heroe),
   ])
   return {
-    fondo, piloto, explosion, rayos, superrayo, titan, brillo: crearBrillo(),
+    vista, piloto, explosion, rayos, superrayo, titan, brillo: crearBrillo(),
     pedazos: Array.from({ length: pedazos.length / PEDAZOS_POR_ROCA }, (_, i) => pedazos.slice(i * PEDAZOS_POR_ROCA, (i + 1) * PEDAZOS_POR_ROCA)),
     cometas: cometas.length > 0 ? cometas : ROCAS.map((roca, i) => dibujarRoca(roca, TAMANO_ROCA, 100 + i * 17)),
-    ciudades: ciudades.length > 0 ? ciudades : dibujarCiudades(),
     jefe: jefe ? (imagenJefe[0] ?? dibujarRoca(ROCA_JEFE, TAMANO_JEFE, 666)) : null,
   }
 }

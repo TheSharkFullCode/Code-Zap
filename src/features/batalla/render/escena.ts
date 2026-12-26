@@ -2,26 +2,28 @@
 import { MOTOR } from '../../../data/ajustes'
 import type { FichaHeroe } from '../../../data/heroes'
 import type { Batalla, Cometa, Suceso } from '../../../lib/motor/tipos'
-import type { Tema } from '../../../types/juego'
 import { CIUDAD } from './ciudades'
 import type { Colores } from './colores'
 import { JEFE, pintarCiudad, pintarCometa, pintarJefe, pintarParpadeo, pintarPeligro } from './cuerpos'
 import { pintarEtiquetas } from './etiquetas'
 import { Destellos } from './destellos'
-import { crearFondo } from './fondo'
 import { Heroe } from './heroe'
 import { Particulas, type Punto } from './particulas'
 import type { Piloto } from './piloto'
 import type { Recursos } from './recursos'
 import { ALTO, rumboCometa, sitioCiudad, sitioCometa, sitioHeroe } from './terreno'
 import { Titan } from './titan'
+import { Viaje } from './viaje'
 
-/** Desde este combo, cada cometa destruido atrae un relámpago. */
-const COMBO_RELAMPAGO = 10
+/** Desde este combo, el relámpago cae con toda su fuerza. Antes también cae, más flojo. */
+const COMBO_RELAMPAGO = 8
 /** Chispas por segundo que suelta una ciudad en ruinas. */
 const CHISPAS_RUINA = 7
 /** Segundos entre los relámpagos de fondo, en los niveles de jefe y en supervivencia. */
 const TORMENTA = { minimo: 5, extra: 8 } as const
+
+/** viaja: el planeta va cambiando. destellos: con luz y temblor de pantalla. */
+interface Modos { tormenta: boolean; viaja: boolean; destellos: boolean }
 
 export class Escena {
   private ancho = 1280
@@ -29,7 +31,6 @@ export class Escena {
   private temblor = 0
   private sacudida: Punto = { x: 0, y: 0 }
   private golpeJefe = 0
-  private fondo: HTMLCanvasElement
   private readonly particulas = new Particulas()
   private readonly destellos: Destellos
   private readonly heroe: Piloto
@@ -38,24 +39,29 @@ export class Escena {
   /** Cuántas veces se ha destruido cada palabra en esta batalla. */
   private readonly veces = new Map<string, number>()
   private readonly recursos: Recursos
-  private readonly tema: Tema
+  private readonly viaje: Viaje
   private readonly colores: Colores
-  private readonly quieta = matchMedia('(prefers-reduced-motion: reduce)').matches
+  private readonly quieta: boolean
 
-  constructor(recursos: Recursos, tema: Tema, colores: Colores, ficha: FichaHeroe, tormenta: boolean) {
+  constructor(recursos: Recursos, colores: Colores, ficha: FichaHeroe, { tormenta, viaja, destellos }: Modos) {
     this.recursos = recursos
-    this.tema = tema
+    this.quieta = !destellos
+    this.viaje = new Viaje(recursos.vista, viaja, this.ancho)
     this.colores = colores
     this.tormenta = tormenta
     this.destellos = new Destellos(recursos, colores.acento, this.quieta)
     this.heroe = recursos.titan && ficha.esqueleto ? new Titan(recursos.titan, ficha.esqueleto, recursos.brillo) : new Heroe(recursos.piloto, ficha, colores.acento)
-    this.fondo = crearFondo(tema, this.ancho, ALTO, recursos.fondo)
   }
 
   medir(ancho: number): void {
     if (Math.abs(ancho - this.ancho) < 1) return
     this.ancho = ancho
-    this.fondo = crearFondo(this.tema, ancho, ALTO, this.recursos.fondo)
+    this.viaje.medir(ancho)
+  }
+
+  /** Menos pedazos, para ordenadores que van justos. */
+  aligerar(): void {
+    this.particulas.aligerar()
   }
 
   private get pie(): Punto {
@@ -103,7 +109,7 @@ export class Escena {
     } else if (suceso.tipo === 'destruido') {
       const punto = this.reventar(suceso.cometa)
       particulas.cartel(punto, suceso.apurado ? `¡Por los pelos! +${suceso.puntos}` : `+${suceso.puntos}`, suceso.apurado ? colores.acento : colores.aviso, suceso.apurado ? 32 : 22)
-      if (combo >= COMBO_RELAMPAGO) destellos.relampago(punto.x, punto.y + 60, 0.9)
+      destellos.relampago(punto.x, punto.y + 60, combo >= COMBO_RELAMPAGO ? 1 : 0.6)
       this.festejar(suceso.cometa.pieza.texto, punto)
       this.temblar(5)
       this.golpeJefe = 1
@@ -178,6 +184,8 @@ export class Escena {
     const humo = this.heroe.humo(this.pie)
     if (humo && Math.random() < dt * 26) this.particulas.humo(humo)
     this.tronar(dt, b)
+    const llega = b.fase === 'jugando' ? this.viaje.avanzar(dt) : null
+    if (llega) this.particulas.cartel({ x: this.pie.x, y: ALTO * 0.3 }, `🪐 ${llega.nombre}`, this.colores.aviso, 44)
   }
 
   private tronar(dt: number, b: Batalla): void {
@@ -190,7 +198,7 @@ export class Escena {
 
   pintar(ctx: CanvasRenderingContext2D, b: Batalla): void {
     ctx.save()
-    ctx.drawImage(this.fondo, 0, 0, this.ancho, ALTO)
+    this.viaje.pintar(ctx)
     ctx.translate(this.sacudida.x, this.sacudida.y)
     const { recursos, tiempo, colores, destellos } = this
     pintarParpadeo(ctx, recursos.brillo, tiempo, this.ancho, ALTO)
@@ -199,7 +207,7 @@ export class Escena {
       const vida = 1 - b.estados.filter((estado) => estado === 'hecha').length / b.piezas.length
       pintarJefe(ctx, recursos.jefe, recursos.brillo, { vida, golpe: this.golpeJefe, centro: this.ancho / 2, tiempo, color: colores.mal })
     }
-    b.ciudades.forEach((ciudad, i) => pintarCiudad(ctx, recursos.ciudades, ciudad, this.ciudad(i), tiempo))
+    b.ciudades.forEach((ciudad, i) => pintarCiudad(ctx, this.viaje.ciudades, ciudad, this.ciudad(i), tiempo))
     for (const cometa of b.cometas) this.ponerCometa(ctx, cometa)
     const lista = b.energia >= MOTOR.energiaMax ? 0.18 : 0
     destellos.pintarEnergia(ctx, this.heroe.centro(this.pie), b.carga > 0 ? 1 - b.carga / MOTOR.cargaSuper : lista, tiempo)

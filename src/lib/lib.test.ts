@@ -9,7 +9,7 @@ import { explicarTecla } from './teclas'
 
 describe('puntos', () => {
   it('multiplicador en los límites', () => {
-    expect([0, 9, 10, 24, 45].map(multiplicador)).toEqual([1, 1, 2, 3, 4])
+    expect([0, 7, 8, 18, 36].map(multiplicador)).toEqual([1, 1, 2, 3, 4])
   })
   it('más arriba vale más', () => {
     expect(puntosCometa(5, 1, 0, 1)).toBe(150)

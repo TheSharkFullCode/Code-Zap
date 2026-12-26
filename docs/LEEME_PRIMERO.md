@@ -60,4 +60,8 @@ El primer nivel de cada mundo está siempre abierto. Los demás se abren al supe
 
 **Cambiar colores.** `src/styles/variables.css`. El canvas lee de ahí el acento y los colores del código. Los cielos dibujados tienen su paleta en `render/fondo.ts`.
 
-**Cambiar la música.** `src/data/canciones.ts`: acordes, bajo, campanas y melodía de cada mundo. Los instrumentos están en `src/services/audio/instrumentos.ts`.
+**Cambiar la música.** `src/data/musica/`: cada canción es una ficha con acordes, bajo, campanas, melodía, voz y batería. Para añadir una, copia una ficha en `misterio.ts`, `terror.ts` o `accion.ts`; aparece sola en la pantalla de música. Qué canción toca en cada nivel: `index.ts`.
+
+**Añadir un planeta.** `src/data/paisajes.ts`: una línea con la imagen y, si se quiere, `espejo` (del revés) y `tono` (otra luz).
+
+**Añadir palabras fáciles.** `src/data/faciles.ts`: de 2 a 6 letras, sin tildes ni eñes.

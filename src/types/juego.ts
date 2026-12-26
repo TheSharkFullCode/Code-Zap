@@ -4,6 +4,10 @@ export type IdHeroe = 'armadura' | 'pistolero' | 'consola'
 export type IdDificultad = 'cadete' | 'piloto' | 'comandante' | 'leyenda'
 /** palabras: solo letras, los símbolos se ponen solos. codigo: se escribe todo. */
 export type Escritura = 'palabras' | 'codigo'
+/** nivel: cada misión la suya. azar: cualquiera. favoritas: solo las que tienen corazón. */
+export type ModoMusica = 'nivel' | 'azar' | 'favoritas'
+/** azar: los planetas van cambiando. fijos: cada mundo el suyo. */
+export type ModoMundos = 'azar' | 'fijos'
 export type TipoPieza = 'palabra' | 'etiqueta' | 'funcion' | 'texto' | 'numero' | 'nombre' | 'simbolo'
 
 /** Una línea de código y su explicación. */
@@ -42,6 +46,8 @@ export interface Pieza {
   /** Lo que va detrás hasta el final de la línea y se escribe solo (modo palabras). */
   despues?: string
   tipo: TipoPieza
+  /** Palabra corta de regalo: no es parte del código del nivel. */
+  facil?: boolean
 }
 
 export interface Marca {
@@ -69,6 +75,12 @@ export interface Progreso {
   musica: boolean
   efectos: boolean
   teclado: boolean
+  /** Destellos de luz y temblor de pantalla. */
+  destellos: boolean
+  mundos: ModoMundos
+  modoMusica: ModoMusica
+  /** Ids de las canciones con corazón. */
+  favoritas: readonly string[]
 }
 
 export interface Resumen {

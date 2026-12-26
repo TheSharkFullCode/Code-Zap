@@ -27,7 +27,8 @@ function Trozos({ trozos, estados }: { trozos: readonly Pieza[]; estados: readon
   )
 }
 
-export function PanelCodigo({ titulo, lineas, piezas, estados }: Props) {
+export function PanelCodigo({ titulo, lineas, piezas: todas, estados }: Props) {
+  const piezas = todas.filter((pieza) => !pieza.facil)
   const suelto = lineas.length === 0
   const porLinea = Map.groupBy(suelto ? piezas.filter((pieza) => estados[pieza.id] !== 'espera') : piezas, (pieza) => pieza.linea)
   const numeros = suelto ? [...porLinea.keys()] : lineas.map((_, i) => i)

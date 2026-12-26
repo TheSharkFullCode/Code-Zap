@@ -3,7 +3,7 @@
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏆 &nbsp; ✨</p>
 
 ## 📍 Estado
-v1.3 jugable: modo solo palabras, cometas lentos en grupo, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
+v1.4 jugable: 30 canciones (una por nivel, elegibles y con favoritas), 15 planetas que cambian al azar, palabras fáciles mezcladas en todos los modos, modo solo palabras, cometas lentos en grupo, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
 
 ## ✨ Qué es
 Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y React.
@@ -19,6 +19,9 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | azar repetible | `src/lib/azar.ts` | dibujos y tests |
 | cometas de dos en dos, el rápido | `src/lib/motor/grupos.ts`, `GRUPOS` en `src/data/ajustes.ts` | batalla |
 | gestos de Titán | `src/data/poses.ts`, `render/gestos.ts` | batalla |
+| palabras fáciles mezcladas | `src/data/faciles.ts`, `src/lib/faciles.ts`, `MEZCLA_FACILES` en `src/data/ajustes.ts` | todos los modos |
+| planetas que cambian | `src/data/paisajes.ts`, `render/viaje.ts`, `VIAJE` en `src/data/ajustes.ts` | batalla |
+| se queda pegado, va a tirones | `render/calidad.ts` | batalla |
 | modo solo palabras | `src/lib/palabras.ts` | batalla, entrenamiento |
 | cómo se parte el código en cometas | `src/lib/trocear.ts` | batalla, entrenamiento |
 | estrellas, precisión, ppm | `src/lib/puntos.ts` | marcador, resultado, mapa |
@@ -36,7 +39,9 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | cometas, ciudad, jefe | `render/cuerpos.ts` | batalla |
 | fondos y galaxias | `render/fondo.ts` | batalla y todos los menús |
 | imágenes de Gemini | `src/data/imagenes.ts`, `public/imagenes/` | batalla y menús |
-| música | `src/data/canciones.ts`, `src/services/audio/instrumentos.ts` | batalla y menús |
+| canciones y cuál toca en cada nivel | `src/data/musica/` | batalla, menús y pantalla de música |
+| cómo suenan: instrumentos, voces, baterías | `src/services/audio/{instrumentos,voces,baterias}.ts` | toda la música |
+| elegir música, favoritas | `src/features/musica/`, `src/lib/elegirCancion.ts`, `src/store/disco.ts`, `src/components/Tocadiscos.tsx` | inicio, batalla, pausa |
 | efectos de sonido | `src/services/audio/efectos.ts` | batalla |
 | progreso guardado | `src/services/guardado.ts`, `src/store/progreso.ts` | TODA la app |
 
@@ -61,6 +66,9 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | Solo palabras por defecto y todo más lento | Con símbolos Oscar fallaba mucho y no llegaba a los poderes |
 | 2026-12-26 | Un fallo quita medio combo, no todo | Para que los poderes se puedan alcanzar |
 | 2026-12-26 | Destellos: dos por segundo como mucho | Más seguidos marean |
+| 2026-12-26 | La cámara lenta ya no salta al salvar un cometa por los pelos | A quien escribe despacio le pasaba mucho y parecía que el juego se quedaba pegado |
+| 2026-12-26 | Cada letra bien escrita da energía | Para que el superdisparo llegue aunque se escriba despacio |
+| 2026-12-26 | Los destellos se encienden y apagan con el botón ✨, no con el ajuste del sistema | Si Windows tenía las animaciones apagadas, no se veían |
 | 2026-12-26 | El superdisparo sustituye a la onda de choque | Oscar quiere un disparo que lo destruya todo |
 | 2026-12-26 | No se usa el código del pingüino SVG de Gemini | Se maneja con ratón y se ve peor que Titán; se aprovechan sus ideas: brazo que apunta, fuego, vuelo y ráfaga |
 | 2026-12-26 | Progreso en el navegador | Se juega sin registrarse; preparado para pasar a Supabase |

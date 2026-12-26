@@ -1,5 +1,6 @@
-// Modo palabras: de cada línea se escriben solo las palabras. Los símbolos y números se ponen solos.
+// Modo palabras: de cada línea se escriben solo las palabras que no son muy largas. Los símbolos y números se ponen solos.
 import type { Linea, Pieza } from '../types/juego'
+import { LETRAS_MAXIMAS } from '../data/ajustes'
 import { colorear, tipoPrincipal } from './colorear'
 
 const PALABRA = /[A-Za-z]{2,15}/g
@@ -19,6 +20,7 @@ export function sacarPalabras(lineas: readonly Linea[]): Pieza[] {
   lineas.forEach(([codigo], linea) => {
     let hasta = 0
     for (const { 0: texto, index } of codigo.matchAll(PALABRA)) {
+      if (texto.length > LETRAS_MAXIMAS) continue
       piezas.push({ id: piezas.length, texto, linea, antes: codigo.slice(hasta, index), tipo: tipoEn(codigo, index) })
       hasta = index + texto.length
     }

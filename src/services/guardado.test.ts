@@ -8,8 +8,8 @@ describe('guardado', () => {
   it('conserva lo bueno y descarta lo estropeado', () => {
     const marca = { estrellas: 2, puntos: 10, ppm: 20, precision: 90 }
     const leido = interpretar(JSON.stringify({
-      version: 1, marcas: { for: marca, map: { estrellas: 'x' }, if: { ...marca, estrellas: 99 } }, teclas: { a: { bien: 1, mal: 0 }, b: null }, dificultad: 'toString', musica: false,
+      version: 1, marcas: { for: marca, map: { estrellas: 'x' }, if: { ...marca, estrellas: 99 } }, teclas: { a: { bien: 1, mal: 0 }, b: null }, dificultad: 'toString', musica: false, mundos: 'x', favoritas: ['volcan', 3, 'volcan'],
     }))
-    expect(leido).toEqual({ ...progresoVacio(), marcas: { for: marca }, teclas: { a: { bien: 1, mal: 0 } }, musica: false })
+    expect(leido).toEqual({ ...progresoVacio(), marcas: { for: marca }, teclas: { a: { bien: 1, mal: 0 } }, musica: false, favoritas: ['volcan'] })
   })
 })

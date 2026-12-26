@@ -1,6 +1,7 @@
 // La barra de arriba: puntos, combo, velocidad, precisión y energía.
 import type { ReactNode } from 'react'
 import { Opciones } from '../../../components/Opciones'
+import { Tocadiscos } from '../../../components/Tocadiscos'
 import type { Vista } from '../hooks/vista'
 import './Marcador.css'
 
@@ -17,11 +18,12 @@ export function Marcador({ vista, total, alPausar }: { vista: Vista; total: numb
       <Dato nombre="Combo" fuerte={vista.multiplicador > 1}>{vista.combo} <small>x{vista.multiplicador}</small></Dato>
       <Dato nombre="Palabras por minuto">{vista.ppm}</Dato>
       <Dato nombre="Precisión">{vista.precision}%</Dato>
-      <Dato nombre={total === null ? 'Destruidos' : 'Código'}>{vista.hechas}{total === null ? '' : `/${total}`}</Dato>
+      <Dato nombre={total === null ? 'Destruidos' : 'Cometas'}>{vista.hechas}{total === null ? '' : `/${total}`}</Dato>
       <div className={`energia ${cargada ? 'energia-lista' : ''}`}>
         <span>{cargada ? '⚡ ¡SUPERDISPARO! Pulsa Enter' : '⚡ Superdisparo'}</span>
         <div className="energia-barra"><i style={{ width: `${vista.energia}%` }} /></div>
       </div>
+      <Tocadiscos />
       <Opciones conTeclado />
     </header>
   )
