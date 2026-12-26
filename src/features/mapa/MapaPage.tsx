@@ -24,10 +24,11 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
         <Opciones />
       </div>
       <div className="mapa-cielo">
-        <img src={IMAGENES.mapa} alt="" />
+        <img className="mapa-fondo" src={IMAGENES.mapa} alt="" />
         {MUNDOS.map((mundo, n) => (
           <button key={mundo.id} className="planeta" data-tema={mundo.tema} aria-pressed={elegido.id === mundo.id} onClick={() => setElegido(mundo)}
-            style={{ '--x': `${PLANETAS[mundo.tema].x}%`, '--y': `${PLANETAS[mundo.tema].y}%` } as CSSProperties}>
+            style={{ '--x': `${PLANETAS[mundo.tema].x}%`, '--y': `${PLANETAS[mundo.tema].y}%`, '--dibujo': `${(PLANETAS[mundo.tema].ancho / 16) * 100}%` } as CSSProperties}>
+            <img className="planeta-cuerpo" src={PLANETAS[mundo.tema].imagen} alt="" />
             <span className="planeta-aro" aria-hidden="true" />
             <span className="planeta-nombre">{n + 1}. {mundo.nombre}<small>⭐ {ganadas(mundo)}/{mundo.niveles.length * 3}</small></span>
           </button>

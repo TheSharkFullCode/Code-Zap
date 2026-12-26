@@ -14,7 +14,7 @@ export const IMAGENES = {
   rayos: ruta('rayos'),
   superrayo: ruta('superrayo'),
   portada: ruta('portada'),
-  mapa: ruta('mapa-mundos'),
+  mapa: ruta('mapa-cielo'),
 } as const
 
 export const FONDOS: Record<Tema, string> = {
@@ -25,7 +25,11 @@ export const CIUDADES: Record<Tema, string> = {
   hielo: ruta('ciudad-hielo'), selva: ruta('ciudad'), dorado: ruta('ciudad'), tecno: ruta('ciudad-hielo'), volcan: ruta('ciudad'),
 }
 
-/** Centro de cada planeta dentro del mapa, en tanto por ciento. */
-export const PLANETAS: Record<Tema, { x: number; y: number }> = {
-  hielo: { x: 13, y: 63.5 }, selva: { x: 30.4, y: 48.5 }, dorado: { x: 50, y: 40 }, tecno: { x: 69.6, y: 47.5 }, volcan: { x: 87, y: 62.5 },
+/** Centro de cada planeta dentro del mapa y ancho de su dibujo, en tanto por ciento del mapa. */
+export const PLANETAS: Record<Tema, { imagen: string; x: number; y: number; ancho: number }> = {
+  hielo: { imagen: ruta('planeta-hielo'), x: 13.1, y: 63.5, ancho: 18.65 },
+  selva: { imagen: ruta('planeta-selva'), x: 30.4, y: 48.5, ancho: 18.65 },
+  dorado: { imagen: ruta('planeta-dorado'), x: 49.9, y: 40.5, ancho: 25.05 },
+  tecno: { imagen: ruta('planeta-tecno'), x: 69.6, y: 47.2, ancho: 18.65 },
+  volcan: { imagen: ruta('planeta-volcan'), x: 87, y: 62.3, ancho: 18.65 },
 }
