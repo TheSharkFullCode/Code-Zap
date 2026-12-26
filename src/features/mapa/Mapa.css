@@ -23,3 +23,6 @@
 /* Con el botón ✨ apagado no se mueve nada solo. */
 .mapa[data-quieto='true'] :is(.planeta-flota, .planeta-aro, .planeta-aro::before, .planeta-aro::after, .particulas i, .planeta-onda, .ruta path) { animation: none; }
 .mapa[data-quieto='true'] .particulas { display: none; }
+.mision-botones { display: flex; flex-wrap: wrap; gap: var(--e3); }
+.mision-botones .boton:disabled { opacity: 0.45; cursor: not-allowed; }
+.mision-reto { color: var(--texto-suave); font-size: 0.95rem; }

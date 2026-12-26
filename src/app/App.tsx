@@ -89,13 +89,14 @@ export function App() {
       case 'musica': return <MusicaPage alVolver={() => { ponerMenu(); irAlInicio() }} />
       case 'dedos': return <DedosPage alJugar={() => jugar({ tipo: 'dedos' })} alVolver={irAlInicio} />
       case 'mision': return actual ? (
-        <MisionPage {...actual} alJugar={() => jugar({ tipo: 'nivel', id: actual.nivel.id })} alVolver={() => setPantalla({ ver: 'mapa' })} />
+        <MisionPage {...actual} alJugar={() => jugar({ tipo: 'nivel', id: actual.nivel.id })} alRecordar={() => jugar({ tipo: 'nivel', id: actual.nivel.id, memoria: true })} alVolver={() => setPantalla({ ver: 'mapa' })} />
       ) : null
       case 'batalla': return <BatallaPage {...pantalla.montaje} alTerminar={terminar} alSalir={salir} />
       case 'resultado': {
         const siguiente = id && pantalla.resumen.victoria ? siguienteNivel(id) : null
         return (
           <ResultadoPage resumen={pantalla.resumen} nivel={actual?.nivel ?? null} supervivencia={pantalla.partida.tipo === 'supervivencia'}
+            memoria={pantalla.partida.tipo === 'nivel' && pantalla.partida.memoria === true} alRecordar={id ? () => jugar({ tipo: 'nivel', id, memoria: true }) : null}
             {...pantalla.premio} alRepetir={() => jugar(pantalla.partida)} alSeguir={siguiente ? () => abrirMision(siguiente) : null} alSalir={salir} />
         )
       }
