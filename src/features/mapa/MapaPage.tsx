@@ -7,6 +7,7 @@ import { IMAGENES } from '../../data/imagenes'
 import { MUNDOS } from '../../data/mundos'
 import { estaAbierto, useProgreso } from '../../store/progreso'
 import type { Mundo } from '../../types/juego'
+import { CieloVivo } from './CieloVivo'
 import { Planeta } from './Planeta'
 import './Mapa.css'
 
@@ -18,6 +19,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
   const ganadas = (mundo: Mundo) => mundo.niveles.reduce((suma, nivel) => suma + (marcas[nivel.id]?.estrellas ?? 0), 0)
   return (
     <main className="mapa">
+      <CieloVivo />
       <div className="barra">
         <button className="boton" onClick={alVolver}>← Inicio</button>
         <h1>Elige planeta</h1>
