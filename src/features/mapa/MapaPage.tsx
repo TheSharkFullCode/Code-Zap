@@ -39,7 +39,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
         <img className="mapa-fondo" src={IMAGENES.mapa} alt="" />
         <Ruta vencidos={MUNDOS.map(vencido)} />
         {MUNDOS.map((mundo, n) => (
-          <Planeta key={mundo.id} mundo={mundo} numero={n + 1} elegido={elegido.id === mundo.id} estrellas={ganadas(mundo)} alElegir={() => setElegido(mundo)} />
+          <Planeta key={mundo.id} mundo={mundo} numero={n + 1} elegido={elegido.id === mundo.id} estrellas={ganadas(mundo)} vencido={vencido(mundo)} alElegir={() => setElegido(mundo)} />
         ))}
       </div>
       <section className="panel mundo" data-tema={elegido.tema} key={elegido.id}>

@@ -22,9 +22,9 @@ function seguirRaton({ currentTarget, clientX, clientY }: PointerEvent<HTMLButto
   currentTarget.style.setProperty('--giro-y', `${(x - 0.5) * GIRO}deg`)
 }
 
-interface Props { mundo: Mundo; numero: number; elegido: boolean; estrellas: number; alElegir: () => void }
+interface Props { mundo: Mundo; numero: number; elegido: boolean; estrellas: number; vencido: boolean; alElegir: () => void }
 
-export function Planeta({ mundo, numero, elegido, estrellas, alElegir }: Props) {
+export function Planeta({ mundo, numero, elegido, estrellas, vencido, alElegir }: Props) {
   const { imagen, x, y, ancho } = PLANETAS[mundo.tema]
   const sitio = { '--x': `${x}%`, '--y': `${y}%`, '--dibujo': `${(ancho / BOTON) * 100}%`, '--n': numero } as CSSProperties
   return (
@@ -35,7 +35,7 @@ export function Planeta({ mundo, numero, elegido, estrellas, alElegir }: Props) 
       {elegido ? <span className="planeta-onda" aria-hidden="true" /> : null}
       <Particulas />
       <span className="planeta-ficha">{mundo.icono} {mundo.resumen}</span>
-      <span className="planeta-nombre">{numero}. {mundo.nombre}<small>⭐ {estrellas}/{mundo.niveles.length * 3}</small></span>
+      <span className="planeta-nombre">{vencido ? '👑 ' : ''}{numero}. {mundo.nombre}<small>⭐ {estrellas}/{mundo.niveles.length * 3}</small></span>
     </button>
   )
 }
