@@ -89,6 +89,8 @@ export interface Racha { dias: number; ultimo: string }
 export interface Progreso {
   version: 1
   marcas: Record<string, Marca>
+  /** Ids de los niveles superados de memoria. */
+  memoria: readonly string[]
   teclas: Record<string, DatoTecla>
   dificultad: IdDificultad
   escritura: Escritura

@@ -6,7 +6,7 @@ import type { DatoTecla, IdDificultad, IdHeroe, Marca, Progreso, Racha } from '.
 const CLAVE = 'code-zap:progreso'
 
 export const progresoVacio = (): Progreso => ({
-  version: 1, marcas: {}, teclas: {}, dificultad: 'cadete', escritura: 'palabras', heroe: 'armadura', xp: 0, racha: { dias: 0, ultimo: '' }, musica: true, efectos: true, teclado: true,
+  version: 1, marcas: {}, memoria: [], teclas: {}, dificultad: 'cadete', escritura: 'palabras', heroe: 'armadura', xp: 0, racha: { dias: 0, ultimo: '' }, musica: true, efectos: true, teclado: true,
   destellos: true, mundos: 'azar', modoMusica: 'nivel', favoritas: [],
 })
 
@@ -19,6 +19,8 @@ function limpiar<T>(dato: unknown, campos: Record<keyof T & string, number>): Re
     esObjeto(valor) && Object.entries<number>(campos).every(([campo, maximo]) => Number.isFinite(valor[campo]) && Number(valor[campo]) >= 0 && Number(valor[campo]) <= maximo))
   return Object.fromEntries(buenas) as Record<string, T>
 }
+
+const leerIds = (dato: unknown): string[] => (Array.isArray(dato) ? [...new Set(dato.filter((id) => typeof id === 'string'))] : [])
 
 function leerRacha(dato: unknown): Racha {
   if (!esObjeto(dato) || !Number.isInteger(dato.dias) || !/^\d{4}-\d{2}-\d{2}$/.test(String(dato.ultimo))) return { dias: 0, ultimo: '' }
@@ -45,7 +47,8 @@ export function interpretar(texto: string | null): Progreso {
       musica: si('musica'), efectos: si('efectos'), teclado: si('teclado'), destellos: si('destellos'),
       mundos: dato.mundos === 'fijos' ? 'fijos' : 'azar',
       modoMusica: dato.modoMusica === 'azar' || dato.modoMusica === 'favoritas' ? dato.modoMusica : 'nivel',
-      favoritas: Array.isArray(dato.favoritas) ? [...new Set(dato.favoritas.filter((id) => typeof id === 'string'))] : [],
+      favoritas: leerIds(dato.favoritas),
+      memoria: leerIds(dato.memoria),
     }
   } catch {
     return vacio

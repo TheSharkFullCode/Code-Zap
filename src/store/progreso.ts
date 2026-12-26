@@ -56,6 +56,10 @@ export function guardarMarca(id: string, marca: Marca): void {
   cambiar({ marcas: { ...progreso.marcas, [id]: mejorMarca(progreso.marcas[id], marca) } })
 }
 
+export function apuntarMemoria(id: string): void {
+  if (!progreso.memoria.includes(id)) cambiar({ memoria: [...progreso.memoria, id] })
+}
+
 export function sumarTeclas(nuevas: Record<string, DatoTecla>): void {
   const teclas = { ...progreso.teclas }
   for (const [tecla, { bien, mal }] of Object.entries(nuevas)) {
