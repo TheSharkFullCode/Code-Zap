@@ -11,3 +11,6 @@
 /* Flotan sin parar, cada uno a su ritmo. */
 .planeta-flota { position: absolute; inset: 0; animation: flotar calc(5s + var(--n) * 0.7s) ease-in-out calc(var(--n) * -1.3s) infinite alternate; }
 @keyframes flotar { from { transform: translateY(-3%) rotate(-1.5deg); } to { transform: translateY(4%) rotate(1.5deg); } }
+.planeta-cuerpo { transition: scale 0.45s cubic-bezier(0.2, 1.6, 0.4, 1), filter 0.35s ease; }
+.planeta:is(:hover, :focus-visible) .planeta-cuerpo { scale: 1.16; }
+.planeta:active .planeta-cuerpo { scale: 1.08; }
