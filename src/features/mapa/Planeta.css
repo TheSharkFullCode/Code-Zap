@@ -28,3 +28,5 @@
 /* Al mirar uno, los demás se apagan un poco. */
 .mapa-cielo:has(.planeta:hover) .planeta:not(:hover) .planeta-cuerpo { filter: brightness(0.5) saturate(0.7); }
 .mapa-cielo:has(.planeta:hover) .planeta:not(:hover) .planeta-nombre { opacity: 0.55; }
+.planeta-nombre { transition: color 0.25s ease, opacity 0.25s ease, translate 0.35s ease, text-shadow 0.25s ease; }
+.planeta:is(:hover, :focus-visible) .planeta-nombre { color: var(--acento); translate: 0 14px; text-shadow: 0 0 18px var(--acento), 0 2px 10px var(--oscuro); }
