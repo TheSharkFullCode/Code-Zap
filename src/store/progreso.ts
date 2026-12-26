@@ -1,6 +1,7 @@
 // Estado global del jugador: marcas, teclas y opciones. Único sitio donde cambian.
 import { useSyncExternalStore } from 'react'
 import { MUNDOS } from '../data/mundos'
+import { fechaLocal, sumarDia } from '../lib/racha'
 import { cargar, guardar } from '../services/guardado'
 import type { DatoTecla, Marca, Progreso } from '../types/juego'
 
@@ -28,7 +29,7 @@ function suscribir(avisar: () => void): () => void {
 
 export const leerProgreso = (): Progreso => progreso
 export const useProgreso = (): Progreso => useSyncExternalStore(suscribir, leerProgreso)
-export const cambiarOpcion = (opcion: Partial<Pick<Progreso, 'dificultad' | 'musica' | 'efectos' | 'teclado'>>): void => cambiar(opcion)
+export const cambiarOpcion = (opcion: Partial<Pick<Progreso, 'dificultad' | 'heroe' | 'musica' | 'efectos' | 'teclado'>>): void => cambiar(opcion)
 
 /** Se queda con lo mejor de cada cifra. */
 export function mejorMarca(antes: Marca | undefined, ahora: Marca): Marca {
@@ -39,6 +40,11 @@ export function mejorMarca(antes: Marca | undefined, ahora: Marca): Marca {
     ppm: Math.max(antes.ppm, ahora.ppm),
     precision: Math.max(antes.precision, ahora.precision),
   }
+}
+
+/** Suma la experiencia de una partida y apunta el día de hoy. */
+export function sumarExperiencia(puntos: number): void {
+  cambiar({ xp: progreso.xp + Math.max(0, Math.round(puntos)), racha: sumarDia(progreso.racha, fechaLocal(new Date())) })
 }
 
 export function guardarMarca(id: string, marca: Marca): void {

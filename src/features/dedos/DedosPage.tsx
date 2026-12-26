@@ -1,6 +1,6 @@
 // Entrenamiento de dedos: tus teclas flojas y un botón para practicarlas.
 import { Cielo } from '../../components/Cielo'
-import { IMAGENES } from '../../data/imagenes'
+import { FONDOS } from '../../data/imagenes'
 import { PIEZAS_ENTRENAMIENTO } from '../../data/ajustes'
 import { porcentajeFallo, teclasFlojas } from '../../lib/entrenamiento'
 import { explicarTecla } from '../../lib/teclas'
@@ -11,7 +11,7 @@ export function DedosPage({ alJugar, alVolver }: { alJugar: () => void; alVolver
   const { teclas } = useProgreso()
   const flojas = teclasFlojas(teclas)
   return (
-    <Cielo imagen={IMAGENES.portada} tema="tecno">
+    <Cielo imagen={FONDOS.tecno} tema="tecno">
       <main className="dedos">
         <div className="barra"><button className="boton" onClick={alVolver}>← Inicio</button></div>
         <section className="panel dedos-caja">

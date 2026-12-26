@@ -27,11 +27,17 @@ export const MOTOR = {
   energiaMax: 100,
   energiaPorCometa: 9,
   empujeOnda: 0.4,
+  /** Probabilidad de que un cometa sea dorado: repara un escudo. */
+  dorado: 0.1,
+  energiaDorado: 30,
+  /** En supervivencia, cuánto acelera cada cometa destruido. */
+  aceleracionInfinita: 0.012,
 } as const
 
-export const PUNTOS = { porLetra: 10, alturaMax: 100, fallo: 5, porCiudad: 250 } as const
+export const PUNTOS = { porLetra: 10, alturaMax: 100, fallo: 5, porCiudad: 250, porLosPelos: 150 } as const
 /** Con cuántas teclas seguidas sin fallar sube el multiplicador. */
 export const COMBOS = [{ desde: 80, por: 4 }, { desde: 40, por: 3 }, { desde: 20, por: 2 }] as const
 export const PRECISION_ESTRELLA = 95
 export const PELIGRO = { medio: 0.5, alto: 0.76 } as const
 export const PIEZAS_ENTRENAMIENTO = 24
+export const PIEZAS_SUPERVIVENCIA = 400

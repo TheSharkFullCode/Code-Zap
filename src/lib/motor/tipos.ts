@@ -9,17 +9,19 @@ export interface Cometa {
   y: number
   velocidad: number
   escrito: number
+  dorado: boolean
 }
 
 export interface Ciudad { viva: boolean; escudo: boolean }
 export type EstadoPieza = 'espera' | 'vuelo' | 'hecha' | 'perdida'
+export type ModoBatalla = 'normal' | 'jefe' | 'supervivencia'
 export type Fase = 'cuenta' | 'jugando' | 'victoria' | 'derrota'
 
 export interface Batalla {
   piezas: readonly Pieza[]
   estados: EstadoPieza[]
   dificultad: Dificultad
-  jefe: boolean
+  modo: ModoBatalla
   azar: () => number
   fase: Fase
   cuenta: number
@@ -45,7 +47,8 @@ export type Suceso =
   | { tipo: 'aparece'; id: number }
   | { tipo: 'acierto'; cometa: Cometa; letra: string }
   | { tipo: 'fallo'; esperada: string | null }
-  | { tipo: 'destruido'; cometa: Cometa; puntos: number }
+  | { tipo: 'destruido'; cometa: Cometa; puntos: number; apurado: boolean }
+  | { tipo: 'reparado'; ciudad: number }
   | { tipo: 'escudo' | 'ciudad' | 'ruina'; cometa: Cometa }
   | { tipo: 'combo'; por: number }
   | { tipo: 'onda' }

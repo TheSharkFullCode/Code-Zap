@@ -12,3 +12,5 @@
 .explicado span:last-child { color: var(--texto-suave); font-size: 0.95rem; }
 .explicado li > span { padding-left: var(--e3); border-left: 2px solid var(--borde); }
 .consola { max-height: 20vh; overflow: auto; padding: var(--e3) var(--e4); border-radius: var(--radio-s); background: var(--oscuro); color: var(--bien); font: 0.95rem/1.6 var(--letra-codigo); }
+.premio { padding: var(--e2) var(--e4); border-radius: var(--radio-s); background: linear-gradient(90deg, var(--aviso), var(--mal)); color: var(--oscuro); font-size: 1.25rem; font-weight: 700; animation: premiar 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
+@keyframes premiar { from { transform: scale(0.4); opacity: 0; } }

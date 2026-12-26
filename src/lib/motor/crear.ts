@@ -2,11 +2,11 @@
 import { MOTOR, type Dificultad } from '../../data/ajustes'
 import type { Pieza } from '../../types/juego'
 import { buscarTecla } from '../teclas'
-import type { Batalla } from './tipos'
+import type { Batalla, ModoBatalla } from './tipos'
 
-export function crearBatalla(piezas: readonly Pieza[], dificultad: Dificultad, jefe = false, azar = Math.random): Batalla {
+export function crearBatalla(piezas: readonly Pieza[], dificultad: Dificultad, modo: ModoBatalla = 'normal', azar = Math.random): Batalla {
   return {
-    piezas, dificultad, jefe, azar,
+    piezas, dificultad, modo, azar,
     estados: piezas.map(() => 'espera'),
     fase: 'cuenta', cuenta: MOTOR.cuentaAtras, tiempo: 0, cola: piezas.map((_, i) => i), perdidas: 0, espera: 0, gracia: 0,
     cometas: [], objetivo: null,
@@ -20,7 +20,8 @@ export function tiempoEscritura(texto: string, batalla: Batalla): number {
   const coste = [...texto].reduce((suma, letra) => suma + (buscarTecla(letra)?.ayuda ? MOTOR.costeSimbolo : 1), 0)
   const hechas = batalla.estados.filter((estado) => estado === 'hecha').length
   const avance = hechas / Math.max(1, batalla.piezas.length)
-  const extra = avance * MOTOR.aceleracion + (batalla.jefe ? MOTOR.aceleracionJefe : 0)
+  const extra = batalla.modo === 'supervivencia' ? hechas * MOTOR.aceleracionInfinita
+    : avance * MOTOR.aceleracion + (batalla.modo === 'jefe' ? MOTOR.aceleracionJefe : 0)
   const letrasPorSegundo = (batalla.dificultad.ppm * 5) / 60 * (1 + extra)
   return coste / letrasPorSegundo
 }

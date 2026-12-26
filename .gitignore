@@ -5,3 +5,5 @@ playwright-report
 *.tsbuildinfo
 .env
 desktop.ini
+originales
+_to_delete

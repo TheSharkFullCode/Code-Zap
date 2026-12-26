@@ -1,11 +1,21 @@
-.mapa { max-width: 1500px; margin: 0 auto; }
-.mapa-mundos { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--e4); }
-.mundo { padding: var(--e5) var(--e4) var(--e4); border-top: 4px solid var(--acento); transition: transform var(--suave); }
-.mundo:hover { transform: translateY(-5px); }
-.mundo-icono { font-size: 3rem; line-height: 1; }
-.mundo h2 { margin-top: var(--e2); font-size: 1.3rem; color: var(--acento); }
-.mundo p { color: var(--texto-suave); font-size: 0.95rem; }
-.mundo ol { list-style: none; padding: 0; margin-top: var(--e4); display: grid; gap: var(--e2); }
+.mapa { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--e3); padding: var(--e4) var(--e5) var(--e5); background: var(--oscuro); overflow: auto; }
+.mapa .barra { margin: 0; }
+/* La zona mantiene la forma de la imagen para que los botones caigan justo encima de cada planeta. */
+.mapa-cielo { position: relative; justify-self: center; height: 100%; min-height: 300px; max-width: 100%; aspect-ratio: 16 / 9; }
+.mapa-cielo img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 72%, transparent); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, black 72%, transparent); }
+.planeta { position: absolute; left: var(--x); top: var(--y); width: 16%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: none; }
+.planeta-aro { position: absolute; inset: 0; border: 3px solid transparent; border-radius: 50%; transition: all var(--suave); }
+.planeta:hover .planeta-aro { border-color: var(--acento); }
+.planeta[aria-pressed='true'] .planeta-aro { border-color: var(--acento); box-shadow: 0 0 46px var(--acento), inset 0 0 30px var(--acento); animation: pulsar 1.6s ease infinite alternate; }
+.planeta-nombre { position: absolute; top: 101%; left: 50%; transform: translateX(-50%); display: grid; white-space: nowrap; font-weight: 700; text-shadow: 0 2px 10px var(--oscuro), 0 0 4px var(--oscuro); }
+.planeta[aria-pressed='true'] .planeta-nombre { color: var(--acento); }
+.planeta-nombre small { font-weight: 500; color: var(--texto); }
+.mundo { padding: var(--e4) var(--e5); border-top: 4px solid var(--acento); animation: subir 0.3s ease; }
+.mundo h2 { font-size: 1.35rem; color: var(--acento); }
+.mundo h2 small { font-size: 0.95rem; font-weight: 400; color: var(--texto-suave); }
+.mundo ol { list-style: none; padding: 0; margin-top: var(--e3); display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--e2); }
+@keyframes pulsar { to { transform: scale(1.06); } }
+@keyframes subir { from { opacity: 0; transform: translateY(14px); } }
 .nivel { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: var(--e2); padding: var(--e2) var(--e3); text-align: left; font-weight: 600; border: 1px solid var(--borde); border-radius: var(--radio-s); background: var(--panel-claro); transition: background var(--suave), border-color var(--suave); }
 .nivel:not(:disabled):hover { border-color: var(--acento); background: rgb(120 160 255 / 20%); }
 .nivel:disabled { color: var(--texto-suave); cursor: not-allowed; }

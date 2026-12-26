@@ -1,5 +1,6 @@
 // Junta todo lo que se ve en la batalla: recibe los sucesos del motor y pinta cada fotograma.
 import { PELIGRO } from '../../../data/ajustes'
+import type { FichaHeroe } from '../../../data/heroes'
 import type { Batalla, Ciudad, Cometa, Suceso } from '../../../lib/motor/tipos'
 import type { Tema } from '../../../types/juego'
 import { CIUDAD } from './ciudades'
@@ -29,11 +30,11 @@ export class Escena {
   private readonly colores: Colores
   private readonly quieta = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  constructor(recursos: Recursos, tema: Tema, colores: Colores) {
+  constructor(recursos: Recursos, tema: Tema, colores: Colores, ficha: FichaHeroe) {
     this.recursos = recursos
     this.tema = tema
     this.colores = colores
-    this.heroe = new Heroe(recursos.piloto)
+    this.heroe = new Heroe(recursos.piloto, ficha)
     this.fondo = crearFondo(tema, this.ancho, ALTO, recursos.fondo)
   }
 
@@ -52,7 +53,7 @@ export class Escena {
   }
 
   private origen(cometa: Cometa): Punto {
-    if (this.recursos.jefe) return { x: this.ancho / 2, y: JEFE.y + 40 }
+    if (this.recursos.jefe) return { x: this.ancho / 2, y: JEFE.y + 30 }
     const reparto = ((cometa.pieza.id * 0.618) % 1) * 0.6 + 0.2
     return { x: this.ancho * reparto, y: -40 }
   }
@@ -75,7 +76,7 @@ export class Escena {
     } else if (suceso.tipo === 'destruido') {
       const punto = this.sitio(suceso.cometa)
       particulas.explosion(punto, colores.tipos[suceso.cometa.pieza.tipo])
-      particulas.cartel(punto, `+${suceso.puntos}`, colores.aviso)
+      particulas.cartel(punto, suceso.apurado ? `¡Por los pelos! +${suceso.puntos}` : `+${suceso.puntos}`, suceso.apurado ? colores.acento : colores.aviso, suceso.apurado ? 32 : 22)
       this.heroe.celebrar()
       this.temblar(5)
       this.golpeJefe = 1
@@ -83,6 +84,10 @@ export class Escena {
       this.temblar(3)
     } else if (suceso.tipo === 'escudo' || suceso.tipo === 'ciudad') {
       this.impactar(suceso.cometa, suceso.tipo === 'ciudad')
+    } else if (suceso.tipo === 'reparado') {
+      const { x, y } = this.ciudad(suceso.ciudad)
+      particulas.onda({ x, y: y - 40 }, 190, 0.8, colores.aviso)
+      particulas.cartel({ x, y: y - 90 }, '¡Escudo reparado!', colores.aviso, 28)
     } else if (suceso.tipo === 'ruina') {
       particulas.explosion(this.sitio({ ...suceso.cometa, y: 1 }), colores.mal)
       this.temblar(8)

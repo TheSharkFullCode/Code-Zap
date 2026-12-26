@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Pieza } from '../types/juego'
 import { tipoPrincipal } from './colorear'
-import { crearEntrenamiento, teclasFlojas } from './entrenamiento'
+import { crearEntrenamiento, crearSupervivencia, teclasFlojas } from './entrenamiento'
 import { calcularEstrellas, calcularPpm, calcularPrecision, multiplicador, puntosCometa } from './puntos'
+import { rachaViva, sumarDia } from './racha'
+import { calcularRango } from './rangos'
 import { explicarTecla } from './teclas'
 
 describe('puntos', () => {
@@ -36,10 +38,29 @@ describe('teclas y colores', () => {
   })
 })
 
+describe('rangos y racha', () => {
+  it('rango en los límites', () => {
+    expect([0, 2999, 3000, 999_999].map((xp) => calcularRango(xp).actual.nombre)).toEqual(['Recluta', 'Recluta', 'Cadete', 'Leyenda'])
+    expect([calcularRango(1500).avance, calcularRango(999_999).avance]).toEqual([50, 100])
+  })
+  it('la racha sube con días seguidos y se rompe al saltar uno', () => {
+    const ayer = { dias: 4, ultimo: '2026-12-31' }
+    expect(sumarDia(ayer, '2026-12-31')).toBe(ayer)
+    expect(sumarDia(ayer, '2027-01-01').dias).toBe(5)
+    expect(sumarDia(ayer, '2027-01-02').dias).toBe(1)
+    expect([rachaViva(ayer, '2027-01-01'), rachaViva(ayer, '2027-01-02')]).toEqual([4, 0])
+  })
+})
+
 describe('entrenamiento', () => {
   const pieza = (texto: string, id: number): Pieza => ({ id, texto, linea: 0, antes: '', tipo: 'nombre' })
   it('ordena las teclas por porcentaje de fallo e ignora las que casi no se han usado', () => {
     expect(teclasFlojas({ a: { bien: 9, mal: 1 }, b: { bien: 5, mal: 5 }, c: { bien: 0, mal: 1 }, d: { bien: 20, mal: 0 } })).toEqual(['b', 'a'])
+  })
+  it('supervivencia repite hasta tener 400 piezas numeradas', () => {
+    const lista = crearSupervivencia([pieza('a', 5), pieza('b', 6)])
+    expect([lista.length, lista[399].id]).toEqual([400, 399])
+    expect(crearSupervivencia([])).toEqual([])
   })
   it('pone primero las piezas con teclas flojas y renumera', () => {
     const lista = crearEntrenamiento([pieza('casa', 7), pieza('zzz', 8), pieza('zzz', 9)], { z: { bien: 2, mal: 8 } }, () => 0)

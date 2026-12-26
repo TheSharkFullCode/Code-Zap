@@ -11,21 +11,23 @@ async function defender(page: Page): Promise<void> {
   }
 }
 
-async function abrirMision(page: Page, nombre: string): Promise<void> {
+async function abrirMision(page: Page, planeta: RegExp, nombre: string): Promise<void> {
   await page.goto('/')
   await page.getByRole('button', { name: /Comandante/ }).click()
   await page.getByRole('button', { name: /Jugar/ }).click()
+  await page.getByRole('button', { name: planeta }).click()
   await page.getByRole('button', { name: nombre }).click()
 }
 
 test('ganar un nivel guarda las estrellas y abre el siguiente', async ({ page }) => {
   const errores: string[] = []
   page.on('pageerror', (e) => errores.push(e.message))
-  await abrirMision(page, 'Variables')
+  await abrirMision(page, /Glaciar/, 'Variables')
   await page.getByRole('button', { name: /Defender/ }).click()
   await defender(page)
   await expect(page.getByRole('heading', { name: /Misión cumplida/ })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText('15 true')).toBeVisible()
+  await expect(page.getByText('¡Nuevo récord!')).toBeVisible()
   await page.getByRole('button', { name: 'Salir' }).click()
   await page.reload()
   await page.getByRole('button', { name: /Jugar/ }).click()
@@ -35,7 +37,7 @@ test('ganar un nivel guarda las estrellas y abre el siguiente', async ({ page })
 })
 
 test('Escape pausa y el juego no avanza', async ({ page }) => {
-  await abrirMision(page, 'Tu primer componente')
+  await abrirMision(page, /Estación/, 'Tu primer componente')
   await page.getByRole('button', { name: /Defender/ }).click()
   await expect(page.locator('.batalla')).toHaveAttribute('data-fase', 'jugando', { timeout: 20_000 })
   await page.keyboard.press('Escape')
@@ -43,7 +45,7 @@ test('Escape pausa y el juego no avanza', async ({ page }) => {
   await page.keyboard.press('x')
   await expect(page.getByText('0%')).toBeVisible()
   await page.getByRole('button', { name: 'Salir' }).click()
-  await expect(page.getByRole('heading', { name: 'Elige tu misión' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Elige planeta' })).toBeVisible()
 })
 
 test('entrenamiento de dedos arranca sin datos', async ({ page }) => {
@@ -52,4 +54,23 @@ test('entrenamiento de dedos arranca sin datos', async ({ page }) => {
   await expect(page.getByText('Todavía no hay teclas flojas')).toBeVisible()
   await page.getByRole('button', { name: /Entrenar ahora/ }).click()
   await expect(page.locator('.batalla')).toHaveAttribute('data-fase', 'jugando', { timeout: 20_000 })
+})
+
+test('la supervivencia se pierde al no escribir y guarda el récord', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.goto('/')
+  await page.getByRole('button', { name: /Comandante/ }).click()
+  await page.getByRole('button', { name: /Forajido/ }).click()
+  await page.getByRole('button', { name: /Supervivencia/ }).click()
+  const batalla = page.locator('.batalla')
+  await expect(batalla).toHaveAttribute('data-fase', 'jugando', { timeout: 20_000 })
+  for (let i = 0; i < 60; i++) {
+    const letra = await batalla.getAttribute('data-letra')
+    if (letra) await page.keyboard.press(letra === ' ' ? 'Space' : letra)
+    else await page.waitForTimeout(50)
+  }
+  await expect(page.getByRole('heading', { name: /Hasta aquí/ })).toBeVisible({ timeout: 150_000 })
+  await page.getByRole('button', { name: 'Salir' }).click()
+  await expect(page.getByText(/Récord:/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /Forajido/ })).toHaveAttribute('aria-pressed', 'true')
 })

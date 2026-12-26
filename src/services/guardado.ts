@@ -1,11 +1,12 @@
 // Lee y guarda el progreso en el navegador. Es el único archivo que toca localStorage.
 import { DIFICULTADES } from '../data/ajustes'
-import type { DatoTecla, IdDificultad, Marca, Progreso } from '../types/juego'
+import { HEROES } from '../data/heroes'
+import type { DatoTecla, IdDificultad, IdHeroe, Marca, Progreso, Racha } from '../types/juego'
 
 const CLAVE = 'code-zap:progreso'
 
 export const progresoVacio = (): Progreso => ({
-  version: 1, marcas: {}, teclas: {}, dificultad: 'cadete', musica: true, efectos: true, teclado: true,
+  version: 1, marcas: {}, teclas: {}, dificultad: 'cadete', heroe: 'armadura', xp: 0, racha: { dias: 0, ultimo: '' }, musica: true, efectos: true, teclado: true,
 })
 
 const esObjeto = (dato: unknown): dato is Record<string, unknown> => typeof dato === 'object' && dato !== null && !Array.isArray(dato)
@@ -18,6 +19,11 @@ function limpiar<T>(dato: unknown, campos: Record<keyof T & string, number>): Re
   return Object.fromEntries(buenas) as Record<string, T>
 }
 
+function leerRacha(dato: unknown): Racha {
+  if (!esObjeto(dato) || !Number.isInteger(dato.dias) || !/^\d{4}-\d{2}-\d{2}$/.test(String(dato.ultimo))) return { dias: 0, ultimo: '' }
+  return { dias: Math.max(0, Number(dato.dias)), ultimo: String(dato.ultimo) }
+}
+
 export function interpretar(texto: string | null): Progreso {
   const vacio = progresoVacio()
   try {
@@ -25,11 +31,15 @@ export function interpretar(texto: string | null): Progreso {
     if (!esObjeto(dato) || dato.version !== 1) return vacio
     const si = (campo: 'musica' | 'efectos' | 'teclado') => (typeof dato[campo] === 'boolean' ? dato[campo] : vacio[campo])
     const dificultad = String(dato.dificultad)
+    const heroe = String(dato.heroe)
     return {
       version: 1,
       marcas: limpiar<Marca>(dato.marcas, { estrellas: 3, puntos: Infinity, ppm: Infinity, precision: 100 }),
       teclas: limpiar<DatoTecla>(dato.teclas, { bien: Infinity, mal: Infinity }),
       dificultad: Object.hasOwn(DIFICULTADES, dificultad) ? (dificultad as IdDificultad) : vacio.dificultad,
+      heroe: Object.hasOwn(HEROES, heroe) ? (heroe as IdHeroe) : vacio.heroe,
+      xp: typeof dato.xp === 'number' && Number.isFinite(dato.xp) && dato.xp > 0 ? Math.round(dato.xp) : 0,
+      racha: leerRacha(dato.racha),
       musica: si('musica'), efectos: si('efectos'), teclado: si('teclado'),
     }
   } catch {

@@ -1,39 +1,46 @@
-// Portada: título, dificultad y las dos formas de jugar.
+// Portada: tu rango, el piloto, la velocidad y las tres formas de jugar.
+import { BarraRango } from '../../components/BarraRango'
 import { Cielo } from '../../components/Cielo'
 import { Opciones } from '../../components/Opciones'
 import { DIFICULTADES } from '../../data/ajustes'
 import { IMAGENES } from '../../data/imagenes'
+import { SUPERVIVENCIA } from '../../data/modos'
 import { cambiarOpcion, ESTRELLAS_POSIBLES, totalEstrellas, useProgreso } from '../../store/progreso'
 import type { IdDificultad } from '../../types/juego'
-import { Piloto } from './Piloto'
+import { ElegirHeroe } from './ElegirHeroe'
 import './Inicio.css'
 
-export function InicioPage({ alJugar, alEntrenar }: { alJugar: () => void; alEntrenar: () => void }) {
+interface Props { alJugar: () => void; alSobrevivir: () => void; alEntrenar: () => void }
+
+export function InicioPage({ alJugar, alSobrevivir, alEntrenar }: Props) {
   const { dificultad, marcas } = useProgreso()
+  const record = marcas[SUPERVIVENCIA]?.puntos
   return (
-    <Cielo imagen={IMAGENES.portada} tema="tecno">
+    <Cielo imagen={IMAGENES.portada} tema="hielo">
       <main className="inicio">
         <div className="inicio-opciones"><Opciones /></div>
         <h1 className="inicio-titulo">Code Zap</h1>
-        <p className="inicio-lema">Los cometas caen cargados de código. Escríbelo y destrúyelos antes de que arrasen la ciudad.</p>
-        <fieldset className="inicio-dificultad">
+        <p className="inicio-lema">Vienen a por la ciudad. Tu única arma es el teclado.</p>
+        <BarraRango />
+        <ElegirHeroe />
+        <fieldset className="inicio-grupo">
           <legend>Velocidad de los cometas</legend>
           {(Object.keys(DIFICULTADES) as IdDificultad[]).map((id) => {
             const { nombre, icono, ppm } = DIFICULTADES[id]
             return (
               <button key={id} className="boton" aria-pressed={dificultad === id} onClick={() => cambiarOpcion({ dificultad: id })}>
-                {icono} {nombre}<small>{ppm} palabras por minuto</small>
+                {icono} {nombre}<small>{ppm} palabras/min</small>
               </button>
             )
           })}
         </fieldset>
         <div className="inicio-botones">
           <button className="boton boton-principal" onClick={alJugar}>🚀 Jugar</button>
+          <button className="boton" onClick={alSobrevivir}>💀 Supervivencia</button>
           <button className="boton" onClick={alEntrenar}>⌨️ Entrenar dedos</button>
         </div>
-        <p className="inicio-estrellas">⭐ {totalEstrellas(marcas)} de {ESTRELLAS_POSIBLES}</p>
+        <p className="inicio-estrellas">⭐ {totalEstrellas(marcas)} de {ESTRELLAS_POSIBLES}{record ? ` · 💀 Récord: ${record.toLocaleString('es')}` : ''}</p>
         <footer>Hecho por <b>Oscar Rodríguez</b></footer>
-        <Piloto />
       </main>
     </Cielo>
   )

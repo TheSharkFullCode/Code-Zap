@@ -4,10 +4,11 @@ import type { EstadoPieza } from '../../../lib/motor/tipos'
 import type { Pieza } from '../../../types/juego'
 import './PanelCodigo.css'
 
-interface Props { titulo: string; piezas: readonly Pieza[]; estados: readonly EstadoPieza[] }
+// suelto: trozos mezclados que no forman un programa; solo se enseñan los que ya han salido.
+interface Props { titulo: string; piezas: readonly Pieza[]; estados: readonly EstadoPieza[]; suelto: boolean }
 
-export function PanelCodigo({ titulo, piezas, estados }: Props) {
-  const lineas = Map.groupBy(piezas, (pieza) => pieza.linea)
+export function PanelCodigo({ titulo, piezas, estados, suelto }: Props) {
+  const lineas = Map.groupBy(suelto ? piezas.filter((pieza) => estados[pieza.id] !== 'espera') : piezas, (pieza) => pieza.linea)
   const lineaActual = piezas.find((pieza) => estados[pieza.id] !== 'hecha')?.linea ?? -1
   const actualRef = useRef<HTMLLIElement>(null)
   useEffect(() => { actualRef.current?.scrollIntoView({ block: 'nearest' }) }, [lineaActual])

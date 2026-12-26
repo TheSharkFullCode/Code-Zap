@@ -4,7 +4,7 @@ Juego de mecanografía para aprender a escribir código. Los cometas caen con tr
 
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏙️ &nbsp; 🏆</p>
 
-<p align="center"><img src="public/imagenes/piloto.png" alt="El piloto en sus cuatro posturas" width="520"></p>
+<p align="center"><img src="public/imagenes/portada.webp" alt="Titán, el piloto, delante de la ciudad helada" width="640"></p>
 
 ## ▶️ Cómo arrancarlo
 

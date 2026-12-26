@@ -12,7 +12,7 @@ const EFECTOS = {
     tocar(s, 'efectos', t, { frecuencia: 1500 + Math.random() * 300, hasta: 320, onda: 'sawtooth', volumen: 0.13, dura: 0.09, filtro: 4200 }),
   explosion: (s: Salida, t: number) => {
     golpear(s, 'efectos', t, { volumen: 0.75, dura: 0.55, filtro: 3200, hasta: 90 })
-    tocar(s, 'efectos', t, { frecuencia: 170, hasta: 38, onda: 'sine', volumen: 0.7, dura: 0.4 })
+    tocar(s, 'efectos', t, { frecuencia: 170, hasta: 38, onda: 'sine', volumen: 0.7, dura: 0.4, eco: 0.25 })
   },
   fallo: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 150, hasta: 95, onda: 'square', volumen: 0.2, dura: 0.16, filtro: 900 }),
   escudo: (s: Salida, t: number) => {
@@ -20,7 +20,7 @@ const EFECTOS = {
     golpear(s, 'efectos', t, { volumen: 0.35, dura: 0.35, filtro: 2600, tipo: 'bandpass' })
   },
   ciudad: (s: Salida, t: number) => {
-    golpear(s, 'efectos', t, { volumen: 1, dura: 1.3, filtro: 1800, hasta: 45 })
+    golpear(s, 'efectos', t, { volumen: 1, dura: 1.3, filtro: 1800, hasta: 45, eco: 0.5 })
     tocar(s, 'efectos', t, { frecuencia: 110, hasta: 26, onda: 'sine', volumen: 0.95, dura: 1.1 })
   },
   alarma: (s: Salida, t: number) => [0, 0.17].forEach((pausa) =>
@@ -29,6 +29,12 @@ const EFECTOS = {
   onda: (s: Salida, t: number) => {
     tocar(s, 'efectos', t, { frecuencia: 70, hasta: 900, onda: 'sawtooth', volumen: 0.45, dura: 0.65, filtro: 1800 })
     golpear(s, 'efectos', t, { volumen: 0.5, dura: 0.7, filtro: 300, hasta: 5000 })
+  },
+  reparar: (s: Salida, t: number) => melodia(s, t, [784, 988, 1175, 1568, 1976], 0.05, 0.22),
+  /** El rugido del jefe: graves sucios que caen y un golpe de ruido. */
+  rugido: (s: Salida, t: number) => {
+    for (const [desde, hasta] of [[95, 34], [101, 37], [143, 48]]) tocar(s, 'efectos', t, { frecuencia: desde, hasta, onda: 'sawtooth', volumen: 0.5, dura: 1.9, filtro: 620, eco: 0.6 })
+    golpear(s, 'efectos', t, { volumen: 0.6, dura: 1.7, filtro: 900, hasta: 120, eco: 0.6 })
   },
   cuenta: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 440, onda: 'square', volumen: 0.2, dura: 0.14, filtro: 2000 }),
   salida: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 880, onda: 'square', volumen: 0.25, dura: 0.35, filtro: 3000 }),

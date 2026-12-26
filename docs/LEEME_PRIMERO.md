@@ -1,7 +1,7 @@
 # ☄️ Léeme primero
 
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏙️ &nbsp; 🏆</p>
-<p align="center"><img src="../public/imagenes/piloto.png" alt="El piloto" width="420"></p>
+<p align="center"><img src="../public/imagenes/heroe-armadura.webp" alt="Titán en sus cuatro posturas" width="640"></p>
 
 ## ✨ Qué es
 
@@ -13,10 +13,19 @@ Un juego de defensa espacial para ganar velocidad escribiendo **código de verda
 - Cada tecla correcta dispara. La última destruye el cometa y su trozo encaja en el programa.
 - El primer impacto rompe el escudo de la ciudad. El segundo la destruye. Sin ciudades, se pierde.
 - El código que se pierde **vuelve a caer**: solo se gana escribiéndolo todo.
+- El cometa **dorado** repara un escudo. Destruir uno en el último momento da puntos de más y frena el tiempo.
 - `Enter` lanza la onda de choque cuando está cargada: empuja los cometas hacia arriba.
 - `Retroceso` suelta el cometa. `Esc` pausa.
 
 ⭐ por ganar · ⭐ por llegar al 95 % de precisión · ⭐ por salvar todas las ciudades.
+
+## 🔥 Lo que engancha
+
+- **Rangos:** de Recluta a Leyenda, con la experiencia de todas las partidas.
+- **Racha:** días seguidos jugando.
+- **Récords:** por nivel y en supervivencia.
+- **💀 Supervivencia:** todo el código mezclado, cada vez más rápido, hasta que caigas.
+- **Pilotos:** Titán, Forajido y Hacker.
 
 ## 🪐 Los 5 mundos
 
@@ -38,8 +47,10 @@ El primer nivel de cada mundo está siempre abierto. Los demás se abren al supe
 
 **Cambiar la dificultad.** Todo está en `src/data/ajustes.ts`: palabras por minuto, caída, energía y puntos.
 
-**Cambiar una imagen.** Deja el archivo en `public/imagenes/` con el nombre de `docs/IMAGENES.md`. El juego quita el fondo liso y separa los dibujos solo.
+**Cambiar una imagen.** Deja el archivo en `public/imagenes/` con el nombre de `docs/IMAGENES.md`.
+
+**Añadir un piloto.** Pon su hoja con 4 posturas en `public/imagenes/` y su ficha en `src/data/heroes.ts`: qué dibujo es cada postura y dónde está la punta del arma. Añade su nombre a `IdHeroe` en `src/types/juego.ts`.
 
 **Cambiar colores.** `src/styles/variables.css`. El canvas lee de ahí el acento y los colores del código. Los cielos dibujados tienen su paleta en `render/fondo.ts`.
 
-**Cambiar la música.** `src/data/canciones.ts`: acordes, arpegio y melodía de cada mundo.
+**Cambiar la música.** `src/data/canciones.ts`: acordes, bajo, campanas y melodía de cada mundo. Los instrumentos están en `src/services/audio/instrumentos.ts`.

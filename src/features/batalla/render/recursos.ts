@@ -1,6 +1,7 @@
 // Carga las imágenes que haya y crea con código las que falten.
-import { FONDOS, IMAGENES } from '../../../data/imagenes'
-import type { Tema } from '../../../types/juego'
+import { HEROES } from '../../../data/heroes'
+import { CIUDADES, FONDOS, IMAGENES } from '../../../data/imagenes'
+import type { IdHeroe, Tema } from '../../../types/juego'
 import { crearLienzo } from './azar'
 import { dibujarCiudades } from './ciudades'
 import { recortarHoja } from './recortar'
@@ -47,12 +48,12 @@ function crearBrillo(): HTMLCanvasElement {
   return lienzo
 }
 
-export async function cargarRecursos(tema: Tema, jefe: boolean): Promise<Recursos> {
+export async function cargarRecursos(tema: Tema, jefe: boolean, heroe: IdHeroe): Promise<Recursos> {
   const [fondo, cometas, ciudades, piloto, imagenJefe] = await Promise.all([
-    cargarImagen(FONDOS[tema]),
+    cargarImagen(jefe ? IMAGENES.fondoJefe : FONDOS[tema]),
     cargarHoja(IMAGENES.cometas, 1),
-    cargarHoja(IMAGENES.ciudad, VISTAS_CIUDAD),
-    cargarHoja(IMAGENES.piloto, POSTURAS),
+    cargarHoja(CIUDADES[tema], VISTAS_CIUDAD),
+    cargarHoja(HEROES[heroe].hoja, POSTURAS),
     jefe ? cargarHoja(IMAGENES.jefe, 1) : Promise.resolve([]),
   ])
   return {

@@ -5,7 +5,7 @@ import { sonar, type NombreEfecto } from '../../../services/audio/efectos'
 import { cambiarTension } from '../../../services/audio/musica'
 
 const SONIDOS: Partial<Record<Suceso['tipo'], NombreEfecto>> = {
-  acierto: 'disparo', destruido: 'explosion', fallo: 'fallo', escudo: 'escudo', ciudad: 'ciudad', ruina: 'explosion', combo: 'combo', onda: 'onda',
+  acierto: 'disparo', destruido: 'explosion', fallo: 'fallo', escudo: 'escudo', ciudad: 'ciudad', ruina: 'explosion', combo: 'combo', onda: 'onda', reparado: 'reparar',
   victoria: 'victoria', derrota: 'derrota',
 }
 
@@ -23,7 +23,7 @@ export function crearVigia(): (b: Batalla) => void {
   return (b) => {
     const cerca = Math.max(0, ...b.cometas.map((cometa) => cometa.y))
     const vivas = b.ciudades.filter((ciudad) => ciudad.viva).length
-    cambiarTension(cerca > PELIGRO.alto || vivas <= 2 ? 2 : cerca > PELIGRO.medio || b.jefe ? 1 : 0)
+    cambiarTension(cerca > PELIGRO.alto || vivas <= 2 ? 2 : cerca > PELIGRO.medio || b.modo !== 'normal' ? 1 : 0)
     for (const cometa of b.cometas) {
       if (cometa.y < PELIGRO.alto || avisados.has(cometa)) continue
       avisados.add(cometa)

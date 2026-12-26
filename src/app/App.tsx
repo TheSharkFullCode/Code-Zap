@@ -1,25 +1,25 @@
 // Decide qué pantalla se ve y pasa los datos de una a otra.
-import { useCallback, useMemo, useState } from 'react'
-import { buscarNivel, MUNDOS, siguienteNivel } from '../data/mundos'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CANCIONES } from '../data/canciones'
+import { buscarNivel, siguienteNivel } from '../data/mundos'
 import { BatallaPage } from '../features/batalla/BatallaPage'
+import { DedosPage } from '../features/dedos/DedosPage'
 import { InicioPage } from '../features/inicio/InicioPage'
 import { MapaPage } from '../features/mapa/MapaPage'
 import { MisionPage } from '../features/mapa/MisionPage'
-import { DedosPage } from '../features/dedos/DedosPage'
 import { ResultadoPage } from '../features/resultado/ResultadoPage'
-import { crearEntrenamiento } from '../lib/entrenamiento'
-import { trocear } from '../lib/trocear'
-import { silenciarEfectos } from '../services/audio/efectos'
-import { silenciarMusica } from '../services/audio/musica'
 import { abrirAudio } from '../services/audio/contexto'
-import { guardarMarca, leerProgreso } from '../store/progreso'
-import type { Pieza, Resumen } from '../types/juego'
+import { silenciarEfectos } from '../services/audio/efectos'
+import { empezarMusica, silenciarMusica } from '../services/audio/musica'
+import { leerProgreso } from '../store/progreso'
+import type { Resumen } from '../types/juego'
+import { montar, premiar, type Montaje, type Partida, type Premio } from './partidas'
 
 type Pantalla =
   | { ver: 'inicio' | 'mapa' | 'dedos' }
   | { ver: 'mision'; id: string }
-  | { ver: 'batalla'; id: string | null; piezas: readonly Pieza[] }
-  | { ver: 'resultado'; id: string | null; resumen: Resumen }
+  | { ver: 'batalla'; partida: Partida; montaje: Montaje }
+  | { ver: 'resultado'; partida: Partida; resumen: Resumen; premio: Premio }
 
 function prepararSonido(): void {
   const { musica, efectos } = leerProgreso()
@@ -28,48 +28,71 @@ function prepararSonido(): void {
   silenciarEfectos(!efectos)
 }
 
+/** Música de los menús. El navegador solo la deja sonar después del primer clic o tecla. */
+function useMusicaDeMenu(activa: boolean): void {
+  useEffect(() => {
+    if (!activa) return
+    const empezar = () => { prepararSonido(); empezarMusica(CANCIONES.menu) }
+    if (navigator.userActivation?.hasBeenActive) return empezar()
+    window.addEventListener('pointerdown', empezar, { once: true })
+    window.addEventListener('keydown', empezar, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', empezar)
+      window.removeEventListener('keydown', empezar)
+    }
+  }, [activa])
+}
+
+const nivelDe = (pantalla: Pantalla): string | null => {
+  if (pantalla.ver === 'mision') return pantalla.id
+  return 'partida' in pantalla && pantalla.partida.tipo === 'nivel' ? pantalla.partida.id : null
+}
+
 export function App() {
   const [pantalla, setPantalla] = useState<Pantalla>({ ver: 'inicio' })
-  const id = 'id' in pantalla ? pantalla.id : null
+  const [mundo, setMundo] = useState('basico')
+  const id = nivelDe(pantalla)
   const actual = useMemo(() => (id ? buscarNivel(id) : null), [id])
-  const irAlMapa = () => setPantalla({ ver: 'mapa' })
+  const partida = 'partida' in pantalla ? pantalla.partida : null
+  useMusicaDeMenu(pantalla.ver !== 'batalla')
 
-  const jugar = (nivel: string | null) => {
-    prepararSonido()
-    const todas = trocear(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((n) => n.lineas))
-    const encontrado = nivel ? buscarNivel(nivel) : null
-    const piezas = encontrado ? trocear(encontrado.nivel.lineas) : crearEntrenamiento(todas, leerProgreso().teclas)
-    setPantalla({ ver: 'batalla', id: nivel, piezas })
+  const irAlInicio = () => setPantalla({ ver: 'inicio' })
+  const abrirMision = (nivel: string) => {
+    setMundo(buscarNivel(nivel)?.mundo.id ?? mundo)
+    setPantalla({ ver: 'mision', id: nivel })
   }
-
+  const jugar = (nueva: Partida) => {
+    const montaje = montar(nueva)
+    if (!montaje) return
+    prepararSonido()
+    setPantalla({ ver: 'batalla', partida: nueva, montaje })
+  }
+  const salir = () => setPantalla({ ver: partida?.tipo === 'nivel' ? 'mapa' : partida?.tipo === 'dedos' ? 'dedos' : 'inicio' })
   const terminar = useCallback((resumen: Resumen) => {
-    if (id && resumen.victoria) {
-      const { estrellas, puntos, ppm, precision } = resumen
-      guardarMarca(id, { estrellas, puntos, ppm, precision })
-    }
-    setPantalla({ ver: 'resultado', id, resumen })
-  }, [id])
+    if (partida) setPantalla({ ver: 'resultado', partida, resumen, premio: premiar(partida, resumen) })
+  }, [partida])
 
   const pintar = () => {
     switch (pantalla.ver) {
-      case 'inicio': return <InicioPage alJugar={irAlMapa} alEntrenar={() => setPantalla({ ver: 'dedos' })} />
-      case 'mapa': return <MapaPage alElegir={(nivel) => setPantalla({ ver: 'mision', id: nivel })} alVolver={() => setPantalla({ ver: 'inicio' })} />
-      case 'dedos': return <DedosPage alJugar={() => jugar(null)} alVolver={() => setPantalla({ ver: 'inicio' })} />
-      case 'mision': return actual ? <MisionPage {...actual} alJugar={() => jugar(actual.nivel.id)} alVolver={irAlMapa} /> : null
-      case 'batalla': return (
-        <BatallaPage titulo={actual?.nivel.titulo ?? 'Entrenamiento'} piezas={pantalla.piezas}
-          tema={actual?.mundo.tema ?? 'tecno'} jefe={Boolean(actual?.nivel.jefe)} alTerminar={terminar}
-          alSalir={id ? irAlMapa : () => setPantalla({ ver: 'dedos' })} />
+      case 'inicio': return (
+        <InicioPage alJugar={() => setPantalla({ ver: 'mapa' })} alSobrevivir={() => jugar({ tipo: 'supervivencia' })}
+          alEntrenar={() => setPantalla({ ver: 'dedos' })} />
       )
+      case 'mapa': return <MapaPage inicial={mundo} alElegir={abrirMision} alVolver={irAlInicio} />
+      case 'dedos': return <DedosPage alJugar={() => jugar({ tipo: 'dedos' })} alVolver={irAlInicio} />
+      case 'mision': return actual ? (
+        <MisionPage {...actual} alJugar={() => jugar({ tipo: 'nivel', id: actual.nivel.id })} alVolver={() => setPantalla({ ver: 'mapa' })} />
+      ) : null
+      case 'batalla': return <BatallaPage {...pantalla.montaje} alTerminar={terminar} alSalir={salir} />
       case 'resultado': {
         const siguiente = id && pantalla.resumen.victoria ? siguienteNivel(id) : null
         return (
-          <ResultadoPage resumen={pantalla.resumen} nivel={actual?.nivel ?? null} alRepetir={() => jugar(id)}
-            alSeguir={siguiente ? () => setPantalla({ ver: 'mision', id: siguiente }) : null}
-            alSalir={id ? irAlMapa : () => setPantalla({ ver: 'dedos' })} />
+          <ResultadoPage resumen={pantalla.resumen} nivel={actual?.nivel ?? null} supervivencia={pantalla.partida.tipo === 'supervivencia'}
+            {...pantalla.premio} alRepetir={() => jugar(pantalla.partida)} alSeguir={siguiente ? () => abrirMision(siguiente) : null} alSalir={salir} />
         )
       }
     }
   }
-  return <div data-tema={actual?.mundo.tema ?? 'hielo'} className="app">{pintar()}</div>
+  const tema = pantalla.ver === 'batalla' ? pantalla.montaje.tema : actual?.mundo.tema ?? 'hielo'
+  return <div data-tema={tema} className="app">{pintar()}</div>
 }

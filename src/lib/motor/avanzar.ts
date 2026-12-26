@@ -12,7 +12,7 @@ function elegirCiudad(b: Batalla): number {
 
 function lanzar(b: Batalla, id: number, sucesos: Suceso[]): void {
   const pieza = b.piezas[id]
-  b.cometas.push({ pieza, ciudad: elegirCiudad(b), y: 0, velocidad: 1 / tiempoCaida(pieza.texto, b), escrito: 0 })
+  b.cometas.push({ pieza, ciudad: elegirCiudad(b), y: 0, velocidad: 1 / tiempoCaida(pieza.texto, b), escrito: 0, dorado: b.azar() < MOTOR.dorado })
   b.estados[pieza.id] = 'vuelo'
   b.espera = tiempoEscritura(pieza.texto, b)
   sucesos.push({ tipo: 'aparece', id: pieza.id })

@@ -1,5 +1,5 @@
 // Resuelve cada tecla: elige cometa, dispara, destruye o cuenta el fallo.
-import { MOTOR, PUNTOS } from '../../data/ajustes'
+import { MOTOR, PELIGRO, PUNTOS } from '../../data/ajustes'
 import { multiplicador, puntosCometa } from '../puntos'
 import type { Batalla, Cometa, Suceso } from './tipos'
 
@@ -23,14 +23,27 @@ function fallar(b: Batalla): Suceso[] {
   return [{ tipo: 'fallo', esperada: letraSiguiente(b) }]
 }
 
-function destruir(b: Batalla, cometa: Cometa): Suceso {
-  const puntos = puntosCometa(cometa.pieza.texto.length, 1 - cometa.y, b.combo, b.dificultad.bonus)
+/** Un cometa dorado repara un escudo; si no falta ninguno, da energía. */
+function premiar(b: Batalla): Suceso[] {
+  const ciudad = b.ciudades.findIndex((c) => c.viva && !c.escudo)
+  if (ciudad < 0) {
+    b.energia = Math.min(MOTOR.energiaMax, b.energia + MOTOR.energiaDorado)
+    return []
+  }
+  b.ciudades[ciudad].escudo = true
+  return [{ tipo: 'reparado', ciudad }]
+}
+
+function destruir(b: Batalla, cometa: Cometa): Suceso[] {
+  const apurado = cometa.y >= PELIGRO.alto
+  const base = puntosCometa(cometa.pieza.texto.length, 1 - cometa.y, b.combo, b.dificultad.bonus)
+  const puntos = base + (apurado ? PUNTOS.porLosPelos : 0)
   b.puntos += puntos
   b.energia = Math.min(MOTOR.energiaMax, b.energia + MOTOR.energiaPorCometa)
   b.estados[cometa.pieza.id] = 'hecha'
   b.cometas = b.cometas.filter((otro) => otro !== cometa)
   b.objetivo = null
-  return { tipo: 'destruido', cometa, puntos }
+  return [...(cometa.dorado ? premiar(b) : []), { tipo: 'destruido', cometa, puntos, apurado }]
 }
 
 export function teclear(b: Batalla, letra: string): Suceso[] {
@@ -46,7 +59,7 @@ export function teclear(b: Batalla, letra: string): Suceso[] {
   b.comboMax = Math.max(b.comboMax, b.combo)
   const sucesos: Suceso[] = [{ tipo: 'acierto', cometa, letra }]
   if (multiplicador(b.combo) > antes) sucesos.push({ tipo: 'combo', por: multiplicador(b.combo) })
-  if (cometa.escrito === cometa.pieza.texto.length) sucesos.push(destruir(b, cometa))
+  if (cometa.escrito === cometa.pieza.texto.length) sucesos.push(...destruir(b, cometa))
   return sucesos
 }
 

@@ -3,7 +3,7 @@
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏆 &nbsp; ✨</p>
 
 ## 📍 Estado
-v1 jugable: 5 mundos, 25 niveles, 5 jefes, música, guía de dedos y entrenamiento. De las imágenes, está puesta `piloto.png` (versión pequeña); el resto se dibuja con código hasta que lleguen.
+v1.1 jugable: 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
 
 ## ✨ Qué es
 Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y React.
@@ -21,11 +21,16 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | estrellas, precisión, ppm | `src/lib/puntos.ts` | marcador, resultado, mapa |
 | teclado y dedos | `src/data/teclado.ts`, `src/lib/teclas.ts` | guía, entrenamiento, ritmo |
 | rayo, explosiones, humo | `render/particulas.ts` | batalla |
-| pingüino | `render/heroe.ts` | batalla; portada con `inicio/Piloto.tsx` |
+| pilotos: posturas, arma, tamaño | `src/data/heroes.ts` | batalla e inicio |
+| pilotos: animación | `render/heroe.ts` | batalla |
+| rangos y experiencia | `src/lib/rangos.ts` | inicio, mapa, resultado |
+| racha de días | `src/lib/racha.ts` | inicio, mapa, resultado |
+| supervivencia, premios, récords | `src/app/partidas.ts` | batalla, resultado |
+| planetas del mapa | `src/features/mapa/MapaPage.tsx`, `PLANETAS` en `src/data/imagenes.ts` | mapa |
 | cometas, ciudad, jefe | `render/cuerpos.ts` | batalla |
 | fondos y galaxias | `render/fondo.ts` | batalla y todos los menús |
 | imágenes de Gemini | `src/data/imagenes.ts`, `public/imagenes/` | batalla y menús |
-| música | `src/data/canciones.ts`, `src/services/audio/musica.ts` | batalla |
+| música | `src/data/canciones.ts`, `src/services/audio/instrumentos.ts` | batalla y menús |
 | efectos de sonido | `src/services/audio/efectos.ts` | batalla |
 | progreso guardado | `src/services/guardado.ts`, `src/store/progreso.ts` | TODA la app |
 
@@ -46,10 +51,11 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | Canvas 2D sin librería de juegos | Suficiente para la escena y cero dependencias |
 | 2026-12-26 | Música y efectos creados con código | Sin licencias ni descargas |
 | 2026-12-26 | El código perdido vuelve a caer | Si no, un nivel corto se ganaba sin escribir |
+| 2026-12-26 | Imágenes ya recortadas en WebP; los originales en `originales/`, fuera de Git | Pesan mucho menos y el juego carga antes |
 | 2026-12-26 | Progreso en el navegador | Se juega sin registrarse; preparado para pasar a Supabase |
 
 ## 🎫 Tickets abiertos
-- T-02 · 🎨 · Poner `piloto.png` en grande y las otras 7 imágenes de `docs/IMAGENES.md` · `public/imagenes/` · se comprueba jugando un nivel normal y un jefe.
+_(ninguno)_
 
 ---
 

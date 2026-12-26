@@ -5,7 +5,9 @@ import type { Punto } from './particulas'
 import type { Recursos } from './recursos'
 
 const RADIO_COMETA = 46
-export const JEFE = { y: 118, tamano: 250 } as const
+/** El jefe baja hacia la ciudad según pierde vida: cuanto más cerca de ganar, más cerca lo tienes. */
+export const JEFE = { y: 165, baja: 70, tamano: 300 } as const
+const DORADO = '#ffcf3f'
 
 export function pintarParpadeo(ctx: CanvasRenderingContext2D, brillo: HTMLCanvasElement, tiempo: number, ancho: number, alto: number): void {
   ctx.save()
@@ -40,7 +42,8 @@ export function pintarCiudad(ctx: CanvasRenderingContext2D, dibujos: HTMLCanvasE
 export interface Vuelo { sitio: Punto; angulo: number; color: string; tiempo: number }
 
 export function pintarCometa(ctx: CanvasRenderingContext2D, { cometas, brillo }: Recursos, cometa: Cometa, vuelo: Vuelo): void {
-  const { sitio: { x, y }, angulo, color, tiempo } = vuelo
+  const { sitio: { x, y }, angulo, tiempo } = vuelo
+  const color = cometa.dorado ? DORADO : vuelo.color
   const aparece = Math.min(1, cometa.y * 14 + 0.25)
   const r = RADIO_COMETA * aparece
   ctx.save()
@@ -64,6 +67,15 @@ export function pintarCometa(ctx: CanvasRenderingContext2D, { cometas, brillo }:
   ctx.globalAlpha = 0.45
   ctx.drawImage(brillo, -r * 1.9, -r * 1.9, r * 3.8, r * 3.8)
   ctx.restore()
+  if (cometa.dorado) {
+    ctx.strokeStyle = DORADO
+    ctx.lineWidth = 3
+    ctx.globalAlpha = 0.6 + Math.sin(tiempo * 8) * 0.35
+    ctx.beginPath()
+    ctx.arc(0, 0, r * 1.28, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.globalAlpha = 1
+  }
   ctx.rotate(tiempo * (cometa.pieza.id % 2 ? 0.7 : -0.7))
   const dibujo = cometas[cometa.pieza.id % cometas.length]
   const escala = (r * 2) / Math.max(dibujo.width, dibujo.height)
@@ -76,14 +88,15 @@ export interface Pose { vida: number; golpe: number; centro: number; tiempo: num
 export function pintarJefe(ctx: CanvasRenderingContext2D, dibujo: HTMLCanvasElement, brillo: HTMLCanvasElement, pose: Pose): void {
   const { vida, golpe, centro, tiempo, color } = pose
   const x = centro + Math.sin(tiempo * 0.7) * 26 + (Math.random() - 0.5) * golpe * 14
-  const y = JEFE.y + Math.sin(tiempo * 1.1) * 8
-  const lado = JEFE.tamano * (1 + golpe * 0.05)
+  const y = JEFE.y + (1 - vida) * JEFE.baja + Math.sin(tiempo * 1.1) * 9
+  const lado = JEFE.tamano * (1 + golpe * 0.06 + Math.sin(tiempo * 2.2) * 0.015)
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
   ctx.globalAlpha = 0.35 + (1 - vida) * 0.35
   ctx.drawImage(brillo, x - lado, y - lado, lado * 2, lado * 2)
   ctx.restore()
-  ctx.drawImage(dibujo, x - lado / 2, y - lado / 2, lado, (lado * dibujo.height) / dibujo.width)
+  const alto = (lado * dibujo.height) / dibujo.width
+  ctx.drawImage(dibujo, x - lado / 2, y - alto / 2, lado, alto)
   const ancho = 300
   ctx.fillStyle = 'rgb(5 9 24 / 80%)'
   ctx.beginPath()

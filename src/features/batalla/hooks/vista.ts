@@ -34,6 +34,6 @@ export function hacerResumen(b: Batalla): Resumen {
   const ciudadesVivas = b.ciudades.filter((ciudad) => ciudad.viva).length
   return {
     victoria, precision, ciudadesVivas, puntos: b.puntos, ppm: calcularPpm(b.aciertos, b.tiempo),
-    comboMax: b.comboMax, perdidas: b.perdidas, estrellas: calcularEstrellas(victoria, precision, ciudadesVivas, b.ciudades.length),
+    comboMax: b.comboMax, perdidas: b.perdidas, destruidos: b.estados.filter((estado) => estado === 'hecha').length, estrellas: calcularEstrellas(victoria, precision, ciudadesVivas, b.ciudades.length),
   }
 }

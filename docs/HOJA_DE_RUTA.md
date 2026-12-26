@@ -8,10 +8,11 @@
 - Música con tensión y efectos de sonido
 - Guía de dedos y entrenamiento con las teclas flojas
 - Explicación línea a línea al terminar
+- Imágenes de Oscar: 3 pilotos, monstruo jefe, ciudades, cometas, fondos, portada y mapa de planetas
+- Rangos, racha, récords, cometas dorados y modo supervivencia
 - Documentación y pruebas
 
 ## 🔜 Siguiente
-- Imágenes de Gemini (`docs/IMAGENES.md`)
 - Ajustar la dificultad después de jugarlo
 
 ## 💡 Ideas, sin decidir

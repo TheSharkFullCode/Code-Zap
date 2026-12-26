@@ -14,13 +14,13 @@ El **motor** no sabe nada de pantalla ni de sonido: recibe tiempo y teclas, camb
 
 ```
 src/
-├── app/            qué pantalla se ve
+├── app/            qué pantalla se ve (App) y cómo se monta y se premia cada partida (partidas)
 ├── data/           contenido y números: mundos, ajustes, teclado, canciones, imágenes
 ├── lib/            cálculos puros, sin React ni navegador
 │   └── motor/      reglas de la batalla: crear, avanzar, teclear, tipos
 ├── services/       lo de fuera: guardado (localStorage) y audio (Web Audio)
 ├── store/          progreso del jugador: único sitio donde cambia
-├── components/     piezas compartidas: Cielo, Codigo, Estrellas, Opciones
+├── components/     piezas compartidas: BarraRango, Cielo, Codigo, Estrellas, Opciones
 ├── features/
 │   ├── inicio/     portada y dificultad
 │   ├── mapa/       mapa de mundos y ficha de la misión
@@ -50,13 +50,17 @@ La escena trabaja con 720 de alto; el ancho depende de la pantalla.
 
 El tiempo de caída sale de lo que se tarda en escribir ese trozo a las palabras por minuto de la dificultad (los símbolos con Mayús o AltGr cuentan 1,6). Quien va a ese ritmo sobrevive; quien va más lento acumula cometas. El final del nivel va un 25 % más rápido y los jefes, un 8 % más.
 
+## 🎵 Música que da miedo
+
+Se crea con código, paso a paso, en `instrumentos.ts`. La **tensión** (0 a 2) decide qué suena: siempre hay zumbido grave, coro oscuro, latidos y campanas; con peligro entran batería y melodía; a punto de perder, los latidos se aceleran y chirrían los violines. Un eco de sala grande lo envuelve todo.
+
 ## 💾 Datos guardados
 
 En `localStorage`, clave `code-zap:progreso`:
-`{ version: 1, marcas: { nivel: { estrellas, puntos, ppm, precision } }, teclas: { a: { bien, mal } }, dificultad, musica, efectos, teclado }`
+`{ version: 1, marcas: { nivel: { estrellas, puntos, ppm, precision } }, teclas: { a: { bien, mal } }, dificultad, heroe, xp, racha: { dias, ultimo }, musica, efectos, teclado }`
 
 Solo lo toca `services/guardado.ts`, que revisa los datos al leerlos. Para pasarlo a Supabase se cambia ese archivo.
 
 ## 🧪 Pruebas
 
-`npm run check` = tipos + reglas de código + tests + compilación. `npm run e2e` = un robot gana un nivel. Los tests ejecutan el código de cada nivel de consola, comprueban que todo se puede teclear en español y simulan partidas completas en las tres dificultades.
+`npm run check` = tipos + reglas de código + tests + compilación. `npm run e2e` = un robot gana un nivel y juega una supervivencia. Los tests ejecutan el código de cada nivel de consola, comprueban que todo se puede teclear en español y simulan partidas completas en las tres dificultades.

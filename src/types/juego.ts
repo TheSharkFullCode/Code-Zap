@@ -1,5 +1,6 @@
 // Tipos del dominio: contenido (mundos y niveles) y progreso guardado.
 export type Tema = 'hielo' | 'selva' | 'dorado' | 'tecno' | 'volcan'
+export type IdHeroe = 'armadura' | 'pistolero' | 'consola'
 export type IdDificultad = 'cadete' | 'piloto' | 'comandante'
 export type TipoPieza = 'palabra' | 'etiqueta' | 'funcion' | 'texto' | 'numero' | 'nombre' | 'simbolo'
 
@@ -48,11 +49,18 @@ export interface Marca {
 
 export interface DatoTecla { bien: number; mal: number }
 
+/** Días seguidos jugando. ultimo es la fecha AAAA-MM-DD. */
+export interface Racha { dias: number; ultimo: string }
+
 export interface Progreso {
   version: 1
   marcas: Record<string, Marca>
   teclas: Record<string, DatoTecla>
   dificultad: IdDificultad
+  heroe: IdHeroe
+  /** Experiencia total: decide el rango. */
+  xp: number
+  racha: Racha
   musica: boolean
   efectos: boolean
   teclado: boolean
@@ -67,4 +75,5 @@ export interface Resumen {
   ciudadesVivas: number
   estrellas: number
   perdidas: number
+  destruidos: number
 }

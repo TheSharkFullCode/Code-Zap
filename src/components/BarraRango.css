@@ -1,0 +1,9 @@
+.rango { display: flex; align-items: center; gap: var(--e3); min-width: 280px; }
+.rango-icono { font-size: 2.6rem; line-height: 1; }
+.rango-datos { flex: 1; }
+.rango-datos p { display: flex; justify-content: space-between; gap: var(--e3); }
+.rango-datos b { font-size: 1.15rem; }
+.rango-datos p span { color: var(--aviso); font-weight: 600; }
+.rango-datos small { color: var(--texto-suave); }
+.rango-barra { height: 10px; margin: 4px 0; border-radius: 9px; background: rgb(255 255 255 / 14%); overflow: hidden; }
+.rango-barra i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--aviso), var(--mal)); transition: width 0.9s ease; }

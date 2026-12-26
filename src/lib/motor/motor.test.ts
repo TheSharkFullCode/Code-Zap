@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DIFICULTADES, MOTOR } from '../../data/ajustes'
+import { DIFICULTADES, MOTOR, PUNTOS } from '../../data/ajustes'
 import { MUNDOS } from '../../data/mundos'
 import { crearAzar } from '../azar'
 import { trocear } from '../trocear'
@@ -9,7 +9,7 @@ import { lanzarOnda, letraSiguiente, soltar, teclear } from './teclear'
 import type { Batalla } from './tipos'
 
 const nueva = (codigo = 'const total = 10', azar = () => 0): Batalla => {
-  const b = crearBatalla(trocear([[codigo, '']]), DIFICULTADES.cadete, false, azar)
+  const b = crearBatalla(trocear([[codigo, '']]), DIFICULTADES.cadete, 'normal', azar)
   avanzar(b, MOTOR.cuentaAtras)
   avanzar(b, 0.01)
   return b
@@ -75,6 +75,29 @@ describe('motor', () => {
     b.cometas[0].y = 0.9999
     expect(avanzar(b, 0.1)[0].tipo).toBe('ruina')
   })
+  it('el cometa dorado repara un escudo y, si no falta ninguno, da energía', () => {
+    const roto = nueva('const')
+    roto.ciudades[2].escudo = false
+    const sucesos = [...'const'].flatMap((letra) => teclear(roto, letra))
+    expect(sucesos).toContainEqual({ tipo: 'reparado', ciudad: 2 })
+    expect(roto.ciudades[2].escudo).toBe(true)
+    const entero = nueva('const')
+    for (const letra of 'const') teclear(entero, letra)
+    expect(entero.energia).toBe(MOTOR.energiaPorCometa + MOTOR.energiaDorado)
+  })
+  it('destruirlo en el último momento da puntos de más', () => {
+    const b = nueva('const', () => 0.5)
+    b.cometas[0].y = 0.9
+    expect([...'const'].flatMap((letra) => teclear(b, letra)).at(-1)).toMatchObject({ tipo: 'destruido', apurado: true })
+    expect(b.puntos).toBeGreaterThanOrEqual(PUNTOS.porLosPelos)
+  })
+  it('en supervivencia acelera hasta que se pierde', () => {
+    const lineas = MUNDOS.flatMap((m) => m.niveles).flatMap((n) => n.lineas)
+    const b = crearBatalla(trocear(lineas).slice(0, 400).map((p, id) => ({ ...p, id })), DIFICULTADES.cadete, 'supervivencia', crearAzar(3))
+    jugar(b, 30)
+    expect(b.fase).toBe('derrota')
+    expect(b.estados.filter((e) => e === 'hecha').length).toBeGreaterThan(40)
+  })
   it('sin ciudades hay derrota', () => {
     const b = nueva()
     b.ciudades.forEach((c) => { c.viva = false })
@@ -107,7 +130,7 @@ describe('motor', () => {
   it.each(Object.entries(DIFICULTADES))('todos los niveles se ganan escribiendo al ritmo de %s', (_, dificultad) => {
     for (const nivel of MUNDOS.flatMap((m) => m.niveles)) {
       for (let semilla = 1; semilla <= 20; semilla++) {
-        const b = crearBatalla(trocear(nivel.lineas), dificultad, nivel.jefe, crearAzar(semilla))
+        const b = crearBatalla(trocear(nivel.lineas), dificultad, nivel.jefe ? 'jefe' : 'normal', crearAzar(semilla))
         jugar(b, dificultad.ppm)
         expect(b.fase, `${nivel.id} ${semilla}`).toBe('victoria')
       }
@@ -115,7 +138,7 @@ describe('motor', () => {
   })
   it('quien no escribe pierde en todos los niveles', () => {
     for (const nivel of MUNDOS.flatMap((m) => m.niveles)) {
-      const b = crearBatalla(trocear(nivel.lineas), DIFICULTADES.cadete, nivel.jefe)
+      const b = crearBatalla(trocear(nivel.lineas), DIFICULTADES.cadete, nivel.jefe ? 'jefe' : 'normal')
       jugar(b, 0)
       expect(b.fase, nivel.id).toBe('derrota')
     }

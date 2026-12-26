@@ -1,9 +1,9 @@
-// Recorta las imágenes de Gemini: quita el fondo liso y separa cada dibujo de la hoja.
+// Separa cada dibujo de una hoja. Si trae fondo liso en vez de transparente, también lo quita.
 import { crearLienzo } from './azar'
 
 export interface Caja { x: number; y: number; ancho: number; alto: number }
 
-const LADO_MAXIMO = 1400
+const LADO_MAXIMO = 1700
 const TOLERANCIA = 69
 /** El borde del dibujo viene mezclado con el fondo: se repasa con más margen. */
 const TOLERANCIA_BORDE = 330
