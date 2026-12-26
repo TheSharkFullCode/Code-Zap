@@ -20,3 +20,5 @@
 .planeta-aro::after { inset: -16%; border-width: 1.5px; animation-duration: 5.5s; animation-direction: reverse; }
 .planeta:is(:hover, :focus-visible) .planeta-aro::before, .planeta:is(:hover, :focus-visible) .planeta-aro::after { opacity: 0.9; animation-play-state: running; }
 @keyframes orbitar { to { rotate: 1turn; } }
+/* Se inclina en 3D hacia el ratón. */
+.planeta:hover .planeta-cuerpo { transform: perspective(500px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg)); }
