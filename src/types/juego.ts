@@ -2,8 +2,8 @@
 export type Tema = 'hielo' | 'selva' | 'dorado' | 'tecno' | 'volcan'
 export type IdHeroe = 'armadura' | 'pistolero' | 'consola'
 export type IdDificultad = 'cadete' | 'piloto' | 'comandante' | 'leyenda'
-/** palabras: solo letras, los símbolos se ponen solos. codigo: se escribe todo. */
-export type Escritura = 'palabras' | 'codigo'
+/** palabras: solo letras y en minúscula. mayusculas: solo letras, con sus mayúsculas. codigo: se escribe todo. */
+export type Escritura = 'palabras' | 'mayusculas' | 'codigo'
 /** nivel: cada misión la suya. azar: cualquiera. favoritas: solo las que tienen corazón. */
 export type ModoMusica = 'nivel' | 'azar' | 'favoritas'
 /** azar: los planetas van cambiando. fijos: cada mundo el suyo. */

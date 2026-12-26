@@ -4,7 +4,7 @@ import { CANCION_DE_NIVEL, type IdCancion } from '../data/musica'
 import { guarida, otroPaisaje, paisajeDe, type Paisaje } from '../data/paisajes'
 import { SUPERVIVENCIA } from '../data/modos'
 import { buscarNivel, MUNDOS } from '../data/mundos'
-import { crearEntrenamiento, crearSupervivencia, soloLetras } from '../lib/entrenamiento'
+import { crearEntrenamiento, crearSupervivencia, sacarVocabulario, soloLetras } from '../lib/entrenamiento'
 import { elegirCancion } from '../lib/elegirCancion'
 import { mezclarFaciles } from '../lib/faciles'
 import type { ModoBatalla } from '../lib/motor/tipos'
@@ -26,7 +26,7 @@ export function montar(partida: Partida): Montaje | null {
   const ambientar = (tema: Tema, propia: IdCancion, jefe = false) => ({
     viaja, paisaje: viaja ? otroPaisaje(null) : jefe ? guarida(tema) : paisajeDe(tema), cancion: elegirCancion(modoMusica, favoritas, propia, leerUltima()),
   })
-  const palabras = escritura === 'palabras'
+  const palabras = escritura !== 'codigo'
   const cortar = palabras ? sacarPalabras : trocear
   if (partida.tipo === 'nivel') {
     const encontrado = buscarNivel(partida.id)
@@ -34,9 +34,11 @@ export function montar(partida: Partida): Montaje | null {
     const { nivel, mundo } = encontrado
     return { titulo: nivel.titulo, piezas: mezclarFaciles(cortar(nivel.lineas), Math.random, MEZCLA_FACILES.topeNivel), ...ambientar(mundo.tema, CANCION_DE_NIVEL[nivel.id], nivel.jefe), modo: nivel.jefe ? 'jefe' : 'normal', lineas: nivel.lineas.map(([codigo]) => codigo) }
   }
-  const todas = cortar(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((nivel) => nivel.lineas))
-  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: mezclarFaciles(crearEntrenamiento(todas, palabras ? soloLetras(teclas) : teclas, Math.random, palabras)), ...ambientar('selva', 'dedos'), modo: 'normal', lineas: [] }
-  return { titulo: 'Supervivencia', piezas: mezclarFaciles(crearSupervivencia(todas)), ...ambientar('tecno', 'supervivencia'), modo: 'supervivencia', lineas: [] }
+  const todas = palabras ? sacarVocabulario() : trocear(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((nivel) => nivel.lineas))
+  // El vocabulario ya trae las fáciles.
+  const mezclar = (piezas: Pieza[]) => (palabras ? piezas : mezclarFaciles(piezas))
+  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: mezclar(crearEntrenamiento(todas, palabras ? soloLetras(teclas) : teclas, Math.random, palabras)), ...ambientar('selva', 'dedos'), modo: 'normal', lineas: [] }
+  return { titulo: 'Supervivencia', piezas: mezclar(crearSupervivencia(todas)), ...ambientar('tecno', 'supervivencia'), modo: 'supervivencia', lineas: [] }
 }
 
 export function premiar(partida: Partida, resumen: Resumen): Premio {

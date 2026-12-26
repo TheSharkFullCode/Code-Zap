@@ -17,13 +17,15 @@ export const MOTOR = {
   aceleracion: 0.12,
   aceleracionJefe: 0.05,
   /** Segundos de margen y cuánto pesa lo que se tarda en escribir todo el grupo. */
-  caidaBase: 7,
-  caidaPorEscritura: 1.7,
+  caidaBase: 9,
+  caidaPorEscritura: 2.3,
   /** Dentro de un grupo, cada cometa llega un poco después que el anterior. */
-  caidaEntreCometas: 1.6,
+  caidaEntreCometas: 2.2,
   pausaEntreGrupos: 1.1,
   costeSimbolo: 1.6,
   esperaSinCometas: 0.35,
+  /** Si solo queda uno en el cielo y no es el rápido, el grupo siguiente no tarda más que esto. */
+  esperaConUno: 6,
   /** Segundos sin castigo tras perder el cometa que estabas escribiendo. */
   gracia: 0.8,
   energiaMax: 100,
@@ -45,8 +47,9 @@ export const COMBOS = [{ desde: 36, por: 4 }, { desde: 18, por: 3 }, { desde: 8,
 /** Un fallo ya no borra el combo: se queda en esta parte. */
 export const COMBO_TRAS_FALLO = 0.5
 
-/** Cómo llegan los cometas: casi siempre dos o tres juntos y lentos; a veces uno solo y rápido. */
-export const GRUPOS = { rapido: 0.16, uno: 0.1, dos: 0.44, letrasRapido: 9, caidaRapido: 3.4, escrituraRapido: 1.8 } as const
+/** Cómo llegan los cometas: casi siempre de tres a cinco juntos y lentos; a veces uno solo y rápido.
+ * tamanos: la probabilidad de que salgan 1, 2, 3, 4 o 5. */
+export const GRUPOS = { rapido: 0.12, tamanos: [0.06, 0.1, 0.56, 0.18, 0.1], letrasRapido: 9, caidaRapido: 3.4, escrituraRapido: 1.8 } as const
 /** Palabras cortas que se mezclan con el código: antes de cada palabra del nivel pueden salir hasta tantas, cada una con esta probabilidad.
  * En los niveles largos salen menos, para que no se hagan eternos. */
 export const MEZCLA_FACILES = { hasta: 2, suerte: 0.42, topeNivel: 20 } as const

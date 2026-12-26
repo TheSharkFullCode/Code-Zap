@@ -6,11 +6,17 @@ import { DIFICULTADES } from '../../data/ajustes'
 import { IMAGENES } from '../../data/imagenes'
 import { SUPERVIVENCIA } from '../../data/modos'
 import { cambiarOpcion, ESTRELLAS_POSIBLES, totalEstrellas, useProgreso } from '../../store/progreso'
-import type { IdDificultad } from '../../types/juego'
+import type { Escritura, IdDificultad } from '../../types/juego'
 import { ElegirHeroe } from './ElegirHeroe'
 import './Inicio.css'
 
 interface Props { alJugar: () => void; alSobrevivir: () => void; alEntrenar: () => void; alElegirMusica: () => void }
+
+const ESCRITURAS: readonly { id: Escritura; nombre: string; explica: string }[] = [
+  { id: 'palabras', nombre: '🔤 minúsculas', explica: 'solo letras, lo más fácil' },
+  { id: 'mayusculas', nombre: '🔠 Con mayúsculas', explica: 'useState, tal cual se escribe' },
+  { id: 'codigo', nombre: '{ } Código completo', explica: 'con llaves, corchetes y todo' },
+]
 
 export function InicioPage({ alJugar, alSobrevivir, alEntrenar, alElegirMusica }: Props) {
   const { dificultad, escritura, mundos, marcas } = useProgreso()
@@ -28,23 +34,20 @@ export function InicioPage({ alJugar, alSobrevivir, alEntrenar, alElegirMusica }
           <button className="boton" onClick={alEntrenar}>⌨️ Entrenar dedos</button>
           <button className="boton" onClick={alElegirMusica}>🎵 Música</button>
         </div>
-        <ElegirHeroe />
         <div className="inicio-fila">
-          <fieldset className="inicio-grupo inicio-velocidad">
-            <legend>Qué escribes</legend>
-            <button className="boton" aria-pressed={escritura === 'palabras'} onClick={() => cambiarOpcion({ escritura: 'palabras' })}>
-              🔤 Solo palabras<small>los símbolos se ponen solos</small>
-            </button>
-            <button className="boton" aria-pressed={escritura === 'codigo'} onClick={() => cambiarOpcion({ escritura: 'codigo' })}>
-              {'{ }'} Código completo<small>con llaves, corchetes y todo</small>
-            </button>
-          </fieldset>
+          <ElegirHeroe />
           <fieldset className="inicio-grupo inicio-velocidad">
             <legend>Planetas</legend>
             <button className="boton" aria-pressed={mundos === 'azar'} onClick={() => cambiarOpcion({ mundos: 'azar' })}>🎲 Van cambiando</button>
             <button className="boton" aria-pressed={mundos === 'fijos'} onClick={() => cambiarOpcion({ mundos: 'fijos' })}>🪐 Fijos</button>
           </fieldset>
         </div>
+        <fieldset className="inicio-grupo inicio-velocidad">
+          <legend>Qué escribes</legend>
+          {ESCRITURAS.map(({ id, nombre, explica }) => (
+            <button key={id} className="boton" aria-pressed={escritura === id} onClick={() => cambiarOpcion({ escritura: id })}>{nombre}<small>{explica}</small></button>
+          ))}
+        </fieldset>
         <fieldset className="inicio-grupo inicio-velocidad">
           <legend>Velocidad de los cometas</legend>
           {(Object.keys(DIFICULTADES) as IdDificultad[]).map((id) => {

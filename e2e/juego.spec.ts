@@ -92,3 +92,23 @@ test('la canción favorita suena en la batalla y se puede cambiar', async ({ pag
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+test('con mayúsculas, la minúscula cuenta como fallo', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Con mayúsculas/ }).click()
+  await page.getByRole('button', { name: /Supervivencia/ }).click()
+  const batalla = page.locator('.batalla')
+  await expect(batalla).toHaveAttribute('data-fase', 'jugando', { timeout: 20_000 })
+  for (let i = 0; i < 400; i++) {
+    const letra = await batalla.getAttribute('data-letra')
+    if (letra && letra !== letra.toLowerCase()) {
+      await page.keyboard.press(letra.toLowerCase())
+      await expect(batalla).toHaveAttribute('data-letra', letra)
+      await page.keyboard.press(letra)
+      return
+    }
+    if (letra) await page.keyboard.press(letra)
+    else await page.waitForTimeout(40)
+  }
+  throw new Error('no ha salido ninguna mayúscula')
+})

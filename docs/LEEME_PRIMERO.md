@@ -10,7 +10,7 @@ Un juego de defensa espacial para ganar velocidad escribiendo **código de verda
 ## 🎮 Cómo se juega
 
 - Cada cometa trae un trozo de código. La primera letra que escribes elige el cometa; si hay varios, va al más bajo.
-- **🔤 Solo palabras** (por defecto): se escriben solo las letras, da igual la mayúscula, y los símbolos se ponen solos. **{ } Código completo**: se escribe todo.
+- **🔤 minúsculas** (por defecto): se escriben solo las letras, todo en minúscula, y los símbolos se ponen solos. **🔠 Con mayúsculas**: igual, pero `useState` lleva su mayúscula. **{ } Código completo**: se escribe todo.
 - Los cometas llegan de dos en dos o de tres en tres, lentos. A veces cae uno solo y rápido.
 - Un fallo quita la mitad del combo, no todo.
 - Cada tecla correcta dispara. La última destruye el cometa y su trozo encaja en el programa.
@@ -64,4 +64,4 @@ El primer nivel de cada mundo está siempre abierto. Los demás se abren al supe
 
 **Añadir un planeta.** `src/data/paisajes.ts`: una línea con la imagen y, si se quiere, `espejo` (del revés) y `tono` (otra luz).
 
-**Añadir palabras fáciles.** `src/data/faciles.ts`: de 2 a 6 letras, sin tildes ni eñes.
+**Añadir palabras fáciles.** `src/data/vocabulario.ts`: las cortas, de 2 a 6 letras; las largas, hasta 8. Siempre de programación.

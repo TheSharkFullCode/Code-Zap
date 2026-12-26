@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LETRAS_MAXIMAS } from '../data/ajustes'
-import { FACILES } from '../data/faciles'
+import { FACILES, LARGAS } from '../data/vocabulario'
 import { CANCION_DE_NIVEL, CANCIONES, IDS_CANCIONES } from '../data/musica'
 import { MUNDOS } from '../data/mundos'
 import { otroPaisaje, PAISAJES } from '../data/paisajes'
@@ -14,7 +14,8 @@ const niveles = MUNDOS.flatMap((mundo) => mundo.niveles)
 describe('palabras fáciles', () => {
   it('son cortas, sin repetir y solo con letras del teclado', () => {
     for (const { texto } of FACILES) expect(texto).toMatch(/^[a-z]{2,6}$/)
-    expect(new Set(FACILES.map(({ texto }) => texto)).size).toBe(FACILES.length)
+    const todas = [...FACILES, ...LARGAS].map(({ texto }) => texto)
+    expect(new Set(todas).size).toBe(todas.length)
   })
   it('se mezclan sin tocar el código, y el id sigue siendo la posición', () => {
     for (const nivel of niveles) {
@@ -35,6 +36,8 @@ describe('palabras fáciles', () => {
     const piezas = sacarPalabras([['localStorage.setItem(clave)', '']])
     expect(piezas.map((p) => p.texto)).toEqual(['setItem', 'clave'])
     expect(piezas[0].antes).toBe('localStorage.')
+    expect(sacarPalabras([['log("Hola Oscar")', '']]).map((p) => p.texto)).toEqual(['log'])
+    for (const nivel of niveles) expect(sacarPalabras(nivel.lineas).length, nivel.id).toBeGreaterThan(5)
     for (const nivel of niveles) for (const { texto } of sacarPalabras(nivel.lineas)) expect(texto.length).toBeLessThanOrEqual(LETRAS_MAXIMAS)
   })
 })

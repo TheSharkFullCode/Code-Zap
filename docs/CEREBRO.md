@@ -3,7 +3,7 @@
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏆 &nbsp; ✨</p>
 
 ## 📍 Estado
-v1.4 jugable: 30 canciones (una por nivel, elegibles y con favoritas), 15 planetas que cambian al azar, palabras fáciles mezcladas en todos los modos, modo solo palabras, cometas lentos en grupo, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
+v1.5 jugable: tres formas de escribir (minúsculas, con mayúsculas, código completo), solo vocabulario de programación, cometas desde todo el cielo en grupos de hasta cinco, 30 canciones (una por nivel, elegibles y con favoritas), 15 planetas que cambian al azar, palabras fáciles mezcladas en todos los modos, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
 
 ## ✨ Qué es
 Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y React.
@@ -17,12 +17,13 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | dificultad, velocidad, vidas, puntos | `src/data/ajustes.ts` | motor, marcador, resultado, inicio |
 | reglas: qué pasa al escribir o al caer | `src/lib/motor/` | batalla |
 | azar repetible | `src/lib/azar.ts` | dibujos y tests |
-| cometas de dos en dos, el rápido | `src/lib/motor/grupos.ts`, `GRUPOS` en `src/data/ajustes.ts` | batalla |
+| cuántos cometas salen juntos, el rápido | `src/lib/motor/grupos.ts`, `GRUPOS` en `src/data/ajustes.ts` | batalla |
 | gestos de Titán | `src/data/poses.ts`, `render/gestos.ts` | batalla |
-| palabras fáciles mezcladas | `src/data/faciles.ts`, `src/lib/faciles.ts`, `MEZCLA_FACILES` en `src/data/ajustes.ts` | todos los modos |
+| palabras fáciles mezcladas | `src/data/vocabulario.ts`, `src/lib/faciles.ts`, `MEZCLA_FACILES` en `src/data/ajustes.ts` | todos los modos |
 | planetas que cambian | `src/data/paisajes.ts`, `render/viaje.ts`, `VIAJE` en `src/data/ajustes.ts` | batalla |
 | se queda pegado, va a tirones | `render/calidad.ts` | batalla |
-| modo solo palabras | `src/lib/palabras.ts` | batalla, entrenamiento |
+| de dónde salen los cometas | `render/terreno.ts` | batalla |
+| minúsculas, mayúsculas, solo palabras | `src/lib/palabras.ts`, `render/etiquetas.ts`, `Escritura` en `src/types/juego.ts` | batalla, entrenamiento |
 | cómo se parte el código en cometas | `src/lib/trocear.ts` | batalla, entrenamiento |
 | estrellas, precisión, ppm | `src/lib/puntos.ts` | marcador, resultado, mapa |
 | teclado y dedos | `src/data/teclado.ts`, `src/lib/teclas.ts` | guía, entrenamiento, ritmo |
@@ -68,6 +69,8 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | Destellos: dos por segundo como mucho | Más seguidos marean |
 | 2026-12-26 | La cámara lenta ya no salta al salvar un cometa por los pelos | A quien escribe despacio le pasaba mucho y parecía que el juego se quedaba pegado |
 | 2026-12-26 | Al cambiar de canción en la pausa, la nueva suena | Para poder elegirla escuchándola |
+| 2026-12-26 | En minúsculas, el cometa enseña la palabra en minúscula; el panel conserva el código real | Lo que se ve es lo que se pulsa, y el código se sigue viendo bien escrito |
+| 2026-12-26 | En los modos de palabras, lo que va entre comillas se escribe solo | Oscar quiere teclear solo programación |
 | 2026-12-26 | Cada letra bien escrita da energía | Para que el superdisparo llegue aunque se escriba despacio |
 | 2026-12-26 | Los destellos se encienden y apagan con el botón ✨, no con el ajuste del sistema | Si Windows tenía las animaciones apagadas, no se veían |
 | 2026-12-26 | El superdisparo sustituye a la onda de choque | Oscar quiere un disparo que lo destruya todo |

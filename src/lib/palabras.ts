@@ -21,7 +21,10 @@ export function sacarPalabras(lineas: readonly Linea[]): Pieza[] {
     let hasta = 0
     for (const { 0: texto, index } of codigo.matchAll(PALABRA)) {
       if (texto.length > LETRAS_MAXIMAS) continue
-      piezas.push({ id: piezas.length, texto, linea, antes: codigo.slice(hasta, index), tipo: tipoEn(codigo, index) })
+      const tipo = tipoEn(codigo, index)
+      // Lo que va entre comillas no es programación: se escribe solo.
+      if (tipo === 'texto') continue
+      piezas.push({ id: piezas.length, texto, linea, antes: codigo.slice(hasta, index), tipo })
       hasta = index + texto.length
     }
     const ultima = piezas.at(-1)

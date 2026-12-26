@@ -9,7 +9,7 @@ import './Dedos.css'
 
 export function DedosPage({ alJugar, alVolver }: { alJugar: () => void; alVolver: () => void }) {
   const progreso = useProgreso()
-  const teclas = progreso.escritura === 'palabras' ? soloLetras(progreso.teclas) : progreso.teclas
+  const teclas = progreso.escritura !== 'codigo' ? soloLetras(progreso.teclas) : progreso.teclas
   const flojas = teclasFlojas(teclas)
   return (
     <Cielo imagen={FONDOS.tecno} tema="tecno">

@@ -10,3 +10,4 @@
 | 2026-12-26 | T-06 | 4 arreglos de la revisión: cadena sin castigo, premio de los dorados, entrenamiento por letras, rayo durante el giro |
 | 2026-12-26 | T-07 | 30 canciones y pantalla para elegirlas, planetas al azar, palabras fáciles en todos los modos, más destellos, energía por letra y sin cámara lenta al salvarse |
 | 2026-12-26 | T-08 | 7 arreglos de la revisión: canciones que se repetían o se pisaban, foco en la pausa, planeta a medio cambiar, panel de código en supervivencia y tope de palabras fáciles |
+| 2026-12-26 | T-09 | Cometas en minúscula cuando da igual, modo con mayúsculas, solo vocabulario de programación, cometas desde todo el cielo, grupos de hasta cinco y más tiempo |

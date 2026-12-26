@@ -1,5 +1,6 @@
 // Elige las piezas del entrenamiento de dedos y del modo supervivencia.
 import { PIEZAS_ENTRENAMIENTO, PIEZAS_SUPERVIVENCIA } from '../data/ajustes'
+import { FACILES, LARGAS } from '../data/vocabulario'
 import type { DatoTecla, Pieza } from '../types/juego'
 
 const MIN_PULSACIONES = 5
@@ -39,6 +40,9 @@ export function crearEntrenamiento(todas: readonly Pieza[], teclas: Record<strin
     .slice(0, PIEZAS_ENTRENAMIENTO)
     .map(({ pieza }, id) => ({ ...pieza, id, linea: id, antes: '', despues: undefined }))
 }
+
+/** El vocabulario de programación como piezas sueltas. */
+export const sacarVocabulario = (): Pieza[] => [...FACILES, ...LARGAS].map((palabra, id) => ({ ...palabra, id, linea: id, antes: '' }))
 
 const sinRepetir = (piezas: readonly Pieza[]): Pieza[] => [...new Map(piezas.map((pieza) => [pieza.texto, pieza])).values()]
 

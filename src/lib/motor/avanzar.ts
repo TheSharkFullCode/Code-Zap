@@ -52,6 +52,7 @@ export function avanzar(b: Batalla, dt: number): Suceso[] {
   b.gracia = Math.max(0, b.gracia - dt)
   b.espera -= dt
   if (b.cometas.length === 0) b.espera = Math.min(b.espera, MOTOR.esperaSinCometas)
+  if (b.cometas.length === 1 && !b.cometas[0].rapido) b.espera = Math.min(b.espera, MOTOR.esperaConUno)
   if (b.espera <= 0 && b.cola.length > 0) sucesos.push(...lanzarGrupo(b))
 
   for (const cometa of b.cometas) cometa.y += cometa.velocidad * dt

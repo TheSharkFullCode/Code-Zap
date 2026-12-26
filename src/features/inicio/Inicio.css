@@ -10,7 +10,7 @@
 .inicio-grupo .boton[aria-pressed='false'] { opacity: 1; }
 .inicio-grupo .boton[aria-pressed='true'] { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento), 0 0 26px var(--acento-2); }
 /* Dos grupos en la misma fila: así cabe todo sin bajar. */
-.inicio-fila { display: flex; flex-wrap: wrap; gap: var(--e3) var(--e5); }
+.inicio-fila { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--e3) var(--e5); }
 .inicio-velocidad { gap: var(--e2); }
 .inicio-velocidad .boton { padding: var(--e2) var(--e3); font-size: 0.95rem; }
 .inicio-grupo .heroe { justify-items: center; width: 128px; padding: var(--e2); }

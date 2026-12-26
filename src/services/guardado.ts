@@ -38,7 +38,7 @@ export function interpretar(texto: string | null): Progreso {
       marcas: limpiar<Marca>(dato.marcas, { estrellas: 3, puntos: Infinity, ppm: Infinity, precision: 100 }),
       teclas: limpiar<DatoTecla>(dato.teclas, { bien: Infinity, mal: Infinity }),
       dificultad: Object.hasOwn(DIFICULTADES, dificultad) ? (dificultad as IdDificultad) : vacio.dificultad,
-      escritura: dato.escritura === 'codigo' ? 'codigo' : 'palabras',
+      escritura: dato.escritura === 'codigo' || dato.escritura === 'mayusculas' ? dato.escritura : 'palabras',
       heroe: Object.hasOwn(HEROES, heroe) ? (heroe as IdHeroe) : vacio.heroe,
       xp: typeof dato.xp === 'number' && Number.isFinite(dato.xp) && dato.xp > 0 ? Math.round(dato.xp) : 0,
       racha: leerRacha(dato.racha),

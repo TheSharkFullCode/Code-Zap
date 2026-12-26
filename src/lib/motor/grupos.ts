@@ -1,4 +1,4 @@
-// Decide cómo llegan los cometas: en grupos de dos o tres, lentos, y de vez en cuando uno solo y rápido.
+// Decide cómo llegan los cometas: en grupos de hasta cinco, lentos, y de vez en cuando uno solo y rápido.
 import { GRUPOS, MOTOR } from '../../data/ajustes'
 import { ritmo, tiempoEscritura } from './crear'
 import type { Batalla, Suceso } from './tipos'
@@ -11,8 +11,9 @@ function elegirCiudad(b: Batalla): number {
 }
 
 function tamanoGrupo(suerte: number): number {
-  if (suerte < GRUPOS.uno) return 1
-  return suerte < GRUPOS.uno + GRUPOS.dos ? 2 : 3
+  let suma = 0
+  const i = GRUPOS.tamanos.findIndex((parte) => { suma += parte; return suerte < suma })
+  return i < 0 ? GRUPOS.tamanos.length : i + 1
 }
 
 function soltar(b: Batalla, id: number, caida: number, rapido: boolean): Suceso {

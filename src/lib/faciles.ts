@@ -1,6 +1,6 @@
 // Mezcla palabras fáciles entre las piezas del código, en sitios al azar.
 import { MEZCLA_FACILES } from '../data/ajustes'
-import { FACILES } from '../data/faciles'
+import { FACILES } from '../data/vocabulario'
 import type { Pieza } from '../types/juego'
 
 /** El código conserva su orden; las fáciles no son de ninguna línea. Los id se rehacen: el motor los usa como posición.

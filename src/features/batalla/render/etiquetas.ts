@@ -14,8 +14,10 @@ interface Hueco { x: number; y: number; ancho: number }
 const chocan = (a: Hueco, b: Hueco) =>
   Math.abs(a.x - b.x) < (a.ancho + b.ancho) / 2 + SEPARACION && Math.abs(a.y - b.y) < ALTO + SEPARACION
 
-function pintarUno(ctx: CanvasRenderingContext2D, cometa: Cometa, hueco: Hueco, elegido: boolean, colores: Colores): void {
-  const { texto, tipo } = cometa.pieza
+function pintarUno(ctx: CanvasRenderingContext2D, cometa: Cometa, hueco: Hueco, elegido: boolean, colores: Colores, sinMayusculas: boolean): void {
+  const { tipo } = cometa.pieza
+  // Si da igual la mayúscula, se enseña en minúscula: lo que se ve es lo que se pulsa.
+  const texto = sinMayusculas ? cometa.pieza.texto.toLowerCase() : cometa.pieza.texto
   const color = colores.tipos[tipo]
   const [x, y] = [hueco.x - hueco.ancho / 2, hueco.y - ALTO / 2]
   ctx.beginPath()
@@ -40,7 +42,7 @@ function pintarUno(ctx: CanvasRenderingContext2D, cometa: Cometa, hueco: Hueco, 
 }
 
 export function pintarEtiquetas(
-  ctx: CanvasRenderingContext2D, cometas: readonly Cometa[], sitio: (c: Cometa) => Punto, objetivo: number | null, colores: Colores, ancho: number,
+  ctx: CanvasRenderingContext2D, cometas: readonly Cometa[], sitio: (c: Cometa) => Punto, objetivo: number | null, colores: Colores, ancho: number, sinMayusculas: boolean,
 ): void {
   ctx.save()
   ctx.font = `700 ${LETRA}px 'JetBrains Mono', monospace`
@@ -58,6 +60,6 @@ export function pintarEtiquetas(
     ocupados.push(hueco)
     return { cometa, hueco }
   })
-  for (const { cometa, hueco } of huecos.reverse()) pintarUno(ctx, cometa, hueco, cometa.pieza.id === objetivo, colores)
+  for (const { cometa, hueco } of huecos.reverse()) pintarUno(ctx, cometa, hueco, cometa.pieza.id === objetivo, colores, sinMayusculas)
   ctx.restore()
 }

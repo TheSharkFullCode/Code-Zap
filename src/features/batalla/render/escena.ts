@@ -215,7 +215,7 @@ export class Escena {
     this.particulas.pintar(ctx)
     destellos.pintar(ctx)
     this.particulas.pintarCarteles(ctx)
-    pintarEtiquetas(ctx, b.cometas, (c) => ({ ...this.sitio(c), y: this.sitio(c).y + 58 }), b.objetivo, this.colores, this.ancho)
+    pintarEtiquetas(ctx, b.cometas, (c) => ({ ...this.sitio(c), y: this.sitio(c).y + 58 }), b.objetivo, this.colores, this.ancho, b.sinMayusculas)
     ctx.restore()
     destellos.pintarDestello(ctx, this.ancho, ALTO)
     pintarPeligro(ctx, b, this.tiempo, this.ancho, ALTO)
