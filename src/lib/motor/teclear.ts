@@ -116,6 +116,7 @@ export function teclear(b: Batalla, pulsada: string): Suceso[] {
 
 /** Suelta el cometa elegido. Lo escrito a medias deja de contar: si no, se podría inflar el combo sin avanzar. */
 export function soltar(b: Batalla): void {
+  b.olvidos = 0
   const cometa = cometaObjetivo(b)
   if (cometa) {
     // En un gigante solo se pierde la palabra o la línea a medias.
@@ -144,6 +145,7 @@ export function cargarSuper(b: Batalla): Suceso[] {
  * No suma combo; energía, solo si había alguno dorado.
  */
 export function soltarSuper(b: Batalla): Suceso[] {
+  b.olvidos = 0
   for (const cometa of b.cometas) cometa.escrito = esMega(cometa.pieza) ? finLinea(cometa.pieza, cometa.escrito) : cometa.pieza.texto.length
   const cometas = b.cometas.filter(({ escrito, pieza }) => escrito === pieza.texto.length)
   const gigante = b.cometas.find((cometa) => !cometas.includes(cometa))
