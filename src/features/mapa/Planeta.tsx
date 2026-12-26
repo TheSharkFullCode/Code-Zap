@@ -34,7 +34,7 @@ export function Planeta({ mundo, numero, elegido, estrellas, vencido, alElegir }
       <span className="planeta-aro" aria-hidden="true" />
       {elegido ? <span className="planeta-onda" aria-hidden="true" /> : null}
       <Particulas />
-      <span className="planeta-ficha">{mundo.icono} {mundo.resumen}</span>
+      <span className="planeta-ficha" aria-hidden="true">{mundo.icono} {mundo.resumen}</span>
       <span className="planeta-nombre">{vencido ? '👑 ' : ''}{numero}. {mundo.nombre}<small>⭐ {estrellas}/{mundo.niveles.length * 3}</small></span>
     </button>
   )
