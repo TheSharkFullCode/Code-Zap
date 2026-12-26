@@ -1,5 +1,6 @@
 // El código que llevan encima los asteroides gigantes: se ve entero y lo que ya has escrito queda marcado.
 import { colorear } from '../../../lib/colorear'
+import { estaEscondida } from '../../../lib/memoria'
 import type { Cometa } from '../../../lib/motor/tipos'
 import type { Gigante } from '../../../types/juego'
 import type { Colores } from './colores'
@@ -14,7 +15,7 @@ const NOTA = { letra: 21, alto: 42 } as const
 const LIMITES = { abajo: 0.66, arriba: 150 } as const
 const HECHO = 'rgb(80 230 150 / 22%)'
 
-function pintarFila(ctx: CanvasRenderingContext2D, fila: Gigante['filas'][number], previas: number, cometa: Cometa, caja: { x: number; y: number; paso: number; alto: number }, colores: Colores, sinMayusculas: boolean): number {
+function pintarFila(ctx: CanvasRenderingContext2D, fila: Gigante['filas'][number], previas: number, cometa: Cometa, caja: { x: number; y: number; paso: number; alto: number }, colores: Colores, sinMayusculas: boolean, pista: boolean): number {
   const tipos = colorear(fila.map(({ texto }) => texto).join('')).flatMap(({ texto, tipo }) => [...texto].map(() => tipo))
   let [columna, tecleadas] = [0, previas]
   for (const { texto, inicio } of fila) {
@@ -30,8 +31,10 @@ function pintarFila(ctx: CanvasRenderingContext2D, fila: Gigante['filas'][number
       ctx.globalAlpha = inicio === null && !hecho ? 0.45 : 1
       ctx.fillStyle = toca ? colores.oscuro : colores.tipos[tipos[columna]]
       const letra = sinMayusculas && inicio !== null ? caracter.toLowerCase() : caracter
-      // El espacio solo se marca cuando toca pulsarlo.
-      ctx.fillText(letra === ' ' && toca ? '␣' : letra, x, caja.y + 1)
+      const falta = inicio !== null && !hecho && !(toca && pista) && estaEscondida(cometa.pieza, tecleadas)
+      if (falta && !toca) ctx.fillStyle = colores.aviso
+      // El espacio solo se marca cuando toca pulsarlo. Lo que hay que recordar es un hueco.
+      ctx.fillText(falta ? (toca ? '?' : '_') : letra === ' ' && toca ? '␣' : letra, x, caja.y + 1)
       ctx.globalAlpha = 1
       columna++
       if (inicio !== null) tecleadas++
@@ -62,10 +65,11 @@ export function pintarNota(ctx: CanvasRenderingContext2D, nota: string, sitio: P
 }
 
 /** Devuelve el centro del borde de abajo del cartel, donde va la nota. */
-export function pintarLibreto(ctx: CanvasRenderingContext2D, cometa: Cometa, sitio: Punto, colores: Colores, medidas: { ancho: number; alto: number }, sinMayusculas: boolean): Punto {
+export function pintarLibreto(ctx: CanvasRenderingContext2D, cometa: Cometa, sitio: Punto, colores: Colores, medidas: { ancho: number; alto: number }, { sinMayusculas, pista }: { sinMayusculas: boolean; pista: boolean }): Punto {
   const { gigante } = cometa.pieza
   if (!gigante) return sitio
-  const { filas, titulo } = gigante
+  const { filas } = gigante
+  const titulo = gigante.huecos ? `🧠 DE MEMORIA · ${gigante.titulo}` : gigante.titulo
   const tamano = TAMANOS.find(({ hasta }) => filas.length <= hasta) ?? TAMANOS[1]
   ctx.save()
   ctx.font = `700 ${tamano.letra}px 'JetBrains Mono', monospace`
@@ -90,7 +94,7 @@ export function pintarLibreto(ctx: CanvasRenderingContext2D, cometa: Cometa, sit
   let tecleadas = 0
   filas.forEach((fila, n) => {
     const centro = y + cabecera + MARGEN / 2 + renglon * (n + 0.5)
-    tecleadas = pintarFila(ctx, fila, tecleadas, cometa, { x: x + MARGEN, y: centro, paso, alto: renglon }, colores, sinMayusculas)
+    tecleadas = pintarFila(ctx, fila, tecleadas, cometa, { x: x + MARGEN, y: centro, paso, alto: renglon }, colores, sinMayusculas, pista)
   })
   if (titulo) {
     ctx.font = "700 15px 'JetBrains Mono', monospace"

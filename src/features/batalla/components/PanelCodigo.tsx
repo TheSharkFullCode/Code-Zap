@@ -28,6 +28,7 @@ const trozosSueltos = (piezas: readonly Pieza[], estados: readonly EstadoPieza[]
 
 export function PanelCodigo({ titulo, lineas, piezas, estados }: Props) {
   const suelto = lineas.length === 0
+  const deMemoria = piezas.some(({ gigante }) => gigante?.huecos)
   const renglones = suelto ? trozosSueltos(piezas, estados) : lineasDelPrograma({ lineas, piezas, estados })
   // Con trozos sueltos, el último que ha salido; en un programa, la primera línea sin construir.
   const actual = suelto ? renglones.at(-1)?.numero : renglones.find(({ estado }) => estado !== 'hecha')?.numero
@@ -39,7 +40,7 @@ export function PanelCodigo({ titulo, lineas, piezas, estados }: Props) {
       <ol>
         {renglones.map(({ numero, texto, estado }) => (
           <li key={numero} ref={numero === actual ? actualRef : null} className={numero === actual ? 'linea-actual' : ''}>
-            <span className={`trozo trozo-${estado}`}><Codigo texto={texto} /></span>
+            <span className={`trozo trozo-${estado}`}>{deMemoria && estado !== 'hecha' ? '🧠 · · ·' : <Codigo texto={texto} />}</span>
           </li>
         ))}
       </ol>

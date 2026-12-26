@@ -1,5 +1,5 @@
 // Junta todo lo que se ve en la batalla: recibe los sucesos del motor y pinta cada fotograma.
-import { MOTOR } from '../../../data/ajustes'
+import { MEMORIA, MOTOR } from '../../../data/ajustes'
 import type { FichaHeroe } from '../../../data/heroes'
 import type { Batalla, Cometa, Suceso } from '../../../lib/motor/tipos'
 import { CIUDAD } from './ciudades'
@@ -135,7 +135,7 @@ export class Escena {
     } else if (suceso.tipo === 'aparece') {
       this.jefe?.lanzar()
     } else if (suceso.tipo === 'mega') {
-      particulas.cartel({ x: this.pie.x, y: ALTO * 0.6 }, suceso.cometa.pieza.gigante?.titulo ? '☄️ ¡CONSTRUYE EL CÓDIGO!' : '☄️ ¡ASTEROIDE GIGANTE!', colores.mal, 50)
+      particulas.cartel({ x: this.pie.x, y: ALTO * 0.6 }, suceso.cometa.pieza.gigante?.huecos ? '🧠 ¡COMPLETA LOS HUECOS!' : suceso.cometa.pieza.gigante?.titulo ? '☄️ ¡CONSTRUYE EL CÓDIGO!' : '☄️ ¡ASTEROIDE GIGANTE!', colores.mal, 50)
       this.temblar(20)
     } else if (suceso.tipo === 'grieta') {
       this.explicar(suceso.cometa)
@@ -261,7 +261,7 @@ export class Escena {
     destellos.pintar(ctx)
     this.particulas.pintarCarteles(ctx)
     const gigante = b.cometas.find((cometa) => esMega(cometa.pieza))
-    if (gigante) this.sitioNota = pintarLibreto(ctx, gigante, this.sitio(gigante), this.colores, { ancho: this.ancho, alto: ALTO }, b.sinMayusculas)
+    if (gigante) this.sitioNota = pintarLibreto(ctx, gigante, this.sitio(gigante), this.colores, { ancho: this.ancho, alto: ALTO }, { sinMayusculas: b.sinMayusculas, pista: b.olvidos >= MEMORIA.pistaTras })
     else pintarEtiquetas(ctx, b.cometas, (c) => ({ ...this.sitio(c), y: this.sitio(c).y + 58 }), b.objetivo, this.colores, this.ancho, b.sinMayusculas)
     if (this.nota.queda > 0) pintarNota(ctx, this.nota.texto, this.sitioNota, Math.min(1, this.nota.queda / NOTA.seVa), this.colores, this.ancho)
     ctx.restore()
