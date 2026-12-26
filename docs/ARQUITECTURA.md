@@ -40,7 +40,8 @@ e2e/                robot que juega una partida entera
 | `cuerpos.ts` | Ciudad, cometa, jefe y estrellas vivas |
 | `terreno.ts` | Dónde está cada cosa y por dónde caen los cometas |
 | `piloto.ts` | Lo que la escena le pide a cualquier piloto |
-| `titan.ts` | Titán por piezas: el fusil gira hacia el cometa. Gritos, furia, golpe, malherido y vuelo |
+| `titan.ts` | Titán por piezas: el fusil gira hacia el cometa. Decide cuándo gesticula y cuándo vuela |
+| `gestos.ts` | Poses de cuerpo entero (`data/poses.ts`): duración, salto, giro, temblor de rabia |
 | `heroe.ts` | Pilotos por posturas enteras |
 | `fuego.ts` | Llama de la mochila |
 | `destellos.ts` | Rayo del arma, explosión animada, relámpagos, energía de carga y destello |
@@ -54,7 +55,9 @@ La escena trabaja con 720 de alto; el ancho depende de la pantalla.
 
 ## ⚖️ Ritmo de los cometas
 
-El tiempo de caída sale de lo que se tarda en escribir ese trozo a las palabras por minuto de la dificultad (los símbolos con Mayús o AltGr cuentan 1,6). Quien va a ese ritmo sobrevive; quien va más lento acumula cometas. El final del nivel va un 25 % más rápido y los jefes, un 8 % más.
+Los cometas salen en grupos (`lib/motor/grupos.ts`). El tiempo de caída cuenta lo que se tarda en escribir **todo el grupo** a las palabras por minuto de la dificultad, más un margen; los símbolos con Mayús o AltGr cuentan 1,6. Los tests simulan todos los niveles, en las cuatro velocidades y los dos modos de escritura: a ese ritmo se gana siempre y cae como mucho un cometa. El final del nivel va un 12 % más rápido y los jefes, un 5 % más. En supervivencia acelera un 2 % con cada cometa.
+
+En modo palabras, `lib/palabras.ts` saca las letras de cada línea y guarda los símbolos en `antes` y `despues` para que el panel los enseñe.
 
 ## ⚡ Superdisparo
 
@@ -67,10 +70,10 @@ Se crea con código, paso a paso, en `instrumentos.ts`. La **tensión** (0 a 2) 
 ## 💾 Datos guardados
 
 En `localStorage`, clave `code-zap:progreso`:
-`{ version: 1, marcas: { nivel: { estrellas, puntos, ppm, precision } }, teclas: { a: { bien, mal } }, dificultad, heroe, xp, racha: { dias, ultimo }, musica, efectos, teclado }`
+`{ version: 1, marcas: { nivel: { estrellas, puntos, ppm, precision } }, teclas: { a: { bien, mal } }, dificultad, escritura, heroe, xp, racha: { dias, ultimo }, musica, efectos, teclado }`
 
 Solo lo toca `services/guardado.ts`, que revisa los datos al leerlos. Para pasarlo a Supabase se cambia ese archivo.
 
 ## 🧪 Pruebas
 
-`npm run check` = tipos + reglas de código + tests + compilación. `npm run e2e` = un robot gana un nivel y juega una supervivencia. Los tests ejecutan el código de cada nivel de consola, comprueban que todo se puede teclear en español y simulan partidas completas en las tres dificultades.
+`npm run check` = tipos + reglas de código + tests + compilación. `npm run e2e` = un robot gana un nivel y juega una supervivencia. Los tests ejecutan el código de cada nivel de consola, comprueban que todo se puede teclear en español y simulan partidas completas en las cuatro dificultades.

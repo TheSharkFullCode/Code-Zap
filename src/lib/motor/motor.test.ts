@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { DIFICULTADES, MOTOR, PUNTOS } from '../../data/ajustes'
+import { CADENA, DIFICULTADES, MOTOR, PUNTOS } from '../../data/ajustes'
 import { MUNDOS } from '../../data/mundos'
 import { crearAzar } from '../azar'
+import { sacarPalabras } from '../palabras'
 import { trocear } from '../trocear'
 import { avanzar } from './avanzar'
 import { crearBatalla } from './crear'
 import { cargarSuper, letraSiguiente, soltar, teclear } from './teclear'
 import type { Batalla } from './tipos'
 
-const nueva = (codigo = 'const total = 10', azar = () => 0): Batalla => {
+const nueva = (codigo = 'const total = 10', azar = () => 0.05): Batalla => {
   const b = crearBatalla(trocear([[codigo, '']]), DIFICULTADES.cadete, 'normal', azar)
   avanzar(b, MOTOR.cuentaAtras)
   avanzar(b, 0.01)
@@ -47,6 +48,33 @@ describe('motor', () => {
     teclear(b, 'c')
     expect(teclear(b, 'x')).toEqual([{ tipo: 'fallo', esperada: 'o' }])
     expect([b.combo, b.fallos, b.puntos]).toEqual([0, 1, 0])
+  })
+  it('un fallo solo quita la mitad del combo', () => {
+    const b = nueva()
+    b.combo = 21
+    teclear(b, 'x')
+    expect(b.combo).toBe(10)
+  })
+  it('los cometas llegan en grupo y caen más lentos que el rápido, que va solo', () => {
+    const grupo = nueva('const total = nombre + otro', () => 0.7)
+    expect(grupo.cometas.length).toBe(3)
+    const rapido = nueva('const total = nombre + otro', () => 0.99)
+    expect([rapido.cometas.length, rapido.cometas[0].rapido]).toEqual([1, true])
+    expect(rapido.cometas[0].velocidad).toBeGreaterThan(grupo.cometas[0].velocidad)
+  })
+  it('con combo alto el rayo salta a otro cometa', () => {
+    const b = nueva('const total = nombre + otro', () => 0.7)
+    b.combo = 30
+    b.cadena = CADENA.cada - 1
+    expect([...'const'].flatMap((letra) => teclear(b, letra)).at(-1)?.tipo).toBe('cadena')
+    expect(b.cometas.length).toBe(1)
+  })
+  it('en modo palabras da igual la mayúscula', () => {
+    const b = crearBatalla(sacarPalabras([['setTodos([])', '']]), DIFICULTADES.cadete, 'normal', () => 0.05, true)
+    avanzar(b, MOTOR.cuentaAtras)
+    avanzar(b, 0.01)
+    for (const letra of 'settodos') teclear(b, letra)
+    expect([b.fallos, b.estados[0]]).toEqual([0, 'hecha'])
   })
   it('el primer impacto quita el escudo y el segundo destruye la ciudad', () => {
     const b = nueva('const')
@@ -146,9 +174,12 @@ describe('motor', () => {
   it.each(Object.entries(DIFICULTADES))('todos los niveles se ganan escribiendo al ritmo de %s', (_, dificultad) => {
     for (const nivel of MUNDOS.flatMap((m) => m.niveles)) {
       for (let semilla = 1; semilla <= 20; semilla++) {
-        const b = crearBatalla(trocear(nivel.lineas), dificultad, nivel.jefe ? 'jefe' : 'normal', crearAzar(semilla))
-        jugar(b, dificultad.ppm)
-        expect(b.fase, `${nivel.id} ${semilla}`).toBe('victoria')
+        for (const piezas of [trocear(nivel.lineas), sacarPalabras(nivel.lineas)]) {
+          const b = crearBatalla(piezas, dificultad, nivel.jefe ? 'jefe' : 'normal', crearAzar(semilla))
+          jugar(b, dificultad.ppm)
+          expect(b.fase, `${nivel.id} ${semilla}`).toBe('victoria')
+          expect(b.perdidas, `${nivel.id} ${semilla}`).toBeLessThanOrEqual(1)
+        }
       }
     }
   })

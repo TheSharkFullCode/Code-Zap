@@ -6,7 +6,7 @@ import type { DatoTecla, IdDificultad, IdHeroe, Marca, Progreso, Racha } from '.
 const CLAVE = 'code-zap:progreso'
 
 export const progresoVacio = (): Progreso => ({
-  version: 1, marcas: {}, teclas: {}, dificultad: 'cadete', heroe: 'armadura', xp: 0, racha: { dias: 0, ultimo: '' }, musica: true, efectos: true, teclado: true,
+  version: 1, marcas: {}, teclas: {}, dificultad: 'cadete', escritura: 'palabras', heroe: 'armadura', xp: 0, racha: { dias: 0, ultimo: '' }, musica: true, efectos: true, teclado: true,
 })
 
 const esObjeto = (dato: unknown): dato is Record<string, unknown> => typeof dato === 'object' && dato !== null && !Array.isArray(dato)
@@ -37,6 +37,7 @@ export function interpretar(texto: string | null): Progreso {
       marcas: limpiar<Marca>(dato.marcas, { estrellas: 3, puntos: Infinity, ppm: Infinity, precision: 100 }),
       teclas: limpiar<DatoTecla>(dato.teclas, { bien: Infinity, mal: Infinity }),
       dificultad: Object.hasOwn(DIFICULTADES, dificultad) ? (dificultad as IdDificultad) : vacio.dificultad,
+      escritura: dato.escritura === 'codigo' ? 'codigo' : 'palabras',
       heroe: Object.hasOwn(HEROES, heroe) ? (heroe as IdHeroe) : vacio.heroe,
       xp: typeof dato.xp === 'number' && Number.isFinite(dato.xp) && dato.xp > 0 ? Math.round(dato.xp) : 0,
       racha: leerRacha(dato.racha),

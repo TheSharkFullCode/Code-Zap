@@ -4,7 +4,7 @@ interface Particula extends Punto { vx: number; vy: number; vida: number; dura: 
 interface Onda extends Punto { r: number; hasta: number; vida: number; dura: number; color: string }
 interface Cartel extends Punto { texto: string; vida: number; color: string; tamano: number }
 
-const MAX_PARTICULAS = 700
+const MAX_PARTICULAS = 1100
 const DURA_CARTEL = 1.1
 
 export class Particulas {
@@ -32,7 +32,8 @@ export class Particulas {
     this.echar(p, 5 * fuerza, 60 * fuerza, { clase: 'niebla', r: 24 * fuerza, color: '#3a3440', dura: 1.3 })
     if (pedazos.length === 0) this.echar(p, 12 * fuerza, 230 * fuerza, { clase: 'trozo', r: 6 * fuerza, color: '#6b5a55', dura: 1.1 })
     for (const dibujo of pedazos) this.echar(p, 1, 390 * fuerza, { clase: 'trozo', r: 17 * fuerza, color, dura: 1.7, dibujo })
-    for (const dibujo of pedazos) this.echar(p, 1, 520 * fuerza, { clase: 'trozo', r: 8 * fuerza, color, dura: 1.3, dibujo })
+    for (const dibujo of pedazos) this.echar(p, 3, 560 * fuerza, { clase: 'trozo', r: 8 * fuerza, color, dura: 1.4, dibujo })
+    for (const dibujo of pedazos) this.echar(p, 5, 760 * fuerza, { clase: 'trozo', r: 3.4 * fuerza, color, dura: 1.1, dibujo })
     this.onda(p, 125 * fuerza, 0.42, color)
   }
 

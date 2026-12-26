@@ -1,30 +1,15 @@
 // Hace pasar el tiempo: lanza cometas, los mueve y resuelve los impactos.
-import { MOTOR, PUNTOS } from '../../data/ajustes'
-import { tiempoCaida, tiempoEscritura } from './crear'
+import { COMBO_TRAS_FALLO, MOTOR, PUNTOS } from '../../data/ajustes'
+import { lanzarGrupo } from './grupos'
 import { soltarSuper } from './teclear'
 import type { Batalla, Cometa, Suceso } from './tipos'
-
-function elegirCiudad(b: Batalla): number {
-  const vivas = b.ciudades.flatMap((ciudad, i) => (ciudad.viva ? [i] : []))
-  const libres = vivas.filter((i) => !b.cometas.some((cometa) => cometa.ciudad === i))
-  const opciones = libres.length > 0 ? libres : vivas
-  return opciones[Math.floor(b.azar() * opciones.length)] ?? 0
-}
-
-function lanzar(b: Batalla, id: number, sucesos: Suceso[]): void {
-  const pieza = b.piezas[id]
-  b.cometas.push({ pieza, ciudad: elegirCiudad(b), y: 0, velocidad: 1 / tiempoCaida(pieza.texto, b), escrito: 0, dorado: b.azar() < MOTOR.dorado })
-  b.estados[pieza.id] = 'vuelo'
-  b.espera = tiempoEscritura(pieza.texto, b)
-  sucesos.push({ tipo: 'aparece', id: pieza.id })
-}
 
 function impactar(b: Batalla, cometa: Cometa, sucesos: Suceso[]): void {
   const ciudad = b.ciudades[cometa.ciudad]
   b.estados[cometa.pieza.id] = 'perdida'
   b.cola.push(cometa.pieza.id)
   b.perdidas++
-  b.combo = 0
+  b.combo = Math.floor(b.combo * COMBO_TRAS_FALLO)
   if (b.objetivo === cometa.pieza.id) {
     b.objetivo = null
     b.gracia = MOTOR.gracia
@@ -67,10 +52,7 @@ export function avanzar(b: Batalla, dt: number): Suceso[] {
   b.gracia = Math.max(0, b.gracia - dt)
   b.espera -= dt
   if (b.cometas.length === 0) b.espera = Math.min(b.espera, MOTOR.esperaSinCometas)
-  if (b.espera <= 0 && b.cometas.length < MOTOR.maxCometas) {
-    const id = b.cola.shift()
-    if (id !== undefined) lanzar(b, id, sucesos)
-  }
+  if (b.espera <= 0 && b.cola.length > 0) sucesos.push(...lanzarGrupo(b))
 
   for (const cometa of b.cometas) cometa.y += cometa.velocidad * dt
   const caidos = b.cometas.filter((cometa) => cometa.y >= 1)

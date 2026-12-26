@@ -36,6 +36,11 @@ const EFECTOS = {
     tocar(s, 'efectos', t, { frecuencia: 125, hasta: 22, onda: 'sine', volumen: 1, dura: 1.7, eco: 0.4 })
     for (const pausa of [0, 0.09, 0.2]) tocar(s, 'efectos', t + pausa, { frecuencia: 2100, hasta: 90, onda: 'sawtooth', volumen: 0.3, dura: 0.5, filtro: 5200, eco: 0.5 })
   },
+  /** Chasquido eléctrico seguido de trueno. */
+  cadena: (s: Salida, t: number) => {
+    for (const pausa of [0, 0.05, 0.11]) golpear(s, 'efectos', t + pausa, { volumen: 0.5, dura: 0.09, filtro: 5200, tipo: 'bandpass' })
+    golpear(s, 'efectos', t + 0.05, { volumen: 0.7, dura: 1.1, filtro: 900, hasta: 60, eco: 0.6 })
+  },
   reparar: (s: Salida, t: number) => melodia(s, t, [784, 988, 1175, 1568, 1976], 0.05, 0.22),
   /** El rugido del jefe: graves sucios que caen y un golpe de ruido. */
   rugido: (s: Salida, t: number) => {

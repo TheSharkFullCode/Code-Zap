@@ -14,14 +14,14 @@ interface Props {
   piezas: readonly Pieza[]
   tema: Tema
   modo: ModoBatalla
-  suelto: boolean
+  lineas: readonly string[]
   alTerminar: (resumen: Resumen) => void
   alSalir: () => void
 }
 
 const FINALES = { victoria: '¡Ciudad a salvo!', derrota: 'La ciudad ha caído' } as const
 
-export function BatallaPage({ titulo, piezas, tema, modo, suelto, alTerminar, alSalir }: Props) {
+export function BatallaPage({ titulo, piezas, tema, modo, lineas, alTerminar, alSalir }: Props) {
   const lienzoRef = useRef<HTMLCanvasElement>(null)
   const { vista, pausa, lista, cambiarPausa, guardarTeclas } = useBatalla(lienzoRef, { piezas, tema, modo, alTerminar })
   const { teclado } = useProgreso()
@@ -35,7 +35,7 @@ export function BatallaPage({ titulo, piezas, tema, modo, suelto, alTerminar, al
           <div className="aviso-centro" key={vista.cuenta}>
             {modo === 'jefe' ? <span className="aviso-jefe">👹 ¡Viene el jefe!</span> : null}
             <strong>{lista ? vista.cuenta : '…'}</strong>
-            <span>{modo === 'supervivencia' ? 'Aguanta todo lo que puedas' : 'Escribe el código de cada cometa'}</span>
+            <span>{modo === 'supervivencia' ? 'Aguanta todo lo que puedas' : 'Empieza por el cometa más bajo'}</span>
           </div>
         ) : null}
         {fase === 'victoria' || fase === 'derrota' ? <div className={`aviso-centro aviso-${fase}`}><strong>{FINALES[fase]}</strong></div> : null}
@@ -55,7 +55,7 @@ export function BatallaPage({ titulo, piezas, tema, modo, suelto, alTerminar, al
           </div>
         ) : null}
       </div>
-      <PanelCodigo titulo={titulo} piezas={piezas} estados={vista.estados} suelto={suelto} />
+      <PanelCodigo titulo={titulo} lineas={lineas} piezas={piezas} estados={vista.estados} />
       {teclado ? <Teclado letra={fase === 'jugando' ? vista.letra : null} /> : null}
     </main>
   )

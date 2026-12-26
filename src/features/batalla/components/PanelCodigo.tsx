@@ -1,32 +1,51 @@
 // El programa que se va montando con los trozos destruidos.
 import { useEffect, useRef } from 'react'
+import { Codigo } from '../../../components/Codigo'
 import type { EstadoPieza } from '../../../lib/motor/tipos'
 import type { Pieza } from '../../../types/juego'
 import './PanelCodigo.css'
 
-// suelto: trozos mezclados que no forman un programa; solo se enseñan los que ya han salido.
-interface Props { titulo: string; piezas: readonly Pieza[]; estados: readonly EstadoPieza[]; suelto: boolean }
+interface Props {
+  titulo: string
+  /** El programa entero. Vacío cuando son trozos sueltos: entonces solo se enseñan los que ya han salido. */
+  lineas: readonly string[]
+  piezas: readonly Pieza[]
+  estados: readonly EstadoPieza[]
+}
 
-export function PanelCodigo({ titulo, piezas, estados, suelto }: Props) {
-  const lineas = Map.groupBy(suelto ? piezas.filter((pieza) => estados[pieza.id] !== 'espera') : piezas, (pieza) => pieza.linea)
-  const lineaActual = piezas.find((pieza) => estados[pieza.id] !== 'hecha')?.linea ?? -1
+function Trozos({ trozos, estados }: { trozos: readonly Pieza[]; estados: readonly EstadoPieza[] }) {
+  return (
+    <code>
+      {trozos.map((pieza) => (
+        <span key={pieza.id}>
+          <span className="solo">{pieza.antes}</span>
+          <span className={`trozo trozo-${estados[pieza.id]} t-${pieza.tipo}`}>{pieza.texto}</span>
+          {pieza.despues ? <span className="solo">{pieza.despues}</span> : null}
+        </span>
+      ))}
+    </code>
+  )
+}
+
+export function PanelCodigo({ titulo, lineas, piezas, estados }: Props) {
+  const suelto = lineas.length === 0
+  const porLinea = Map.groupBy(suelto ? piezas.filter((pieza) => estados[pieza.id] !== 'espera') : piezas, (pieza) => pieza.linea)
+  const numeros = suelto ? [...porLinea.keys()] : lineas.map((_, i) => i)
+  const actual = piezas.find((pieza) => estados[pieza.id] !== 'hecha')?.linea ?? Infinity
   const actualRef = useRef<HTMLLIElement>(null)
-  useEffect(() => { actualRef.current?.scrollIntoView({ block: 'nearest' }) }, [lineaActual])
+  useEffect(() => { actualRef.current?.scrollIntoView({ block: 'nearest' }) }, [actual])
   return (
     <aside className="codigo-panel">
       <h2>📄 {titulo}</h2>
       <ol>
-        {[...lineas].map(([numero, trozos]) => (
-          <li key={numero} ref={numero === lineaActual ? actualRef : null} className={numero === lineaActual ? 'linea-actual' : ''}>
-            <code>
-              {trozos.map((pieza) => (
-                <span key={pieza.id}>
-                  {pieza.antes}<span className={`trozo trozo-${estados[pieza.id]} t-${pieza.tipo}`}>{pieza.texto}</span>
-                </span>
-              ))}
-            </code>
-          </li>
-        ))}
+        {numeros.map((numero) => {
+          const trozos = porLinea.get(numero)
+          return (
+            <li key={numero} ref={numero === actual ? actualRef : null} className={numero === actual ? 'linea-actual' : ''}>
+              {trozos ? <Trozos trozos={trozos} estados={estados} /> : <span className={numero < actual ? '' : 'solo'}><Codigo texto={lineas[numero]} /></span>}
+            </li>
+          )
+        })}
       </ol>
     </aside>
   )

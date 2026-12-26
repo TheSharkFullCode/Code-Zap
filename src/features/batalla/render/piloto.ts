@@ -7,8 +7,8 @@ export interface Piloto {
   disparar(pie: Punto, hacia: Punto): Punto
   celebrar(): void
   asustar(): void
-  /** Grita al subir el combo; con combo alto, se enfurece. */
-  enfurecer(multiplicador: number): void
+  /** Éxito enfurecido: al subir el combo y al repetir palabra. */
+  enfurecer(): void
   cargar(): void
   /** Suelta el superdisparo hacia un lado y devuelve de dónde sale. */
   soltar(pie: Punto, hacia: Punto): Punto

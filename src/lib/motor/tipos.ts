@@ -10,6 +10,8 @@ export interface Cometa {
   velocidad: number
   escrito: number
   dorado: boolean
+  /** Cae solo y deprisa. */
+  rapido: boolean
 }
 
 export interface Ciudad { viva: boolean; escudo: boolean }
@@ -23,6 +25,8 @@ export interface Batalla {
   dificultad: Dificultad
   modo: ModoBatalla
   azar: () => number
+  /** Da igual escribir en mayúscula o en minúscula. */
+  sinMayusculas: boolean
   fase: Fase
   cuenta: number
   tiempo: number
@@ -31,6 +35,8 @@ export interface Batalla {
   perdidas: number
   espera: number
   gracia: number
+  /** Cometas destruidos con combo alto desde el último rayo en cadena. */
+  cadena: number
   cometas: Cometa[]
   ciudades: Ciudad[]
   objetivo: number | null
@@ -50,6 +56,7 @@ export type Suceso =
   | { tipo: 'acierto'; cometa: Cometa; letra: string }
   | { tipo: 'fallo'; esperada: string | null }
   | { tipo: 'destruido'; cometa: Cometa; puntos: number; apurado: boolean }
+  | { tipo: 'cadena'; desde: Cometa; hasta: Cometa; puntos: number }
   | { tipo: 'reparado'; ciudad: number }
   | { tipo: 'escudo' | 'ciudad' | 'ruina'; cometa: Cometa }
   | { tipo: 'combo'; por: number }

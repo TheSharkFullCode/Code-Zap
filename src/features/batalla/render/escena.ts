@@ -16,6 +16,8 @@ import type { Recursos } from './recursos'
 import { ALTO, rumboCometa, sitioCiudad, sitioCometa, sitioHeroe } from './terreno'
 import { Titan } from './titan'
 
+/** Desde este combo, cada cometa destruido atrae un relámpago. */
+const COMBO_RELAMPAGO = 10
 /** Chispas por segundo que suelta una ciudad en ruinas. */
 const CHISPAS_RUINA = 7
 /** Segundos entre los relámpagos de fondo, en los niveles de jefe y en supervivencia. */
@@ -33,6 +35,8 @@ export class Escena {
   private readonly heroe: Piloto
   private readonly tormenta: boolean
   private truenoEn = 3
+  /** Cuántas veces se ha destruido cada palabra en esta batalla. */
+  private readonly veces = new Map<string, number>()
   private readonly recursos: Recursos
   private readonly tema: Tema
   private readonly colores: Colores
@@ -99,7 +103,8 @@ export class Escena {
     } else if (suceso.tipo === 'destruido') {
       const punto = this.reventar(suceso.cometa)
       particulas.cartel(punto, suceso.apurado ? `¡Por los pelos! +${suceso.puntos}` : `+${suceso.puntos}`, suceso.apurado ? colores.acento : colores.aviso, suceso.apurado ? 32 : 22)
-      this.heroe.celebrar()
+      if (combo >= COMBO_RELAMPAGO) destellos.relampago(punto.x, punto.y + 60, 0.9)
+      this.festejar(suceso.cometa.pieza.texto, punto)
       this.temblar(5)
       this.golpeJefe = 1
     } else if (suceso.tipo === 'fallo') {
@@ -115,9 +120,15 @@ export class Escena {
       this.temblar(8)
     } else if (suceso.tipo === 'combo') {
       particulas.cartel({ x: this.pie.x, y: ALTO * 0.55 }, `¡COMBO x${suceso.por}!`, colores.acento, 46)
-      this.heroe.enfurecer(suceso.por)
+      this.heroe.enfurecer()
       for (const lado of [-1, 1]) destellos.relampago(this.pie.x + lado * 150, ALTO * 0.9)
       this.temblar(9)
+    } else if (suceso.tipo === 'cadena') {
+      const punto = this.reventar(suceso.hasta, 1.15)
+      destellos.cadena(this.sitio(suceso.desde), punto)
+      particulas.cartel(punto, `¡RAYO EN CADENA! +${suceso.puntos}`, colores.acento, 32)
+      this.golpeJefe = 1
+      this.temblar(14)
     } else if (suceso.tipo === 'carga') {
       this.heroe.cargar()
     } else if (suceso.tipo === 'super') {
@@ -130,6 +141,15 @@ export class Escena {
       }
       this.temblar(26)
     }
+  }
+
+  /** Si la palabra ya la habías destruido antes, Titán lo celebra enfurecido. */
+  private festejar(texto: string, punto: Punto): void {
+    const veces = (this.veces.get(texto.toLowerCase()) ?? 0) + 1
+    this.veces.set(texto.toLowerCase(), veces)
+    if (veces === 1) return this.heroe.celebrar()
+    this.heroe.enfurecer()
+    this.particulas.cartel({ x: punto.x, y: punto.y - 44 }, `¡OTRA VEZ! x${veces}`, this.colores.mal, 34)
   }
 
   private impactar(cometa: Cometa, destruida: boolean): void {

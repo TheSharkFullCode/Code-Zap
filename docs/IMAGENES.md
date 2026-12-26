@@ -8,7 +8,7 @@ Están en `public/imagenes/`, recortadas y en WebP. Los originales de Gemini, en
 |---|---|---|
 | `heroe-armadura` | Titán: quieto, apuntando, corriendo, fusil en alto | Batalla, inicio |
 | `titan-piezas` | Cuerpo, cabeza y brazos con fusil | Titán disparando |
-| `titan-combate` | En guardia (sin usar), gritando, cargando, superdisparo | Titán |
+| `titan-combate` | En guardia, gritando, cargando, superdisparo | Titán |
 | `titan-emociones` | Golpe, malherido, furioso, victoria | Titán |
 | `heroe-pistolero` | Forajido: quieto, dos pistolas, pistola en alto, brazos cruzados | Batalla, inicio |
 | `heroe-consola` | Hacker: tecleando, tecleando enfadado, celebrando, asustado | Batalla, inicio |

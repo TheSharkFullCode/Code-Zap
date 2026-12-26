@@ -10,12 +10,16 @@ Un juego de defensa espacial para ganar velocidad escribiendo **código de verda
 ## 🎮 Cómo se juega
 
 - Cada cometa trae un trozo de código. La primera letra que escribes elige el cometa; si hay varios, va al más bajo.
+- **🔤 Solo palabras** (por defecto): se escriben solo las letras, da igual la mayúscula, y los símbolos se ponen solos. **{ } Código completo**: se escribe todo.
+- Los cometas llegan de dos en dos o de tres en tres, lentos. A veces cae uno solo y rápido.
+- Un fallo quita la mitad del combo, no todo.
 - Cada tecla correcta dispara. La última destruye el cometa y su trozo encaja en el programa.
 - El primer impacto rompe el escudo de la ciudad. El segundo la destruye. Sin ciudades, se pierde.
 - El código que se pierde **vuelve a caer**: solo se gana escribiéndolo todo.
 - El cometa **dorado** repara un escudo. Destruir uno en el último momento da puntos de más y frena el tiempo.
 - `Enter` suelta el **superdisparo** cuando la energía está llena: Titán despega, el tiempo se para y revientan todos los cometas a la vez.
-- El rayo engorda con el combo: a 40 teclas seguidas lleva electricidad y a 80, espirales.
+- El rayo engorda con el combo: con 10 lleva electricidad y con 24, espirales. Desde 10, cada cometa atrae un relámpago. Con x3 (24), el rayo salta de vez en cuando a otro cometa y lo destruye gratis.
+- Titán hace un gesto distinto con cada cometa. Si repites palabra, lo celebra **enfurecido**.
 - `Retroceso` suelta el cometa. `Esc` pausa.
 
 ⭐ por ganar · ⭐ por llegar al 95 % de precisión · ⭐ por salvar todas las ciudades.
@@ -45,6 +49,8 @@ El primer nivel de cada mundo está siempre abierto. Los demás se abren al supe
 **Añadir un nivel.** En `src/data/mundos/<mundo>.ts`, copia un nivel y cambia sus datos. Cada línea es `['código', 'explicación']`. Si se ejecuta en consola, pon `salida`; si es React, `resultado`. Después, `npm test`: ejecuta el código y comprueba que da esa salida. No uses acentos graves, `^` ni `~`: son teclas muertas en el teclado español.
 
 **Añadir un mundo.** Crea su archivo en `src/data/mundos/` y ponlo en la lista de `index.ts`. El último nivel lleva `jefe: true`.
+
+**Añadir un gesto de Titán.** Una línea en `src/data/poses.ts`: hoja, dibujo, de dónde sale el rayo y cómo se mueve.
 
 **Cambiar la dificultad.** Todo está en `src/data/ajustes.ts`: palabras por minuto, caída, energía y puntos.
 

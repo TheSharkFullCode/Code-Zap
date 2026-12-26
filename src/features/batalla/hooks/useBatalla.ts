@@ -58,7 +58,7 @@ function ajustarLienzo(lienzo: HTMLCanvasElement, escena: Escena): number {
 
 export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { piezas, tema, modo, alTerminar }: Opciones) {
   const [partida] = useState<Partida>(() => ({
-    batalla: crearBatalla(piezas, DIFICULTADES[leerProgreso().dificultad], modo), escena: null, teclas: {},
+    batalla: crearBatalla(piezas, DIFICULTADES[leerProgreso().dificultad], modo, Math.random, leerProgreso().escritura === 'palabras'), escena: null, teclas: {},
   }))
   const [vista, setVista] = useState<Vista>(() => hacerVista(partida.batalla))
   const [pausa, setPausa] = useState(false)

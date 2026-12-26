@@ -4,7 +4,7 @@ import type { Batalla } from '../../../lib/motor/tipos'
 import type { Punto } from './particulas'
 import type { Piloto } from './piloto'
 
-const DURA = { disparo: 0.75, remate: 0.24, celebra: 0.36, susto: 0.7, super: 0.8 } as const
+const DURA = { disparo: 0.75, remate: 0.24, celebra: 0.6, furia: 1, susto: 0.7, super: 0.8 } as const
 const VUELO = 60
 type Postura = keyof FichaHeroe['posturas']
 
@@ -12,6 +12,7 @@ export class Heroe implements Piloto {
   private postura: Postura = 'quieto'
   private queda = 0
   private celebraLuego = false
+  private gesto: Postura = 'celebra'
   private susto = 0
   private mira = 1
   private retroceso = 0
@@ -70,8 +71,8 @@ export class Heroe implements Piloto {
   }
 
   enfurecer(): void {
-    this.postura = 'celebra'
-    this.queda = DURA.celebra
+    this.postura = 'orgullo'
+    this.queda = DURA.furia
     this.celebraLuego = false
   }
 
@@ -105,7 +106,8 @@ export class Heroe implements Piloto {
     this.susto = Math.max(0, this.susto - dt)
     this.retroceso = Math.max(0, this.retroceso - dt * 9)
     if (this.queda > 0) return
-    this.postura = this.celebraLuego ? 'celebra' : 'quieto'
+    if (this.celebraLuego) this.gesto = this.gesto === 'celebra' ? 'orgullo' : 'celebra'
+    this.postura = this.celebraLuego ? this.gesto : 'quieto'
     if (this.celebraLuego) this.queda = DURA.celebra
     this.celebraLuego = false
   }

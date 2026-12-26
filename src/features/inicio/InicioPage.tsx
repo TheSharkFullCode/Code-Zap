@@ -13,7 +13,7 @@ import './Inicio.css'
 interface Props { alJugar: () => void; alSobrevivir: () => void; alEntrenar: () => void }
 
 export function InicioPage({ alJugar, alSobrevivir, alEntrenar }: Props) {
-  const { dificultad, marcas } = useProgreso()
+  const { dificultad, escritura, marcas } = useProgreso()
   const record = marcas[SUPERVIVENCIA]?.puntos
   return (
     <Cielo imagen={IMAGENES.portada} tema="hielo">
@@ -24,6 +24,15 @@ export function InicioPage({ alJugar, alSobrevivir, alEntrenar }: Props) {
         <BarraRango />
         <ElegirHeroe />
         <fieldset className="inicio-grupo">
+          <legend>Qué escribes</legend>
+          <button className="boton" aria-pressed={escritura === 'palabras'} onClick={() => cambiarOpcion({ escritura: 'palabras' })}>
+            🔤 Solo palabras<small>los símbolos se ponen solos</small>
+          </button>
+          <button className="boton" aria-pressed={escritura === 'codigo'} onClick={() => cambiarOpcion({ escritura: 'codigo' })}>
+            {'{ }'} Código completo<small>con llaves, corchetes y todo</small>
+          </button>
+        </fieldset>
+        <fieldset className="inicio-grupo inicio-velocidad">
           <legend>Velocidad de los cometas</legend>
           {(Object.keys(DIFICULTADES) as IdDificultad[]).map((id) => {
             const { nombre, icono, ppm } = DIFICULTADES[id]

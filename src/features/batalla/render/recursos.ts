@@ -21,7 +21,7 @@ export interface Recursos {
   rayos: HTMLCanvasElement[]
   superrayo: HTMLCanvasElement[]
   /** Solo si el piloto va por piezas. */
-  titan: { piezas: HTMLCanvasElement[]; combate: HTMLCanvasElement[]; emociones: HTMLCanvasElement[] } | null
+  titan: { piezas: HTMLCanvasElement[]; combate: HTMLCanvasElement[]; emociones: HTMLCanvasElement[]; armadura: HTMLCanvasElement[] } | null
 }
 
 const POSTURAS = 4
@@ -65,10 +65,11 @@ async function cargarLamina(ruta: string, columnas: number, filas: number, color
 async function cargarTitan(heroe: IdHeroe): Promise<Recursos['titan']> {
   const esqueleto = HEROES[heroe].esqueleto
   if (!esqueleto) return null
-  const [piezas, combate, emociones] = await Promise.all([
-    cargarHoja(esqueleto.piezas, 3), cargarHoja(esqueleto.combate, POSTURAS), cargarHoja(esqueleto.emociones, POSTURAS),
+  const [piezas, combate, emociones, armadura] = await Promise.all([
+    cargarHoja(esqueleto.piezas, 3), cargarHoja(esqueleto.combate, POSTURAS), cargarHoja(esqueleto.emociones, POSTURAS), cargarHoja(HEROES[heroe].hoja, POSTURAS),
   ])
-  return piezas.length > 0 && combate.length > 0 && emociones.length > 0 ? { piezas, combate, emociones } : null
+  const completo = [piezas, combate, emociones, armadura].every((hoja) => hoja.length > 0)
+  return completo ? { piezas, combate, emociones, armadura } : null
 }
 
 export async function cargarRecursos(tema: Tema, jefe: boolean, heroe: IdHeroe, color: string): Promise<Recursos> {

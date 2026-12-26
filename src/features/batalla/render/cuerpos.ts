@@ -73,7 +73,7 @@ export function pintarCometa(ctx: CanvasRenderingContext2D, { cometas, brillo }:
   ctx.rotate(angulo)
   ctx.globalCompositeOperation = 'lighter'
   for (const [largo, ancho, tinte] of [[190, 0.95, color], [140, 0.66, '#ff9a3c'], [92, 0.4, '#fff1c4']] as const) {
-    const vibra = 1 + Math.sin(tiempo * 31 + cometa.pieza.id * 3 + largo) * 0.1
+    const vibra = (cometa.rapido ? 1.7 : 1) + Math.sin(tiempo * 31 + cometa.pieza.id * 3 + largo) * 0.1
     const cola = ctx.createLinearGradient(0, 0, -largo * vibra, 0)
     cola.addColorStop(0, tinte)
     cola.addColorStop(1, 'rgb(0 0 0 / 0%)')

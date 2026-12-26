@@ -4,40 +4,49 @@ import type { IdDificultad } from '../types/juego'
 export interface Dificultad { nombre: string; icono: string; ppm: number; bonus: number }
 
 export const DIFICULTADES: Record<IdDificultad, Dificultad> = {
-  cadete: { nombre: 'Cadete', icono: '🐣', ppm: 14, bonus: 1 },
-  piloto: { nombre: 'Piloto', icono: '🚀', ppm: 24, bonus: 1.5 },
-  comandante: { nombre: 'Comandante', icono: '🔥', ppm: 38, bonus: 2 },
+  cadete: { nombre: 'Cadete', icono: '🐣', ppm: 8, bonus: 1 },
+  piloto: { nombre: 'Piloto', icono: '🚀', ppm: 15, bonus: 1.5 },
+  comandante: { nombre: 'Comandante', icono: '🔥', ppm: 26, bonus: 2 },
+  leyenda: { nombre: 'Leyenda', icono: '👑', ppm: 40, bonus: 3 },
 }
 
 export const MOTOR = {
   ciudades: 4,
-  maxCometas: 5,
   cuentaAtras: 3,
   /** Cuánto más rápido va el final del nivel respecto al principio. */
-  aceleracion: 0.25,
-  aceleracionJefe: 0.08,
-  caidaBase: 5,
-  caidaPorEscritura: 2.4,
-  caidaMin: 8,
-  caidaMax: 38,
+  aceleracion: 0.12,
+  aceleracionJefe: 0.05,
+  /** Segundos de margen y cuánto pesa lo que se tarda en escribir todo el grupo. */
+  caidaBase: 7,
+  caidaPorEscritura: 1.7,
+  /** Dentro de un grupo, cada cometa llega un poco después que el anterior. */
+  caidaEntreCometas: 1.6,
+  pausaEntreGrupos: 1.1,
   costeSimbolo: 1.6,
   esperaSinCometas: 0.35,
   /** Segundos sin castigo tras perder el cometa que estabas escribiendo. */
   gracia: 0.8,
   energiaMax: 100,
-  energiaPorCometa: 9,
+  energiaPorCometa: 15,
   /** Segundos que tarda en cargar el superdisparo. Mientras, los cometas se paran. */
   cargaSuper: 0.85,
   /** Probabilidad de que un cometa sea dorado: repara un escudo. */
   dorado: 0.1,
   energiaDorado: 30,
   /** En supervivencia, cuánto acelera cada cometa destruido. */
-  aceleracionInfinita: 0.012,
+  aceleracionInfinita: 0.02,
 } as const
 
 export const PUNTOS = { porLetra: 10, alturaMax: 100, fallo: 5, porCiudad: 250, porLosPelos: 150 } as const
 /** Con cuántas teclas seguidas sin fallar sube el multiplicador. */
-export const COMBOS = [{ desde: 80, por: 4 }, { desde: 40, por: 3 }, { desde: 20, por: 2 }] as const
+export const COMBOS = [{ desde: 45, por: 4 }, { desde: 24, por: 3 }, { desde: 10, por: 2 }] as const
+/** Un fallo ya no borra el combo: se queda en esta parte. */
+export const COMBO_TRAS_FALLO = 0.5
+
+/** Cómo llegan los cometas: casi siempre dos o tres juntos y lentos; a veces uno solo y rápido. */
+export const GRUPOS = { rapido: 0.16, uno: 0.1, dos: 0.44, letrasRapido: 9, caidaRapido: 3.4, escrituraRapido: 1.8 } as const
+/** Con combo x3 o más, cada cuántos cometas el rayo salta y destruye otro gratis. */
+export const CADENA = { multiplicador: 3, cada: 3 } as const
 export const PRECISION_ESTRELLA = 95
 export const PELIGRO = { medio: 0.5, alto: 0.76 } as const
 export const PIEZAS_ENTRENAMIENTO = 24

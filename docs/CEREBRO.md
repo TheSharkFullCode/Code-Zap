@@ -3,7 +3,7 @@
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏆 &nbsp; ✨</p>
 
 ## 📍 Estado
-v1.2 jugable: Titán por piezas que apunta, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
+v1.3 jugable: modo solo palabras, cometas lentos en grupo, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
 
 ## ✨ Qué es
 Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y React.
@@ -17,6 +17,9 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | dificultad, velocidad, vidas, puntos | `src/data/ajustes.ts` | motor, marcador, resultado, inicio |
 | reglas: qué pasa al escribir o al caer | `src/lib/motor/` | batalla |
 | azar repetible | `src/lib/azar.ts` | dibujos y tests |
+| cometas de dos en dos, el rápido | `src/lib/motor/grupos.ts`, `GRUPOS` en `src/data/ajustes.ts` | batalla |
+| gestos de Titán | `src/data/poses.ts`, `render/gestos.ts` | batalla |
+| modo solo palabras | `src/lib/palabras.ts` | batalla, entrenamiento |
 | cómo se parte el código en cometas | `src/lib/trocear.ts` | batalla, entrenamiento |
 | estrellas, precisión, ppm | `src/lib/puntos.ts` | marcador, resultado, mapa |
 | teclado y dedos | `src/data/teclado.ts`, `src/lib/teclas.ts` | guía, entrenamiento, ritmo |
@@ -55,6 +58,9 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | Música y efectos creados con código | Sin licencias ni descargas |
 | 2026-12-26 | El código perdido vuelve a caer | Si no, un nivel corto se ganaba sin escribir |
 | 2026-12-26 | Imágenes ya recortadas en WebP; los originales en `originales/`, fuera de Git | Pesan mucho menos y el juego carga antes |
+| 2026-12-26 | Solo palabras por defecto y todo más lento | Con símbolos Oscar fallaba mucho y no llegaba a los poderes |
+| 2026-12-26 | Un fallo quita medio combo, no todo | Para que los poderes se puedan alcanzar |
+| 2026-12-26 | Destellos: dos por segundo como mucho | Más seguidos marean |
 | 2026-12-26 | El superdisparo sustituye a la onda de choque | Oscar quiere un disparo que lo destruya todo |
 | 2026-12-26 | No se usa el código del pingüino SVG de Gemini | Se maneja con ratón y se ve peor que Titán; se aprovechan sus ideas: brazo que apunta, fuego, vuelo y ráfaga |
 | 2026-12-26 | Progreso en el navegador | Se juega sin registrarse; preparado para pasar a Supabase |

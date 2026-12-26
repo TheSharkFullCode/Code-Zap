@@ -1,7 +1,9 @@
 // Tipos del dominio: contenido (mundos y niveles) y progreso guardado.
 export type Tema = 'hielo' | 'selva' | 'dorado' | 'tecno' | 'volcan'
 export type IdHeroe = 'armadura' | 'pistolero' | 'consola'
-export type IdDificultad = 'cadete' | 'piloto' | 'comandante'
+export type IdDificultad = 'cadete' | 'piloto' | 'comandante' | 'leyenda'
+/** palabras: solo letras, los símbolos se ponen solos. codigo: se escribe todo. */
+export type Escritura = 'palabras' | 'codigo'
 export type TipoPieza = 'palabra' | 'etiqueta' | 'funcion' | 'texto' | 'numero' | 'nombre' | 'simbolo'
 
 /** Una línea de código y su explicación. */
@@ -37,6 +39,8 @@ export interface Pieza {
   linea: number
   /** Lo que va delante al reconstruir la línea: sangría, espacio o nada. */
   antes: string
+  /** Lo que va detrás hasta el final de la línea y se escribe solo (modo palabras). */
+  despues?: string
   tipo: TipoPieza
 }
 
@@ -57,6 +61,7 @@ export interface Progreso {
   marcas: Record<string, Marca>
   teclas: Record<string, DatoTecla>
   dificultad: IdDificultad
+  escritura: Escritura
   heroe: IdHeroe
   /** Experiencia total: decide el rango. */
   xp: number

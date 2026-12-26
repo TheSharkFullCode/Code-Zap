@@ -26,7 +26,7 @@ export function crearEntrenamiento(todas: readonly Pieza[], teclas: Record<strin
     .map((pieza) => ({ pieza, orden: peso(pieza.texto) + azar() * 0.25 }))
     .sort((a, b) => b.orden - a.orden)
     .slice(0, PIEZAS_ENTRENAMIENTO)
-    .map(({ pieza }, id) => ({ ...pieza, id, linea: id, antes: '' }))
+    .map(({ pieza }, id) => ({ ...pieza, id, linea: id, antes: '', despues: undefined }))
 }
 
 /** Baraja todo el código y lo repite hasta tener de sobra. */
@@ -34,5 +34,5 @@ export function crearSupervivencia(todas: readonly Pieza[], azar = Math.random):
   const barajar = () => todas.map((pieza) => ({ pieza, orden: azar() })).sort((a, b) => a.orden - b.orden).map(({ pieza }) => pieza)
   const piezas: Pieza[] = []
   while (todas.length > 0 && piezas.length < PIEZAS_SUPERVIVENCIA) piezas.push(...barajar())
-  return piezas.slice(0, PIEZAS_SUPERVIVENCIA).map((pieza, id) => ({ ...pieza, id, linea: id, antes: '' }))
+  return piezas.slice(0, PIEZAS_SUPERVIVENCIA).map((pieza, id) => ({ ...pieza, id, linea: id, antes: '', despues: undefined }))
 }

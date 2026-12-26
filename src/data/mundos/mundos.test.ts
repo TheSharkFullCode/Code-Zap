@@ -2,6 +2,7 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { colorear } from '../../lib/colorear'
 import { buscarTecla } from '../../lib/teclas'
+import { sacarPalabras } from '../../lib/palabras'
 import { trocearLinea } from '../../lib/trocear'
 import { MUNDOS, siguienteNivel } from './index'
 
@@ -35,6 +36,15 @@ describe('contenido', () => {
       expect('`´^¨~', letra).not.toContain(letra)
       expect(buscarTecla(letra), letra).not.toBeNull()
     }
+  })
+  it.each(niveles)('$id: en modo palabras solo hay letras y se reconstruye el código', ({ lineas }) => {
+    const piezas = sacarPalabras(lineas)
+    expect(piezas.map((p) => p.id)).toEqual(piezas.map((_, i) => i))
+    for (const { texto } of piezas) expect(texto).toMatch(/^[A-Za-z]{2,15}$/)
+    lineas.forEach(([codigo], linea) => {
+      const suyas = piezas.filter((p) => p.linea === linea)
+      if (suyas.length > 0) expect(suyas.map((p) => p.antes + p.texto + (p.despues ?? '')).join('')).toBe(codigo)
+    })
   })
   it.each(niveles)('$id: las piezas y los colores reconstruyen la línea exacta', ({ lineas }) => {
     for (const [codigo] of lineas) {

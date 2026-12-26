@@ -4,25 +4,27 @@ import { buscarNivel, MUNDOS } from '../data/mundos'
 import { crearEntrenamiento, crearSupervivencia } from '../lib/entrenamiento'
 import type { ModoBatalla } from '../lib/motor/tipos'
 import { calcularRango, type Rango } from '../lib/rangos'
+import { sacarPalabras } from '../lib/palabras'
 import { trocear } from '../lib/trocear'
 import { guardarMarca, leerProgreso, sumarExperiencia } from '../store/progreso'
 import type { Pieza, Resumen, Tema } from '../types/juego'
 
 /** Un nivel, el entrenamiento de dedos o la supervivencia. */
 export type Partida = { tipo: 'nivel'; id: string } | { tipo: 'dedos' } | { tipo: 'supervivencia' }
-export interface Montaje { titulo: string; piezas: readonly Pieza[]; tema: Tema; modo: ModoBatalla; suelto: boolean }
+export interface Montaje { titulo: string; piezas: readonly Pieza[]; tema: Tema; modo: ModoBatalla; lineas: readonly string[] }
 export interface Premio { record: boolean; ascenso: Rango | null }
 
 export function montar(partida: Partida): Montaje | null {
+  const cortar = leerProgreso().escritura === 'palabras' ? sacarPalabras : trocear
   if (partida.tipo === 'nivel') {
     const encontrado = buscarNivel(partida.id)
     if (!encontrado) return null
     const { nivel, mundo } = encontrado
-    return { titulo: nivel.titulo, piezas: trocear(nivel.lineas), tema: mundo.tema, modo: nivel.jefe ? 'jefe' : 'normal', suelto: false }
+    return { titulo: nivel.titulo, piezas: cortar(nivel.lineas), tema: mundo.tema, modo: nivel.jefe ? 'jefe' : 'normal', lineas: nivel.lineas.map(([codigo]) => codigo) }
   }
-  const todas = trocear(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((nivel) => nivel.lineas))
-  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: crearEntrenamiento(todas, leerProgreso().teclas), tema: 'selva', modo: 'normal', suelto: true }
-  return { titulo: 'Supervivencia', piezas: crearSupervivencia(todas), tema: 'tecno', modo: 'supervivencia', suelto: true }
+  const todas = cortar(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((nivel) => nivel.lineas))
+  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: crearEntrenamiento(todas, leerProgreso().teclas), tema: 'selva', modo: 'normal', lineas: [] }
+  return { titulo: 'Supervivencia', piezas: crearSupervivencia(todas), tema: 'tecno', modo: 'supervivencia', lineas: [] }
 }
 
 export function premiar(partida: Partida, resumen: Resumen): Premio {

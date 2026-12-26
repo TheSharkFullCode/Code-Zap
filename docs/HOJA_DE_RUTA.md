@@ -11,6 +11,7 @@
 - Imágenes de Oscar: 3 pilotos, monstruo jefe, ciudades, cometas, fondos, portada y mapa de planetas
 - Rangos, racha, récords, cometas dorados y modo supervivencia
 - Titán por piezas, superdisparo, furia, humo, fuego, ráfaga, explosiones y relámpagos
+- Modo solo palabras, cometas en grupo, rayo en cadena y gestos de Titán
 - Documentación y pruebas
 
 ## 🔜 Siguiente

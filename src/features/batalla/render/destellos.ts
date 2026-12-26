@@ -7,15 +7,29 @@ interface Animacion extends Punto { fotogramas: readonly HTMLCanvasElement[]; an
 
 const DURA = { rayo: 0.14, remate: 0.24, explosion: 0.62, relampago: 0.46 } as const
 /** Con cuánto combo cambia el rayo: fino, con electricidad y con espirales. */
-const NIVELES = [{ desde: 80, nivel: 2 }, { desde: 40, nivel: 1 }] as const
-const GROSOR = { base: 24, porCombo: 0.55, maximo: 78 } as const
+const NIVELES = [{ desde: 24, nivel: 2 }, { desde: 10, nivel: 1 }] as const
+const GROSOR = { base: 26, porCombo: 1.1, maximo: 86 } as const
+const ENTRE_DESTELLOS = 0.5
 const SUPER = { grosor: 58, dura: 0.75, destello: 0.6, destelloSuave: 0.2 } as const
-const RAFAGA = { desdeCombo: 20, tiros: 3, pausa: 0.055 } as const
+const RAFAGA = { desdeCombo: 10, tiros: 3, pausa: 0.055 } as const
+
+/** El rayo nace fino en el arma y se ensancha: sin esto se vería un corte recto. */
+function abrirEnPunta(ctx: CanvasRenderingContext2D, largo: number, medio: number): void {
+  const cono = Math.min(largo * 0.5, medio * 2.6)
+  ctx.beginPath()
+  ctx.moveTo(largo, -medio)
+  ctx.lineTo(cono, -medio)
+  ctx.quadraticCurveTo(0, -medio * 0.7, 0, 0)
+  ctx.quadraticCurveTo(0, medio * 0.7, cono, medio)
+  ctx.lineTo(largo, medio)
+  ctx.clip()
+}
 
 export class Destellos {
   private rayos: Rayo[] = []
   private animaciones: Animacion[] = []
   private destello = 0
+  private sinDestello = 9
   private sombra = 0
   private readonly recursos: Recursos
   private readonly acento: string
@@ -42,6 +56,7 @@ export class Destellos {
 
   super(desde: Punto, hasta: readonly Punto[]): void {
     for (const punto of hasta) this.rayos.push({ desde, hasta: punto, vida: SUPER.dura, dura: SUPER.dura, nivel: 2, grosor: SUPER.grosor, espera: 0 })
+    this.sinDestello = 0
     this.destello = this.suave ? SUPER.destelloSuave : SUPER.destello
   }
 
@@ -52,7 +67,20 @@ export class Destellos {
   /** Relámpago que cae del cielo. Los de fondo van más apagados. */
   relampago(x: number, alto: number, alfa = 1): void {
     this.animar({ x, y: alto / 2 }, this.recursos.rayos, alto * 0.3, alto, DURA.relampago, 0, alfa)
-    if (!this.suave) this.destello = Math.max(this.destello, alfa * 0.16)
+    this.destellar(alfa * 0.18)
+  }
+
+  /** Salta de un cometa a otro. */
+  cadena(desde: Punto, hasta: Punto): void {
+    this.rayos.push({ desde, hasta, vida: 0.4, dura: 0.4, nivel: 1, grosor: 60, espera: 0 })
+    this.destellar(0.22)
+  }
+
+  /** Como mucho dos por segundo: más seguidos marean y pueden ser peligrosos. */
+  private destellar(fuerza: number): void {
+    if (this.suave || this.sinDestello < ENTRE_DESTELLOS) return
+    this.sinDestello = 0
+    this.destello = Math.max(this.destello, fuerza)
   }
 
   private animar(p: Punto, fotogramas: readonly HTMLCanvasElement[], ancho: number, alto: number, dura: number, giro: number, alfa: number): void {
@@ -67,6 +95,7 @@ export class Destellos {
     for (const a of this.animaciones) a.vida -= dt
     this.rayos = this.rayos.filter((r) => r.vida > 0)
     this.animaciones = this.animaciones.filter((a) => a.vida > 0)
+    this.sinDestello += dt
     this.destello = Math.max(0, this.destello - dt * 2.4)
     this.sombra += ((cargando ? 0.55 : 0) - this.sombra) * Math.min(1, dt * 7)
   }
@@ -107,7 +136,10 @@ export class Destellos {
       // Se coge solo el trozo que hace falta para no estirar el dibujo, y se mueve para que parezca vivo.
       const trozo = Math.min(lamina.width * 0.8, (largo * lamina.height) / (grosor * 2.2))
       const corre = Math.random() * (lamina.width - trozo)
+      ctx.save()
+      abrirEnPunta(ctx, largo, grosor * 1.1)
       ctx.drawImage(lamina, corre, 0, trozo, lamina.height, 0, -grosor * 1.1, largo, grosor * 2.2)
+      ctx.restore()
     } else {
       ctx.fillStyle = this.acento
       ctx.fillRect(0, -grosor * 0.12, largo, grosor * 0.24)

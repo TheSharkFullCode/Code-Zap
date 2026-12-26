@@ -1,27 +1,24 @@
 // Titán, por piezas: el fusil gira hacia cada cometa, la cabeza lo sigue y la mochila echa fuego.
 import type { Esqueleto } from '../../../data/heroes'
+import { POSE_CARGA, POSE_GOLPE, POSE_HERIDO, POSE_SUPER, POSE_VICTORIA, POSES_ESPERA, POSES_EXITO, POSES_FURIA, type Pose } from '../../../data/poses'
 import type { Batalla } from '../../../lib/motor/tipos'
 import { pintarFuego } from './fuego'
+import { Gestos } from './gestos'
 import type { Punto } from './particulas'
 import type { Piloto } from './piloto'
 import type { Recursos } from './recursos'
 
 const ALTO_CUERPO = 196
 const GIRO = { minimo: -0.12, maximo: 1.75, reposo: 0.42, cabeza: 0.3 } as const
-const DURA = { golpe: 0.6, grito: 0.55, furia: 0.8, super: 0.9, humo: 1.1 } as const
-const COMBATE = { grito: 1, carga: 2, super: 3 } as const
-const EMOCION = { golpe: 0, herido: 1, furia: 2, victoria: 3 } as const
-/** Segundos sin disparar tras los que se le nota malherido. */
+const DURA = { golpe: 0.6, exito: 0.75, furia: 1.1, super: 0.9, espera: 1.5, humo: 1.1 } as const
+/** Segundos sin disparar tras los que se le nota malherido o cambia de postura. */
 const DESCANSO = 1.3
+const ENTRE_ESPERAS = 2.6
 const VUELO = 120
 /** Con este combo el visor se le pone rojo. */
-const COMBO_FURIA = 40
+const COMBO_FURIA = 24
 /** Centro del visor dentro de la pieza de la cabeza. */
 const VISOR = { x: 118, y: 47 } as const
-/** Lo que espera sin disparar antes de gritar: mientras escribes, manda el fusil. */
-const RESPIRO = 0.3
-/** Punta del fusil en la postura de superdisparo, de 0 a 1. */
-const PUNTA_SUPER = { x: 0.97, y: 0.09 } as const
 type Hojas = NonNullable<Recursos['titan']>
 
 export class Titan implements Piloto {
@@ -38,11 +35,12 @@ export class Titan implements Piloto {
   private fuego = 0.4
   private cargando = false
   private furia = 0
-  private grito: { dibujo: HTMLCanvasElement; queda: number } | null = null
-  private postura: { dibujo: HTMLCanvasElement; queda: number } | null = null
+  private readonly gestos: Gestos
+  private esperaEn = ENTRE_ESPERAS
 
   constructor(hojas: Hojas, huesos: Esqueleto, brillo: HTMLCanvasElement) {
     this.hojas = hojas
+    this.gestos = new Gestos(hojas)
     this.huesos = huesos
     this.brillo = brillo
     this.escala = ALTO_CUERPO / hojas.piezas[0].height
@@ -63,6 +61,10 @@ export class Titan implements Piloto {
 
   disparar(pie: Punto, hacia: Punto): Punto {
     this.mira = hacia.x < pie.x ? -1 : 1
+    this.sinDisparar = 0
+    // En plena celebración no se corta el gesto: el rayo sale del arma de esa pose.
+    const { pose } = this.gestos
+    if (pose && !POSES_ESPERA.includes(pose)) return this.boca(pie, pose)
     const { hombro, brazo, punta } = this.huesos
     const desde = this.enPantalla(pie, hombro)
     // El cañón queda un poco por debajo del hombro: se corrige para que apunte de verdad.
@@ -71,47 +73,40 @@ export class Titan implements Piloto {
     const angulo = Math.atan2(alto, ancho) + desvio
     this.angulo = this.destino = Math.min(GIRO.maximo, Math.max(GIRO.minimo, angulo))
     this.retroceso = 1
-    this.sinDisparar = 0
-    this.postura = null
+    this.gestos.parar()
     return this.punta(pie)
   }
 
-  private posar(dibujo: HTMLCanvasElement, queda: number): void {
-    this.postura = { dibujo, queda }
+  private boca(pie: Punto, pose: Pose): Punto {
+    const { x, y } = this.gestos.boca(pose, this.mira)
+    return { x: pie.x + x, y: pie.y - this.altura + y }
   }
 
   celebrar(): void {
     this.fuego = 1.3
+    this.gestos.posarLuego(this.gestos.elegir(POSES_EXITO), DURA.exito)
   }
 
   asustar(): void {
-    this.posar(this.hojas.emociones[EMOCION.golpe], DURA.golpe)
+    this.gestos.posar(POSE_GOLPE, DURA.golpe)
   }
 
-  enfurecer(multiplicador: number): void {
-    this.grito = multiplicador > 2
-      ? { dibujo: this.hojas.emociones[EMOCION.furia], queda: DURA.furia }
-      : { dibujo: this.hojas.combate[COMBATE.grito], queda: DURA.grito }
+  enfurecer(): void {
+    this.fuego = 1.8
+    this.gestos.posarLuego(this.gestos.elegir(POSES_FURIA), DURA.furia)
   }
 
   cargar(): void {
     this.cargando = true
-    this.posar(this.hojas.combate[COMBATE.carga], Infinity)
+    this.gestos.posar(POSE_CARGA, Infinity)
   }
 
   soltar(pie: Punto, hacia: Punto): Punto {
     this.mira = hacia.x < pie.x ? -1 : 1
     this.cargando = false
-    this.posar(this.hojas.combate[COMBATE.super], DURA.super)
+    this.gestos.posar(POSE_SUPER, DURA.super)
     this.sinDisparar = 0
-    const dibujo = this.hojas.combate[COMBATE.super]
-    const [ancho, alto] = [dibujo.width * this.escalaPostura, dibujo.height * this.escalaPostura]
-    return { x: pie.x + (PUNTA_SUPER.x - 0.5) * ancho * this.mira, y: pie.y - this.altura - alto * (1 - PUNTA_SUPER.y) }
-  }
-
-  /** Las posturas enteras incluyen la cabeza; el cuerpo por piezas, no. */
-  private get escalaPostura(): number {
-    return (ALTO_CUERPO * 1.2) / this.hojas.combate[0].height
+    return this.boca(pie, POSE_SUPER)
   }
 
   avanzar(dt: number, b: Batalla): void {
@@ -119,23 +114,26 @@ export class Titan implements Piloto {
     this.retroceso = Math.max(0, this.retroceso - dt * 8)
     if (this.sinDisparar > DESCANSO) this.destino = GIRO.reposo
     this.angulo += (this.destino - this.angulo) * Math.min(1, dt * 7)
-    if (this.postura) {
-      this.postura.queda -= dt
-      if (this.postura.queda <= 0) this.postura = null
-    }
-    if (this.grito && !this.postura && this.sinDisparar > RESPIRO) {
-      this.postura = this.grito
-      this.grito = null
-    }
+    this.gestos.avanzar(dt)
+    this.esperar(dt, b)
     this.furia += ((b.combo >= COMBO_FURIA ? 1 : 0) - this.furia) * Math.min(1, dt * 6)
-    const volando = this.cargando || this.postura?.dibujo === this.hojas.combate[COMBATE.super]
+    const volando = this.cargando || this.gestos.pose === POSE_SUPER
     this.altura += ((volando ? VUELO : 0) - this.altura) * Math.min(1, dt * (volando ? 4.5 : 5))
-    const fuerza = volando ? 2.1 : 0.42 + Math.min(1, b.combo / 80) * 0.75
+    const fuerza = volando ? 2.1 : 0.42 + Math.min(1, b.combo / 45) * 0.75
     this.fuego += (fuerza - this.fuego) * Math.min(1, dt * 5)
   }
 
+  /** Si no escribes, no se queda quieto: va cambiando de postura. */
+  private esperar(dt: number, b: Batalla): void {
+    if (this.sinDisparar < DESCANSO || this.gestos.pose || b.fase !== 'jugando') return
+    this.esperaEn -= dt
+    if (this.esperaEn > 0) return
+    this.esperaEn = ENTRE_ESPERAS
+    this.gestos.posar(this.gestos.elegir(POSES_ESPERA), DURA.espera)
+  }
+
   humo(pie: Punto): Punto | null {
-    return !this.postura && this.sinDisparar > 0.14 && this.sinDisparar < DURA.humo ? this.punta(pie) : null
+    return !this.gestos.pose && this.sinDisparar > 0.14 && this.sinDisparar < DURA.humo ? this.punta(pie) : null
   }
 
   centro(pie: Punto): Punto {
@@ -144,36 +142,29 @@ export class Titan implements Piloto {
 
   pintar(ctx: CanvasRenderingContext2D, pie: Punto, tiempo: number, b: Batalla): void {
     this.pintarSombra(ctx, pie)
-    const entero = this.elegirPostura(b)
+    const pose = this.elegirPose(b)
     ctx.save()
-    ctx.translate(pie.x, pie.y - this.altura + Math.sin(tiempo * 9) * Math.min(3, this.altura / 20))
+    ctx.translate(pie.x, pie.y - this.altura - this.gestos.bote + Math.sin(tiempo * 9) * Math.min(3, this.altura / 20))
     ctx.scale(this.mira, 1)
-    if (entero) this.pintarEntero(ctx, entero, tiempo)
+    if (pose) this.gestos.pintar(ctx, pose, tiempo, this.brillo, this.fuego, this.altura > 6)
     else this.pintarPiezas(ctx, tiempo)
     ctx.restore()
   }
 
-  private elegirPostura(b: Batalla): HTMLCanvasElement | null {
-    if (b.fase === 'victoria' && this.altura < 12) return this.hojas.emociones[EMOCION.victoria]
-    if (b.fase === 'derrota') return this.hojas.emociones[EMOCION.herido]
-    if (this.postura) return this.postura.dibujo
+  private elegirPose(b: Batalla): Pose | null {
+    if (b.fase === 'victoria' && this.altura < 12) return POSE_VICTORIA
+    if (b.fase === 'derrota') return POSE_HERIDO
     const alLimite = b.ciudades.filter((ciudad) => ciudad.viva).length <= 1
-    return alLimite && this.sinDisparar > DESCANSO ? this.hojas.emociones[EMOCION.herido] : null
+    if (alLimite && this.sinDisparar > DESCANSO && !this.cargando) return POSE_HERIDO
+    return this.gestos.pose
   }
 
   private pintarSombra(ctx: CanvasRenderingContext2D, pie: Punto): void {
-    const lejos = Math.max(0.35, 1 - this.altura / 260)
+    const lejos = Math.max(0.35, 1 - (this.altura + this.gestos.bote) / 260)
     ctx.fillStyle = `rgb(0 0 0 / ${lejos * 48}%)`
     ctx.beginPath()
     ctx.ellipse(pie.x, pie.y - 2, 66 * lejos, 11 * lejos, 0, 0, Math.PI * 2)
     ctx.fill()
-  }
-
-  private pintarEntero(ctx: CanvasRenderingContext2D, dibujo: HTMLCanvasElement, tiempo: number): void {
-    const [ancho, alto] = [dibujo.width * this.escalaPostura, dibujo.height * this.escalaPostura]
-    if (this.altura > 6) for (const x of [-0.4, -0.27]) pintarFuego(ctx, this.brillo, { x: ancho * x, y: -alto * 0.42 }, this.fuego, tiempo + x)
-    const tiembla = this.cargando ? Math.sin(tiempo * 80) * 2 : 0
-    ctx.drawImage(dibujo, -ancho / 2 + tiembla, -alto, ancho, alto)
   }
 
   private pintarPiezas(ctx: CanvasRenderingContext2D, tiempo: number): void {

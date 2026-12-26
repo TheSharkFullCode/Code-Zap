@@ -1,5 +1,5 @@
 // Resuelve cada tecla: elige cometa, dispara, destruye o cuenta el fallo.
-import { MOTOR, PELIGRO, PUNTOS } from '../../data/ajustes'
+import { CADENA, COMBO_TRAS_FALLO, MOTOR, PELIGRO, PUNTOS } from '../../data/ajustes'
 import { multiplicador, puntosCometa } from '../puntos'
 import type { Batalla, Cometa, Suceso } from './tipos'
 
@@ -10,15 +10,17 @@ export function cometaObjetivo(b: Batalla): Cometa | undefined {
   return b.cometas.find((cometa) => cometa.pieza.id === b.objetivo)
 }
 
+const igualar = (b: Batalla, letra: string): string => (b.sinMayusculas ? letra.toLowerCase() : letra)
+
 /** La letra que toca ahora: la del cometa elegido o, si no hay, la del más bajo. */
 export function letraSiguiente(b: Batalla): string | null {
   const cometa = cometaObjetivo(b) ?? masBajo(b.cometas)
-  return cometa ? cometa.pieza.texto[cometa.escrito] : null
+  return cometa ? igualar(b, cometa.pieza.texto[cometa.escrito]) : null
 }
 
 function fallar(b: Batalla): Suceso[] {
   b.fallos++
-  b.combo = 0
+  b.combo = Math.floor(b.combo * COMBO_TRAS_FALLO)
   b.puntos = Math.max(0, b.puntos - PUNTOS.fallo)
   return [{ tipo: 'fallo', esperada: letraSiguiente(b) }]
 }
@@ -34,6 +36,20 @@ function premiar(b: Batalla): Suceso[] {
   return [{ tipo: 'reparado', ciudad }]
 }
 
+/** Con combo alto, de vez en cuando el rayo salta al cometa más bajo y también lo destruye. */
+function encadenar(b: Batalla, desde: Cometa): Suceso[] {
+  if (multiplicador(b.combo) < CADENA.multiplicador) return []
+  b.cadena++
+  const hasta = masBajo(b.cometas)
+  if (b.cadena < CADENA.cada || !hasta) return []
+  b.cadena = 0
+  const puntos = puntosCometa(hasta.pieza.texto.length, 1 - hasta.y, 0, b.dificultad.bonus)
+  b.puntos += puntos
+  b.estados[hasta.pieza.id] = 'hecha'
+  b.cometas = b.cometas.filter((otro) => otro !== hasta)
+  return [{ tipo: 'cadena', desde, hasta, puntos }]
+}
+
 function destruir(b: Batalla, cometa: Cometa): Suceso[] {
   const apurado = cometa.y >= PELIGRO.alto
   const base = puntosCometa(cometa.pieza.texto.length, 1 - cometa.y, b.combo, b.dificultad.bonus)
@@ -43,13 +59,14 @@ function destruir(b: Batalla, cometa: Cometa): Suceso[] {
   b.estados[cometa.pieza.id] = 'hecha'
   b.cometas = b.cometas.filter((otro) => otro !== cometa)
   b.objetivo = null
-  return [...(cometa.dorado ? premiar(b) : []), { tipo: 'destruido', cometa, puntos, apurado }]
+  return [...(cometa.dorado ? premiar(b) : []), { tipo: 'destruido', cometa, puntos, apurado }, ...encadenar(b, cometa)]
 }
 
-export function teclear(b: Batalla, letra: string): Suceso[] {
+export function teclear(b: Batalla, pulsada: string): Suceso[] {
   if (b.fase !== 'jugando' || b.carga > 0 || b.cometas.length === 0) return []
-  const cometa = cometaObjetivo(b) ?? masBajo(b.cometas.filter((c) => c.pieza.texto[0] === letra))
-  if (!cometa || cometa.pieza.texto[cometa.escrito] !== letra) return b.gracia > 0 ? [] : fallar(b)
+  const letra = igualar(b, pulsada)
+  const cometa = cometaObjetivo(b) ?? masBajo(b.cometas.filter((c) => igualar(b, c.pieza.texto[0]) === letra))
+  if (!cometa || igualar(b, cometa.pieza.texto[cometa.escrito]) !== letra) return b.gracia > 0 ? [] : fallar(b)
 
   const antes = multiplicador(b.combo)
   b.objetivo = cometa.pieza.id

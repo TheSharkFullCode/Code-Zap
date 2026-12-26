@@ -10,7 +10,7 @@ const pie = { x: 540, y: 694 }
 
 describe('Titán', () => {
   it.each([[540, 60], [200, 100], [900, 100], [110, 560], [980, 560], [560, 330], [500, 300]])('el cañón mira al cometa en %i, %i', (x, y) => {
-    const titan = new Titan({ piezas: [dibujo, dibujo, dibujo], combate: cuatro, emociones: cuatro }, huesos, dibujo)
+    const titan = new Titan({ piezas: [dibujo, dibujo, dibujo], combate: cuatro, emociones: cuatro, armadura: cuatro }, huesos, dibujo)
     const boca = titan.disparar(pie, { x, y })
     const lado = x < pie.x ? -1 : 1
     const escala = 196 / 474
