@@ -8,3 +8,6 @@
 .planeta[aria-pressed='true'] .planeta-nombre { color: var(--acento); }
 .planeta-nombre small { font-weight: 500; color: var(--texto); }
 @keyframes pulsar { to { transform: scale(1.06); } }
+/* Flotan sin parar, cada uno a su ritmo. */
+.planeta-flota { position: absolute; inset: 0; animation: flotar calc(5s + var(--n) * 0.7s) ease-in-out calc(var(--n) * -1.3s) infinite alternate; }
+@keyframes flotar { from { transform: translateY(-3%) rotate(-1.5deg); } to { transform: translateY(4%) rotate(1.5deg); } }
