@@ -1,0 +1,28 @@
+# ☄️ Code Zap
+
+Juego de mecanografía para aprender a escribir código. Los cometas caen con trozos de JavaScript y React: los escribes, el piloto dispara y el programa se va montando a un lado.
+
+<p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏙️ &nbsp; 🏆</p>
+
+<p align="center"><img src="public/imagenes/piloto.png" alt="El piloto en sus cuatro posturas" width="520"></p>
+
+## ▶️ Cómo arrancarlo
+
+Abre una terminal **dentro de esta carpeta** (`Code-Zap`).
+
+| Cuándo | Comando |
+|---|---|
+| Solo la primera vez | `npm install` |
+| Cada vez que quieras jugar | `npm run dev` |
+
+Se abre solo en **http://localhost:5180**. Para pararlo: `Ctrl + C`.
+
+En Windows también puedes hacer doble clic en `INICIAR-JUEGO.bat`: hace las dos cosas.
+
+## 📚 Más
+
+- [Qué es y cómo cambiarlo](docs/LEEME_PRIMERO.md)
+- [Arquitectura](docs/ARQUITECTURA.md)
+- [Hoja de ruta](docs/HOJA_DE_RUTA.md)
+
+<p align="center">Hecho por <b>Oscar Rodríguez</b></p>

@@ -31,6 +31,12 @@ function apuntarTeclas(teclas: Record<string, DatoTecla>, sucesos: readonly Suce
   }
 }
 
+function sacarTeclas(partida: Partida): Partida['teclas'] {
+  const { teclas } = partida
+  partida.teclas = {}
+  return teclas
+}
+
 /** Solo letras de verdad: AltGr llega como Ctrl+Alt en Windows, así que se deja pasar. */
 const esLetra = (e: KeyboardEvent) => e.key.length === 1 && !e.metaKey && (e.ctrlKey === e.altKey || e.getModifierState('AltGraph'))
 
@@ -63,8 +69,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
 
   /** Apunta las teclas una sola vez, se termine la batalla o se salga a medias. */
   const guardarTeclas = useCallback(() => {
-    sumarTeclas(partida.teclas)
-    partida.teclas = {}
+    sumarTeclas(sacarTeclas(partida))
   }, [partida])
 
   const procesar = useCallback((sucesos: readonly Suceso[]) => {
