@@ -5,10 +5,10 @@ import type { Batalla, Cometa, Suceso } from '../../../lib/motor/tipos'
 import { CIUDAD } from './ciudades'
 import type { Colores } from './colores'
 import { pintarCiudad, pintarCometa, pintarParpadeo, pintarPeligro } from './cuerpos'
-import { esMega } from '../../../lib/megas'
+import { esMega, notaDe } from '../../../lib/megas'
 import { vidaJefe } from '../../../lib/puntos'
 import { Jefe, JEFE } from './jefe'
-import { pintarLibreto } from './libreto'
+import { pintarLibreto, pintarNota } from './libreto'
 import { pintarEtiquetas } from './etiquetas'
 import { Destellos } from './destellos'
 import { Heroe } from './heroe'
@@ -23,6 +23,8 @@ import { Viaje } from './viaje'
 const COMBO_RELAMPAGO = 8
 /** Chispas por segundo que suelta una ciudad en ruinas. */
 const CHISPAS_RUINA = 7
+/** Segundos que se lee la explicación de una línea y los que tarda en irse. */
+const NOTA = { dura: 5, seVa: 0.5 } as const
 /** Segundos entre los relámpagos de fondo, en los niveles de jefe y en supervivencia. */
 const TORMENTA = { minimo: 5, extra: 8 } as const
 
@@ -43,6 +45,9 @@ export class Escena {
   private truenoEn = 3
   /** Cuántas veces se ha destruido cada palabra en esta batalla. */
   private readonly veces = new Map<string, number>()
+  /** La explicación de la última línea completada y dónde va. */
+  private nota = { texto: '', queda: 0 }
+  private sitioNota: Punto = { x: 0, y: 0 }
   private readonly recursos: Recursos
   private readonly viaje: Viaje
   private readonly colores: Colores
@@ -102,6 +107,7 @@ export class Escena {
     for (const cometa of cometas) {
       const punto = this.reventar(cometa, esMega(cometa.pieza) ? 2.4 : 1.35)
       if (esMega(cometa.pieza)) this.caerGigante(punto)
+      this.explicar(cometa)
     }
     for (const hasta of [420, 760, 1200]) this.particulas.onda(desde, hasta, 0.95, this.colores.acento)
     for (const x of [0.16, 0.84]) this.destellos.relampago(this.ancho * x, ALTO * 0.82)
@@ -120,6 +126,7 @@ export class Escena {
       const gigante = esMega(suceso.cometa.pieza)
       const punto = this.reventar(suceso.cometa, gigante ? 2.4 : 1)
       if (gigante) this.caerGigante(punto)
+      this.explicar(suceso.cometa)
       particulas.cartel(punto, suceso.apurado ? `¡Por los pelos! +${suceso.puntos}` : `+${suceso.puntos}`, suceso.apurado ? colores.acento : colores.aviso, suceso.apurado ? 32 : 22)
       destellos.relampago(punto.x, punto.y + 60, combo >= COMBO_RELAMPAGO ? 1 : 0.6)
       this.festejar(suceso.cometa.pieza.texto, punto)
@@ -131,6 +138,7 @@ export class Escena {
       particulas.cartel({ x: this.pie.x, y: ALTO * 0.6 }, suceso.cometa.pieza.gigante?.titulo ? '☄️ ¡CONSTRUYE EL CÓDIGO!' : '☄️ ¡ASTEROIDE GIGANTE!', colores.mal, 50)
       this.temblar(20)
     } else if (suceso.tipo === 'grieta') {
+      this.explicar(suceso.cometa)
       const punto = this.sitio(suceso.cometa)
       destellos.explosion(punto, 330)
       particulas.explosion(punto, colores.aviso, this.recursos.pedazos[suceso.cometa.pieza.id % this.recursos.cometas.length], 0.9)
@@ -170,6 +178,11 @@ export class Escena {
       }
       this.temblar(26)
     }
+  }
+
+  private explicar({ pieza, escrito }: Cometa): void {
+    const texto = notaDe(pieza, escrito)
+    if (texto) this.nota = { texto, queda: NOTA.dura }
   }
 
   private caerGigante({ x, y }: Punto): void {
@@ -212,6 +225,7 @@ export class Escena {
       this.particulas.cartel({ x: this.pie.x, y: ALTO * 0.56 }, '😡 ¡EL VILLANO SE ENFURECE!', this.colores.mal, 42)
       this.temblar(18)
     }
+    this.nota.queda = Math.max(0, this.nota.queda - dt)
     this.particulas.avanzar(dt)
     this.destellos.avanzar(dt, b.carga > 0)
     this.heroe.avanzar(dt, b)
@@ -247,8 +261,9 @@ export class Escena {
     destellos.pintar(ctx)
     this.particulas.pintarCarteles(ctx)
     const gigante = b.cometas.find((cometa) => esMega(cometa.pieza))
-    if (gigante) pintarLibreto(ctx, gigante, this.sitio(gigante), this.colores, { ancho: this.ancho, alto: ALTO }, b.sinMayusculas)
+    if (gigante) this.sitioNota = pintarLibreto(ctx, gigante, this.sitio(gigante), this.colores, { ancho: this.ancho, alto: ALTO }, b.sinMayusculas)
     else pintarEtiquetas(ctx, b.cometas, (c) => ({ ...this.sitio(c), y: this.sitio(c).y + 58 }), b.objetivo, this.colores, this.ancho, b.sinMayusculas)
+    if (this.nota.queda > 0) pintarNota(ctx, this.nota.texto, this.sitioNota, Math.min(1, this.nota.queda / NOTA.seVa), this.colores, this.ancho)
     ctx.restore()
     destellos.pintarDestello(ctx, this.ancho, ALTO)
     pintarPeligro(ctx, b, this.tiempo, this.ancho, ALTO)

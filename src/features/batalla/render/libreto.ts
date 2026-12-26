@@ -9,6 +9,7 @@ import type { Punto } from './particulas'
 const TAMANOS = [{ hasta: 6, letra: 28, renglon: 40 }, { hasta: Infinity, letra: 23, renglon: 32 }] as const
 const MARGEN = 20
 const TITULO = 26
+const NOTA = { letra: 21, alto: 42 } as const
 /** El cartel no baja de aquí para no tapar al piloto, y no sube de aquí para que se vea al villano. */
 const LIMITES = { abajo: 0.66, arriba: 150 } as const
 const HECHO = 'rgb(80 230 150 / 22%)'
@@ -39,9 +40,31 @@ function pintarFila(ctx: CanvasRenderingContext2D, fila: Gigante['filas'][number
   return tecleadas
 }
 
-export function pintarLibreto(ctx: CanvasRenderingContext2D, cometa: Cometa, sitio: Punto, colores: Colores, medidas: { ancho: number; alto: number }, sinMayusculas: boolean): void {
+/** Lo que hace la línea recién escrita, en una franja con su centro en x y su borde de arriba en y. */
+export function pintarNota(ctx: CanvasRenderingContext2D, nota: string, sitio: Punto, visible: number, colores: Colores, anchoEscena: number): void {
+  ctx.save()
+  ctx.globalAlpha = visible
+  ctx.font = `600 ${NOTA.letra}px 'Space Grotesk', sans-serif`
+  ctx.textBaseline = 'middle'
+  const texto = `💬 ${nota}`
+  const ancho = Math.min(anchoEscena - 16, ctx.measureText(texto).width + MARGEN * 2)
+  const x = Math.min(anchoEscena - ancho - 8, Math.max(8, sitio.x - ancho / 2))
+  ctx.beginPath()
+  ctx.roundRect(x, sitio.y, ancho, NOTA.alto, 12)
+  ctx.fillStyle = 'rgb(8 40 34 / 94%)'
+  ctx.fill()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = colores.bien
+  ctx.stroke()
+  ctx.fillStyle = colores.texto
+  ctx.fillText(texto, x + MARGEN, sitio.y + NOTA.alto / 2 + 1, ancho - MARGEN * 2)
+  ctx.restore()
+}
+
+/** Devuelve el centro del borde de abajo del cartel, donde va la nota. */
+export function pintarLibreto(ctx: CanvasRenderingContext2D, cometa: Cometa, sitio: Punto, colores: Colores, medidas: { ancho: number; alto: number }, sinMayusculas: boolean): Punto {
   const { gigante } = cometa.pieza
-  if (!gigante) return
+  if (!gigante) return sitio
   const { filas, titulo } = gigante
   const tamano = TAMANOS.find(({ hasta }) => filas.length <= hasta) ?? TAMANOS[1]
   ctx.save()
@@ -75,4 +98,5 @@ export function pintarLibreto(ctx: CanvasRenderingContext2D, cometa: Cometa, sit
     ctx.fillText(titulo, x + MARGEN, y + TITULO / 2 + 5)
   }
   ctx.restore()
+  return { x: x + ancho / 2, y: y + alto + 6 }
 }

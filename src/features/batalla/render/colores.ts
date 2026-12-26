@@ -1,7 +1,7 @@
 // Lee del CSS los colores que usa el canvas, para no repetirlos aquí.
 import type { TipoPieza } from '../../../types/juego'
 
-export interface Colores { tipos: Record<TipoPieza, string>; acento: string; mal: string; aviso: string; texto: string; oscuro: string }
+export interface Colores { tipos: Record<TipoPieza, string>; acento: string; bien: string; mal: string; aviso: string; texto: string; oscuro: string }
 
 export function leerColores(elemento: HTMLElement): Colores {
   const estilo = getComputedStyle(elemento)
@@ -11,6 +11,6 @@ export function leerColores(elemento: HTMLElement): Colores {
       palabra: leer('tipo-palabra'), etiqueta: leer('tipo-etiqueta'), funcion: leer('tipo-funcion'), texto: leer('tipo-texto'),
       numero: leer('tipo-numero'), nombre: leer('tipo-nombre'), simbolo: leer('tipo-simbolo'),
     },
-    acento: leer('acento'), mal: leer('mal'), aviso: leer('aviso'), texto: leer('texto'), oscuro: leer('oscuro'),
+    acento: leer('acento'), bien: leer('bien'), mal: leer('mal'), aviso: leer('aviso'), texto: leer('texto'), oscuro: leer('oscuro'),
   }
 }
