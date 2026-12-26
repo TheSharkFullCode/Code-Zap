@@ -40,6 +40,9 @@ export interface Mundo {
 /** Un pedazo de línea. inicio: posición de su primera letra en lo que se teclea; null si se escribe solo. */
 export interface TrozoFila { texto: string; inicio: number | null }
 
+/** Letras escondidas en el reto de memoria: de la primera a la siguiente a la última. */
+export type Hueco = readonly [desde: number, hasta: number]
+
 export interface Gigante {
   /** «PARTE 1 DE 3», o vacío. */
   titulo: string
@@ -52,6 +55,8 @@ export interface Gigante {
   notas: readonly string[]
   /** Líneas del programa que cubre: la primera y la siguiente a la última. */
   lineas: readonly [desde: number, hasta: number]
+  /** Solo en el reto de memoria. */
+  huecos?: readonly Hueco[]
 }
 
 export interface Pieza {

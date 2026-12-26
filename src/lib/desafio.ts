@@ -3,6 +3,7 @@ import { DESAFIO, MEZCLA_FACILES } from '../data/ajustes'
 import type { Linea, Pieza } from '../types/juego'
 import { mezclarFaciles } from './faciles'
 import { crearMega } from './megas'
+import { contiene, esconder } from './memoria'
 import { sacarPalabras } from './palabras'
 import { trocear } from './trocear'
 
@@ -31,16 +32,19 @@ function elegir(piezas: readonly Pieza[]): Pieza[] {
   return Array.from({ length: cuantas }, (_, i) => unicas[Math.floor((i * unicas.length) / cuantas)])
 }
 
-export function crearDesafio(lineas: readonly Linea[], soloPalabras: boolean, azar = Math.random): Pieza[] {
+/** memoria: a los gigantes les faltan palabras, y los cometas no las chivan. */
+export function crearDesafio(lineas: readonly Linea[], soloPalabras: boolean, azar = Math.random, memoria = false): Pieza[] {
   const codigo = lineas.map(([texto]) => texto)
   const cortes = partir(codigo)
   const piezas = soloPalabras ? sacarPalabras(lineas) : trocear(lineas)
   return cortes
     .flatMap((desde, i) => {
       const hasta = cortes[i + 1] ?? codigo.length
-      const cometas = elegir(piezas.filter(({ linea }) => linea >= desde && linea < hasta))
-      const mezcla = soloPalabras ? mezclarFaciles(cometas, azar, MEZCLA_FACILES.topeNivel / cortes.length) : cometas
-      return [...mezcla, crearMega(codigo.slice(desde, hasta), soloPalabras, { titulo: `PARTE ${i + 1} DE ${cortes.length}`, desde, notas: lineas.slice(desde, hasta).map(([, nota]) => nota) })]
+      const entero = crearMega(codigo.slice(desde, hasta), soloPalabras, { titulo: `PARTE ${i + 1} DE ${cortes.length}`, desde, notas: lineas.slice(desde, hasta).map(([, nota]) => nota) })
+      const { pieza: gigante, escondidas } = memoria ? esconder(entero, azar) : { pieza: entero, escondidas: [] }
+      const cometas = elegir(piezas.filter(({ linea, texto }) => linea >= desde && linea < hasta && !contiene(texto, escondidas)))
+      const mezcla = soloPalabras && !memoria ? mezclarFaciles(cometas, azar, MEZCLA_FACILES.topeNivel / cortes.length) : cometas
+      return [...mezcla, gigante]
     })
     .map((pieza, id) => ({ ...pieza, id }))
 }

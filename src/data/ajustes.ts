@@ -56,6 +56,8 @@ export const MEGA = { margen: 2.2, dano: 2, palabras: 5, cada: 18 } as const
 /** Cómo se monta un desafío. Primero caen piezas sueltas de cada parte y luego el villano lanza esa parte entera.
  * holgura: líneas que se puede mover el corte. Los costes evitan partir un bloque por la mitad. */
 export const DESAFIO = { lineasParaDos: 9, lineasMinimas: 2, cometasPorParte: 8, holgura: 3, costeSangria: 1.5, costeCierre: 6 } as const
+/** Reto de memoria. parte: cuántas palabras distintas se esconden. margen: tiempo de más para pensarlas. pistaTras: fallos antes de enseñar la letra. */
+export const MEMORIA = { parte: 0.4, margen: 1.4, pistaTras: 2 } as const
 /** Con esta parte de la vida, el villano se enfurece y ruge. */
 export const FURIAS = [0.66, 0.33] as const
 /** Mientras quedan más ciudades que estas, los cometas caen al azar. Después empiezan a ir a por las que siguen en pie. */
