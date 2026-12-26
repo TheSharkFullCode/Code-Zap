@@ -1,6 +1,7 @@
 // Un planeta del mapa: su dibujo, su aro y su nombre.
 import type { CSSProperties, PointerEvent } from 'react'
 import { PLANETAS } from '../../data/imagenes'
+import { sonar } from '../../services/audio/efectos'
 import type { Mundo } from '../../types/juego'
 import { Particulas } from './Particulas'
 import './Planeta.css'
@@ -27,7 +28,7 @@ export function Planeta({ mundo, numero, elegido, estrellas, alElegir }: Props) 
   const { imagen, x, y, ancho } = PLANETAS[mundo.tema]
   const sitio = { '--x': `${x}%`, '--y': `${y}%`, '--dibujo': `${(ancho / BOTON) * 100}%`, '--n': numero } as CSSProperties
   return (
-    <button className="planeta" data-tema={mundo.tema} aria-pressed={elegido} onClick={alElegir} onPointerMove={seguirRaton} style={sitio}>
+    <button className="planeta" data-tema={mundo.tema} aria-pressed={elegido} onClick={alElegir} onPointerEnter={() => sonar('planeta')} onPointerMove={seguirRaton} style={sitio}>
       <span className="planeta-flota"><img className="planeta-cuerpo" src={imagen} alt="" /></span>
       <span className="planeta-luz" aria-hidden="true" />
       <span className="planeta-aro" aria-hidden="true" />

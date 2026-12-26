@@ -47,6 +47,10 @@ const EFECTOS = {
     for (const [desde, hasta] of [[95, 34], [101, 37], [143, 48]]) tocar(s, 'efectos', t, { frecuencia: desde, hasta, onda: 'sawtooth', volumen: 0.5, dura: 1.9, filtro: 620, eco: 0.6 })
     golpear(s, 'efectos', t, { volumen: 0.6, dura: 1.7, filtro: 900, hasta: 120, eco: 0.6 })
   },
+  /** Al pasar por encima de un planeta: dos notas suaves. */
+  planeta: (s: Salida, t: number) => {
+    for (const [i, frecuencia] of [659, 988].entries()) tocar(s, 'efectos', t + i * 0.07, { frecuencia, onda: 'sine', volumen: 0.09, dura: 0.3, eco: 0.5 })
+  },
   cuenta: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 440, onda: 'square', volumen: 0.2, dura: 0.14, filtro: 2000 }),
   salida: (s: Salida, t: number) => tocar(s, 'efectos', t, { frecuencia: 880, onda: 'square', volumen: 0.25, dura: 0.35, filtro: 3000 }),
   victoria: (s: Salida, t: number) => melodia(s, t, [523, 523, 659, 784, 1047, 1319, 1568], 0.12, 0.3),
