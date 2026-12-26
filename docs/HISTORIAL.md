@@ -15,3 +15,4 @@
 | 2026-12-26 | T-11 | Desafíos con el código del nivel en dos o tres asteroides gigantes, villano en todos los niveles y ventisca en la portada |
 | 2026-12-26 | T-12 | Portada: nieve lenta que se desvanece y 20 segundos de ventisca cada 40 |
 | 2026-12-26 | T-13 | Portada: tras dos ventiscas deja de nevar poco a poco, para y vuelve a empezar |
+| 2026-12-26 | T-14 | Portada: más rato sin nieve, arranque más lento y cada vuelta con duración distinta |

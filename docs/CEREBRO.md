@@ -26,7 +26,7 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | cómo se monta un desafío: qué cometas caen y en cuántas partes va el código | `src/lib/desafio.ts`, `DESAFIO` en `src/data/ajustes.ts` | todos los niveles |
 | asteroides gigantes de supervivencia: qué código llevan | `src/data/megas.ts` | supervivencia |
 | nieve de la portada: velocidad y copos | `src/features/inicio/Nieve.tsx` | portada |
-| nieve de la portada: cuánto dura la calma, la ventisca y el rato sin nevar | `CICLO` en `src/features/inicio/ventisca.ts` | portada |
+| nieve de la portada: cuánto dura la calma, la ventisca y el rato sin nevar | `FASES` en `src/features/inicio/ventisca.ts` | portada |
 | asteroide gigante: reglas, tiempo, daño | `src/lib/megas.ts`, `src/lib/motor/grupos.ts`, `MEGA` en `src/data/ajustes.ts` | motor |
 | asteroide gigante: cartel | `render/libreto.ts` | batalla |
 | a qué ciudad van los cometas | `elegirCiudad` en `src/lib/motor/grupos.ts`, `PUNTERIA` en `src/data/ajustes.ts` | motor |

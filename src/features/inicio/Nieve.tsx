@@ -1,6 +1,6 @@
 // Nieve de la portada: copos lentos que se desvanecen, ventiscas rápidas y, al rato, deja de nevar y vuelve a empezar.
 import { useEffect, useRef } from 'react'
-import { cantidadNieve, fuerzaVentisca } from './ventisca'
+import { cantidadNieve, duracion, fuerzaVentisca, nuevoCiclo } from './ventisca'
 
 const COPOS = 190
 /** Píxeles por segundo de los copos de delante. Los del fondo van más despacio. */
@@ -35,14 +35,22 @@ export function Nieve() {
     const copos = Array.from({ length: COPOS }, () => nuevoCopo(Math.random()))
     const medir = () => { lienzo.width = innerWidth; lienzo.height = innerHeight }
     let antes = performance.now()
+    let ciclo = nuevoCiclo()
+    /** Segundos desde que se abrió la portada y desde que empezó esta vuelta. */
     let t = 0
+    let enCiclo = 0
     let turno = 0
     const pintar = (ahora: number) => {
       const dt = Math.min(PASO_MAXIMO, (ahora - antes) / 1000)
       antes = ahora
       t += dt
-      const fuerza = fuerzaVentisca(t)
-      const nievan = cantidadNieve(t) * COPOS
+      enCiclo += dt
+      if (enCiclo >= duracion(ciclo)) {
+        ciclo = nuevoCiclo()
+        enCiclo = 0
+      }
+      const fuerza = fuerzaVentisca(enCiclo, ciclo)
+      const nievan = cantidadNieve(enCiclo, ciclo) * COPOS
       const { width: ancho, height: alto } = lienzo
       ctx.clearRect(0, 0, ancho, alto)
       ctx.strokeStyle = '#f2f8ff'
