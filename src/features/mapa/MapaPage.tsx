@@ -9,6 +9,7 @@ import { estaAbierto, useProgreso } from '../../store/progreso'
 import type { Mundo } from '../../types/juego'
 import { CieloVivo } from './CieloVivo'
 import { Planeta } from './Planeta'
+import { Ruta } from './Ruta'
 import './Mapa.css'
 
 interface Props { inicial: string; alElegir: (id: string) => void; alVolver: () => void }
@@ -35,6 +36,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
       </div>
       <div className="mapa-cielo" onPointerMove={moverFondo}>
         <img className="mapa-fondo" src={IMAGENES.mapa} alt="" />
+        <Ruta />
         {MUNDOS.map((mundo, n) => (
           <Planeta key={mundo.id} mundo={mundo} numero={n + 1} elegido={elegido.id === mundo.id} estrellas={ganadas(mundo)} alElegir={() => setElegido(mundo)} />
         ))}

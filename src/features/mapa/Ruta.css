@@ -1,0 +1,2 @@
+.ruta { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ruta path { fill: none; stroke: var(--texto-suave); stroke-width: 0.28; stroke-linecap: round; stroke-dasharray: 0.1 1.3; opacity: 0.5; }
