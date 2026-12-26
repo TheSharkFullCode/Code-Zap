@@ -1,5 +1,5 @@
 // Mapa: los 5 planetas. Al elegir uno salen sus misiones.
-import { useState, type PointerEvent } from 'react'
+import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { BarraRango } from '../../components/BarraRango'
 import { Estrellas } from '../../components/Estrellas'
 import { Opciones } from '../../components/Opciones'
@@ -26,6 +26,15 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
   const [elegido, setElegido] = useState<Mundo>(() => MUNDOS.find((mundo) => mundo.id === inicial) ?? MUNDOS[0])
   const ganadas = (mundo: Mundo) => mundo.niveles.reduce((suma, nivel) => suma + (marcas[nivel.id]?.estrellas ?? 0), 0)
   const vencido = (mundo: Mundo) => mundo.niveles.every((nivel) => !nivel.jefe || nivel.id in marcas)
+  /** Con las flechas se pasa de un planeta a otro. */
+  const pasear = (e: KeyboardEvent<HTMLDivElement>) => {
+    const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (paso === 0) return
+    e.preventDefault()
+    const siguiente = (MUNDOS.indexOf(elegido) + paso + MUNDOS.length) % MUNDOS.length
+    setElegido(MUNDOS[siguiente])
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('.planeta')[siguiente]?.focus()
+  }
   return (
     <main className="mapa">
       <CieloVivo />
@@ -35,7 +44,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
         <BarraRango />
         <Opciones />
       </div>
-      <div className="mapa-cielo" onPointerMove={moverFondo}>
+      <div className="mapa-cielo" onPointerMove={moverFondo} onKeyDown={pasear}>
         <img className="mapa-fondo" src={IMAGENES.mapa} alt="" />
         <Ruta vencidos={MUNDOS.map(vencido)} />
         {MUNDOS.map((mundo, n) => (
