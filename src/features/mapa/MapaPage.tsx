@@ -22,7 +22,7 @@ function moverFondo({ currentTarget, clientX, clientY }: PointerEvent<HTMLDivEle
 }
 
 export function MapaPage({ inicial, alElegir, alVolver }: Props) {
-  const { marcas } = useProgreso()
+  const { marcas, destellos } = useProgreso()
   const [elegido, setElegido] = useState<Mundo>(() => MUNDOS.find((mundo) => mundo.id === inicial) ?? MUNDOS[0])
   const ganadas = (mundo: Mundo) => mundo.niveles.reduce((suma, nivel) => suma + (marcas[nivel.id]?.estrellas ?? 0), 0)
   const vencido = (mundo: Mundo) => mundo.niveles.every((nivel) => !nivel.jefe || nivel.id in marcas)
@@ -36,8 +36,8 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
     e.currentTarget.querySelectorAll<HTMLButtonElement>('.planeta')[siguiente]?.focus()
   }
   return (
-    <main className="mapa">
-      <CieloVivo />
+    <main className="mapa" data-quieto={!destellos}>
+      {destellos ? <CieloVivo /> : null}
       <div className="mapa-ambiente" data-tema={elegido.tema} key={`ambiente-${elegido.id}`} aria-hidden="true" />
       <div className="barra">
         <button className="boton" onClick={alVolver}>← Inicio</button>
