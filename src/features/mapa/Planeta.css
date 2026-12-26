@@ -15,3 +15,8 @@
 .planeta:is(:hover, :focus-visible) .planeta-cuerpo { scale: 1.16; }
 .planeta:active .planeta-cuerpo { scale: 1.08; }
 .planeta:is(:hover, :focus-visible) .planeta-cuerpo { filter: brightness(1.18) saturate(1.2) drop-shadow(0 0 22px var(--acento)); }
+/* Órbita de energía: dos arcos que giran alrededor. */
+.planeta-aro::before, .planeta-aro::after { content: ''; position: absolute; inset: -9%; border: 3px solid transparent; border-top-color: var(--acento); border-bottom-color: var(--acento-2); border-radius: 50%; opacity: 0; transition: opacity 0.3s ease; animation: orbitar 3.2s linear infinite paused; }
+.planeta-aro::after { inset: -16%; border-width: 1.5px; animation-duration: 5.5s; animation-direction: reverse; }
+.planeta:is(:hover, :focus-visible) .planeta-aro::before, .planeta:is(:hover, :focus-visible) .planeta-aro::after { opacity: 0.9; animation-play-state: running; }
+@keyframes orbitar { to { rotate: 1turn; } }
