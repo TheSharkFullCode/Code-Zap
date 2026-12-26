@@ -1,6 +1,6 @@
 // La foto de la batalla que necesita React para pintar el marcador.
 import { MOTOR } from '../../../data/ajustes'
-import { letraSiguiente } from '../../../lib/motor/teclear'
+import { letraVisible } from '../../../lib/motor/teclear'
 import type { Batalla, EstadoPieza, Fase } from '../../../lib/motor/tipos'
 import { calcularEstrellas, calcularPpm, calcularPrecision, multiplicador } from '../../../lib/puntos'
 import type { Resumen } from '../../../types/juego'
@@ -24,7 +24,7 @@ export function hacerVista(b: Batalla): Vista {
     fase: b.fase, cuenta: Math.ceil(b.cuenta), puntos: b.puntos, combo: b.combo, multiplicador: multiplicador(b.combo),
     energia: Math.round((b.energia / MOTOR.energiaMax) * 100),
     ppm: calcularPpm(b.aciertos, b.tiempo), precision: calcularPrecision(b.aciertos, b.fallos),
-    letra: letraSiguiente(b), estados: [...b.estados], hechas: b.estados.filter((estado) => estado === 'hecha').length,
+    letra: letraVisible(b), estados: [...b.estados], hechas: b.estados.filter((estado) => estado === 'hecha').length,
   }
 }
 

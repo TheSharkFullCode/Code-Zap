@@ -10,7 +10,7 @@ import { buscarTecla } from '../teclas'
 import { trocear } from '../trocear'
 import { avanzar } from './avanzar'
 import { crearBatalla } from './crear'
-import { cargarSuper, letraSiguiente, soltar, teclear } from './teclear'
+import { cargarSuper, letraSiguiente, letraVisible, soltar, teclear } from './teclear'
 import type { Batalla, Suceso } from './tipos'
 
 const SUMAR = ['function sumar(a, b) {', '  return a + b', '}']
@@ -159,6 +159,23 @@ describe('desafíos', () => {
       expect(b.fase, nombre).toBe('victoria')
       expect(b.perdidas, nombre).toBeLessThanOrEqual(1)
     }
+  })
+  it('de memoria también se ganan, y tras dos fallos se enseña la letra', () => {
+    for (const nivel of niveles) for (const palabras of [false, true]) {
+      const azar = crearAzar(7)
+      const b = crearBatalla(crearDesafio(nivel.lineas, palabras, azar, true), DIFICULTADES.cadete, 'normal', azar, palabras)
+      jugar(b, DIFICULTADES.cadete.ppm)
+      expect(b.fase, nivel.id).toBe('victoria')
+    }
+    const b = crearBatalla([{ ...crearMega(['let a'], false), gigante: { ...crearMega(['let a'], false).gigante!, huecos: [[0, 3]] } }], DIFICULTADES.cadete, 'normal', () => 0.5)
+    avanzar(b, MOTOR.cuentaAtras)
+    avanzar(b, 0.01)
+    expect(letraVisible(b)).toBeNull()
+    expect(teclear(b, 'x')).toEqual([{ tipo: 'fallo', esperada: null }])
+    teclear(b, 'x')
+    expect(letraVisible(b)).toBe('l')
+    teclear(b, 'l')
+    expect(letraVisible(b)).toBeNull()
   })
   it('sin escribir se pierde', () => {
     for (const nivel of niveles) {

@@ -1,5 +1,5 @@
 // Decide cómo llegan los cometas: en grupos de hasta cinco, lentos, y de vez en cuando uno solo y rápido.
-import { GRUPOS, MEGA, MOTOR, PUNTERIA } from '../../data/ajustes'
+import { GRUPOS, MEGA, MEMORIA, MOTOR, PUNTERIA } from '../../data/ajustes'
 import { esMega } from '../megas'
 import { ritmo, tiempoEscritura } from './crear'
 import type { Batalla, Suceso } from './tipos'
@@ -33,7 +33,7 @@ function lanzarMega(b: Batalla, id: number): Suceso[] {
   b.espera = Infinity
   const pieza = b.piezas[id]
   const escrito = b.avances[id] ?? 0
-  const caida = MOTOR.caidaBase + tiempoEscritura(pieza.texto.slice(escrito), b) * MEGA.margen
+  const caida = MOTOR.caidaBase + tiempoEscritura(pieza.texto.slice(escrito), b) * MEGA.margen * (pieza.gigante?.huecos ? MEMORIA.margen : 1)
   const cometa = { pieza, ciudad: elegirCiudad(b), y: 0, velocidad: 1 / caida, escrito, rapido: false, dorado: false }
   b.cometas.push(cometa)
   b.estados[id] = 'vuelo'

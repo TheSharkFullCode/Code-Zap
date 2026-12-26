@@ -47,6 +47,8 @@ export interface Batalla {
   comboMax: number
   aciertos: number
   fallos: number
+  /** Fallos seguidos en una letra escondida: tras unos cuantos se enseña. */
+  olvidos: number
   energia: number
   /** Lo que falta para que salga el superdisparo. 0 = no se está cargando. */
   carga: number

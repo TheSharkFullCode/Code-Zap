@@ -1,6 +1,7 @@
 // Resuelve cada tecla: elige cometa, dispara, destruye o cuenta el fallo.
-import { CADENA, COMBO_TRAS_FALLO, MOTOR, PELIGRO, PUNTOS } from '../../data/ajustes'
+import { CADENA, COMBO_TRAS_FALLO, MEMORIA, MOTOR, PELIGRO, PUNTOS } from '../../data/ajustes'
 import { esMega, finLinea, inicioTramo } from '../megas'
+import { estaEscondida } from '../memoria'
 import { multiplicador, puntosCometa } from '../puntos'
 import type { Batalla, Cometa, Suceso } from './tipos'
 
@@ -19,11 +20,23 @@ export function letraSiguiente(b: Batalla): string | null {
   return cometa ? igualar(b, cometa.pieza.texto[cometa.escrito]) : null
 }
 
+/** ¿La letra que toca está escondida y todavía no se ha dado la pista? */
+export function hayQueSaberla(b: Batalla): boolean {
+  const cometa = cometaObjetivo(b) ?? masBajo(b.cometas)
+  return cometa !== undefined && b.olvidos < MEMORIA.pistaTras && estaEscondida(cometa.pieza, cometa.escrito)
+}
+
+/** La letra que se puede enseñar: ninguna si hay que saberla de memoria. */
+export const letraVisible = (b: Batalla): string | null => (hayQueSaberla(b) ? null : letraSiguiente(b))
+
 function fallar(b: Batalla): Suceso[] {
+  // Lo que se falla de memoria no cuenta como tecla floja: por eso no se dice cuál era.
+  const esperada = letraVisible(b)
+  if (esperada === null) b.olvidos++
   b.fallos++
   b.combo = Math.floor(b.combo * COMBO_TRAS_FALLO)
   b.puntos = Math.max(0, b.puntos - PUNTOS.fallo)
-  return [{ tipo: 'fallo', esperada: letraSiguiente(b) }]
+  return [{ tipo: 'fallo', esperada }]
 }
 
 /** Un cometa dorado repara un escudo; si no falta ninguno, da energía. */
@@ -89,6 +102,7 @@ export function teclear(b: Batalla, pulsada: string): Suceso[] {
   const antes = multiplicador(b.combo)
   b.objetivo = cometa.pieza.id
   cometa.escrito++
+  b.olvidos = 0
   b.aciertos++
   b.combo++
   b.comboMax = Math.max(b.comboMax, b.combo)
