@@ -61,7 +61,7 @@ En modo palabras, `lib/palabras.ts` saca las letras de cada línea y guarda los 
 
 ## ⚡ Superdisparo
 
-`Enter` con la energía llena → el motor pone `carga` (0,85 s): los cometas se paran y no se castigan las teclas → suceso `super` → `destellos.ts` y `titan.ts` lo dibujan. No suma combo ni energía. El destello es uno solo y se suaviza si el sistema pide menos movimiento.
+`Enter` con la energía llena → el motor pone `carga` (0,85 s): los cometas se paran y no se castigan las teclas → suceso `super` → `destellos.ts` y `titan.ts` lo dibujan. No suma combo; los dorados que destruye sí dan su premio. El destello es uno solo y se suaviza si el sistema pide menos movimiento.
 
 ## 🎵 Música que da miedo
 

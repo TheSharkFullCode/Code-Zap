@@ -36,18 +36,22 @@ function premiar(b: Batalla): Suceso[] {
   return [{ tipo: 'reparado', ciudad }]
 }
 
-/** Con combo alto, de vez en cuando el rayo salta al cometa más bajo y también lo destruye. */
+/**
+ * Con combo alto, de vez en cuando el rayo salta a otro cometa y también lo destruye.
+ * Va al más alto, no al más bajo: ese es el que el jugador está a punto de escribir.
+ */
 function encadenar(b: Batalla, desde: Cometa): Suceso[] {
   if (multiplicador(b.combo) < CADENA.multiplicador) return []
   b.cadena++
-  const hasta = masBajo(b.cometas)
+  const hasta = b.cometas.reduce<Cometa | undefined>((alto, c) => (!alto || c.y < alto.y ? c : alto), undefined)
   if (b.cadena < CADENA.cada || !hasta) return []
   b.cadena = 0
+  b.gracia = MOTOR.gracia
   const puntos = puntosCometa(hasta.pieza.texto.length, 1 - hasta.y, 0, b.dificultad.bonus)
   b.puntos += puntos
   b.estados[hasta.pieza.id] = 'hecha'
   b.cometas = b.cometas.filter((otro) => otro !== hasta)
-  return [{ tipo: 'cadena', desde, hasta, puntos }]
+  return [...(hasta.dorado ? premiar(b) : []), { tipo: 'cadena', desde, hasta, puntos }]
 }
 
 function destruir(b: Batalla, cometa: Cometa): Suceso[] {
@@ -100,12 +104,12 @@ export function cargarSuper(b: Batalla): Suceso[] {
   return [{ tipo: 'carga' }]
 }
 
-/** Destruye todos los cometas a la vez. No suma combo ni energía: esos se ganan escribiendo. */
-export function soltarSuper(b: Batalla): Suceso {
+/** Destruye todos los cometas a la vez. No suma combo; energía, solo si había alguno dorado. */
+export function soltarSuper(b: Batalla): Suceso[] {
   const { cometas } = b
   const puntos = cometas.reduce((suma, c) => suma + puntosCometa(c.pieza.texto.length, 1 - c.y, 0, b.dificultad.bonus), 0)
   for (const cometa of cometas) b.estados[cometa.pieza.id] = 'hecha'
   b.cometas = []
   b.puntos += puntos
-  return { tipo: 'super', cometas, puntos }
+  return [...cometas.filter((cometa) => cometa.dorado).flatMap(() => premiar(b)), { tipo: 'super', cometas, puntos }]
 }

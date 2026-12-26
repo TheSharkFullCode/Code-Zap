@@ -46,7 +46,7 @@ export function avanzar(b: Batalla, dt: number): Suceso[] {
   if (b.fase !== 'jugando') return sucesos
   if (b.carga > 0) {
     b.carga = Math.max(0, b.carga - dt)
-    return b.carga === 0 ? [soltarSuper(b)] : sucesos
+    return b.carga === 0 ? soltarSuper(b) : sucesos
   }
   b.tiempo += dt
   b.gracia = Math.max(0, b.gracia - dt)

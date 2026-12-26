@@ -69,6 +69,20 @@ describe('motor', () => {
     expect([...'const'].flatMap((letra) => teclear(b, letra)).at(-1)?.tipo).toBe('cadena')
     expect(b.cometas.length).toBe(1)
   })
+  it('la cadena respeta el cometa más bajo, no castiga las teclas que sobran y cobra el dorado', () => {
+    const b = nueva('const total = nombre + otro', () => 0.7)
+    b.combo = 30
+    b.cadena = CADENA.cada - 1
+    b.ciudades[1].escudo = false
+    ;[0.5, 0.6, 0.2].forEach((y, i) => { b.cometas[i].y = y })
+    b.cometas[2].dorado = true
+    const bajo = b.cometas[1]
+    const sucesos = [...'const'].flatMap((letra) => teclear(b, letra))
+    expect(b.cometas).toEqual([bajo])
+    expect(sucesos).toContainEqual({ tipo: 'reparado', ciudad: 1 })
+    teclear(b, '#')
+    expect([b.fallos, b.combo]).toEqual([0, 35])
+  })
   it('en modo palabras da igual la mayúscula', () => {
     const b = crearBatalla(sacarPalabras([['setTodos([])', '']]), DIFICULTADES.cadete, 'normal', () => 0.05, true)
     avanzar(b, MOTOR.cuentaAtras)
@@ -154,12 +168,13 @@ describe('motor', () => {
     b.espera = 0
     avanzar(b, 0.01)
     expect(cargarSuper(b)).toEqual([{ tipo: 'carga' }])
+    b.cometas.forEach((c) => { c.dorado = false })
     const alturas = b.cometas.map((c) => c.y)
     expect(alturas.length).toBe(2)
     expect(avanzar(b, MOTOR.cargaSuper / 2)).toEqual([])
     expect(b.cometas.map((c) => c.y)).toEqual(alturas)
     expect([teclear(b, 'z'), cargarSuper(b), b.fallos]).toEqual([[], [], 0])
-    expect(avanzar(b, MOTOR.cargaSuper)[0]).toMatchObject({ tipo: 'super' })
+    expect(avanzar(b, MOTOR.cargaSuper).at(-1)).toMatchObject({ tipo: 'super' })
     expect([b.cometas.length, b.energia, b.carga]).toEqual([0, 0, 0])
     expect(b.estados.filter((e) => e === 'hecha').length).toBe(2)
     expect(b.puntos).toBeGreaterThan(0)

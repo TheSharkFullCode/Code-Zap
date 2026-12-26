@@ -7,3 +7,4 @@
 | 2026-12-26 | T-03 | Titán por piezas que apunta, superdisparo, furia, humo, fuego, ráfaga, pedazos, explosiones y relámpagos |
 | 2026-12-26 | T-04 | 9 arreglos de la revisión: sin música, temblor ni chispas nuevas en pausa, carga sin fuente, puntería con cometas cercanos, humo y sombra |
 | 2026-12-26 | T-05 | Solo palabras, más lento, cometas en grupo, poderes más fáciles, rayo en cadena, más pedazos y gestos de Titán |
+| 2026-12-26 | T-06 | 4 arreglos de la revisión: cadena sin castigo, premio de los dorados, entrenamiento por letras, rayo durante el giro |

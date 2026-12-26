@@ -1,7 +1,7 @@
 // Prepara cada tipo de partida y reparte los premios al terminar.
 import { SUPERVIVENCIA } from '../data/modos'
 import { buscarNivel, MUNDOS } from '../data/mundos'
-import { crearEntrenamiento, crearSupervivencia } from '../lib/entrenamiento'
+import { crearEntrenamiento, crearSupervivencia, soloLetras } from '../lib/entrenamiento'
 import type { ModoBatalla } from '../lib/motor/tipos'
 import { calcularRango, type Rango } from '../lib/rangos'
 import { sacarPalabras } from '../lib/palabras'
@@ -15,7 +15,9 @@ export interface Montaje { titulo: string; piezas: readonly Pieza[]; tema: Tema;
 export interface Premio { record: boolean; ascenso: Rango | null }
 
 export function montar(partida: Partida): Montaje | null {
-  const cortar = leerProgreso().escritura === 'palabras' ? sacarPalabras : trocear
+  const { escritura, teclas } = leerProgreso()
+  const palabras = escritura === 'palabras'
+  const cortar = palabras ? sacarPalabras : trocear
   if (partida.tipo === 'nivel') {
     const encontrado = buscarNivel(partida.id)
     if (!encontrado) return null
@@ -23,7 +25,7 @@ export function montar(partida: Partida): Montaje | null {
     return { titulo: nivel.titulo, piezas: cortar(nivel.lineas), tema: mundo.tema, modo: nivel.jefe ? 'jefe' : 'normal', lineas: nivel.lineas.map(([codigo]) => codigo) }
   }
   const todas = cortar(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((nivel) => nivel.lineas))
-  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: crearEntrenamiento(todas, leerProgreso().teclas), tema: 'selva', modo: 'normal', lineas: [] }
+  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: crearEntrenamiento(todas, palabras ? soloLetras(teclas) : teclas, Math.random, palabras), tema: 'selva', modo: 'normal', lineas: [] }
   return { titulo: 'Supervivencia', piezas: crearSupervivencia(todas), tema: 'tecno', modo: 'supervivencia', lineas: [] }
 }
 

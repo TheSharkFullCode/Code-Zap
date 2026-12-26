@@ -57,7 +57,7 @@ export class Gestos {
   /** De dónde sale el rayo mientras posa, medido desde los pies. */
   boca(pose: Pose, mira: number): Punto {
     const { ancho, alto } = this.medidas(pose)
-    return { x: (pose.boca.x - 0.5) * ancho * mira, y: -this.bote - alto * (1 - pose.boca.y) }
+    return { x: (pose.boca.x - 0.5) * ancho * mira * this.vuelta(pose), y: -this.bote - alto * (1 - pose.boca.y) }
   }
 
   /** Del principio al final de la pose, de 0 a 1. */
@@ -68,6 +68,11 @@ export class Gestos {
   get bote(): number {
     const gesto = this.actual?.pose.gesto
     return gesto === 'salto' || gesto === 'giro' ? Math.sin(this.avance * Math.PI) * 46 : 0
+  }
+
+  /** Giro en el aire: 1 de frente, -1 de espaldas. */
+  private vuelta(pose: Pose): number {
+    return pose.gesto === 'giro' ? Math.cos(Math.min(1, this.avance * 2) * Math.PI * 2) : 1
   }
 
   avanzar(dt: number): void {
@@ -82,7 +87,7 @@ export class Gestos {
     const { avance } = this
     // Entra con un golpe de tamaño y se asienta: así cada gesto se nota.
     const golpe = avance < 0.25 ? Math.sin((avance / 0.25) * Math.PI) * 0.09 : 0
-    if (pose.gesto === 'giro') ctx.scale(Math.cos(Math.min(1, avance * 2) * Math.PI * 2) || 0.01, 1)
+    if (pose.gesto === 'giro') ctx.scale(this.vuelta(pose) || 0.01, 1)
     ctx.scale(1 + golpe, 1 + golpe)
     if (volando || this.bote > 4) for (const x of [-0.4, -0.27]) pintarFuego(ctx, brillo, { x: ancho * x, y: -alto * 0.42 }, Math.max(1.2, fuego), tiempo + x)
     if (POSES_FURIA.includes(pose)) this.pintarAura(ctx, alto, tiempo)

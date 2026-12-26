@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Pieza } from '../types/juego'
 import { tipoPrincipal } from './colorear'
-import { crearEntrenamiento, crearSupervivencia, teclasFlojas } from './entrenamiento'
+import { crearEntrenamiento, crearSupervivencia, soloLetras, teclasFlojas } from './entrenamiento'
 import { calcularEstrellas, calcularPpm, calcularPrecision, multiplicador, puntosCometa } from './puntos'
 import { rachaViva, sumarDia } from './racha'
 import { calcularRango } from './rangos'
@@ -56,6 +56,12 @@ describe('entrenamiento', () => {
   const pieza = (texto: string, id: number): Pieza => ({ id, texto, linea: 0, antes: '', tipo: 'nombre' })
   it('ordena las teclas por porcentaje de fallo e ignora las que casi no se han usado', () => {
     expect(teclasFlojas({ a: { bien: 9, mal: 1 }, b: { bien: 5, mal: 5 }, c: { bien: 0, mal: 1 }, d: { bien: 20, mal: 0 } })).toEqual(['b', 'a'])
+  })
+  it('en modo palabras junta mayúsculas y descarta símbolos', () => {
+    const letras = soloLetras({ C: { bien: 4, mal: 4 }, c: { bien: 1, mal: 1 }, '{': { bien: 0, mal: 90 } })
+    expect(letras).toEqual({ c: { bien: 5, mal: 5 } })
+    const lista = crearEntrenamiento([pieza('hola', 0), pieza('setCC', 1)], letras, () => 0, true)
+    expect(lista[0].texto).toBe('setCC')
   })
   it('supervivencia repite hasta tener 400 piezas numeradas', () => {
     const lista = crearSupervivencia([pieza('a', 5), pieza('b', 6)])

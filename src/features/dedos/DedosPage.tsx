@@ -2,13 +2,14 @@
 import { Cielo } from '../../components/Cielo'
 import { FONDOS } from '../../data/imagenes'
 import { PIEZAS_ENTRENAMIENTO } from '../../data/ajustes'
-import { porcentajeFallo, teclasFlojas } from '../../lib/entrenamiento'
+import { porcentajeFallo, soloLetras, teclasFlojas } from '../../lib/entrenamiento'
 import { explicarTecla } from '../../lib/teclas'
 import { useProgreso } from '../../store/progreso'
 import './Dedos.css'
 
 export function DedosPage({ alJugar, alVolver }: { alJugar: () => void; alVolver: () => void }) {
-  const { teclas } = useProgreso()
+  const progreso = useProgreso()
+  const teclas = progreso.escritura === 'palabras' ? soloLetras(progreso.teclas) : progreso.teclas
   const flojas = teclasFlojas(teclas)
   return (
     <Cielo imagen={FONDOS.tecno} tema="tecno">

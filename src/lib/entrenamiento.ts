@@ -9,6 +9,17 @@ export function porcentajeFallo({ bien, mal }: DatoTecla): number {
   return total > 0 ? mal / total : 0
 }
 
+/** En modo palabras solo cuentan las letras, y la mayúscula es la misma tecla que la minúscula. */
+export function soloLetras(teclas: Record<string, DatoTecla>): Record<string, DatoTecla> {
+  const letras: Record<string, DatoTecla> = {}
+  for (const [tecla, { bien, mal }] of Object.entries(teclas)) {
+    const letra = tecla.toLowerCase()
+    if (!/^[a-z]$/.test(letra)) continue
+    letras[letra] = { bien: (letras[letra]?.bien ?? 0) + bien, mal: (letras[letra]?.mal ?? 0) + mal }
+  }
+  return letras
+}
+
 export function teclasFlojas(teclas: Record<string, DatoTecla>, cuantas = 6): string[] {
   return Object.entries(teclas)
     .filter(([, dato]) => dato.mal > 0 && dato.bien + dato.mal >= MIN_PULSACIONES)
@@ -18,10 +29,10 @@ export function teclasFlojas(teclas: Record<string, DatoTecla>, cuantas = 6): st
 }
 
 /** Las piezas con más teclas flojas, sin repetir texto. Sin datos todavía, salen al azar. */
-export function crearEntrenamiento(todas: readonly Pieza[], teclas: Record<string, DatoTecla>, azar = Math.random): Pieza[] {
+export function crearEntrenamiento(todas: readonly Pieza[], teclas: Record<string, DatoTecla>, azar = Math.random, sinMayusculas = false): Pieza[] {
   const flojas = new Set(teclasFlojas(teclas))
   const unicas = [...new Map(todas.map((pieza) => [pieza.texto, pieza])).values()]
-  const peso = (texto: string) => [...texto].filter((letra) => flojas.has(letra)).length / texto.length
+  const peso = (texto: string) => [...texto].filter((letra) => flojas.has(letra) || (sinMayusculas && flojas.has(letra.toLowerCase()))).length / texto.length
   return unicas
     .map((pieza) => ({ pieza, orden: peso(pieza.texto) + azar() * 0.25 }))
     .sort((a, b) => b.orden - a.orden)
