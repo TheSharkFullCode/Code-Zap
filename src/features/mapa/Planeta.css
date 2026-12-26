@@ -25,3 +25,6 @@
 /* Un foco de luz que recorre la superficie siguiendo al ratón. */
 .planeta-luz { position: absolute; inset: 7.6%; border-radius: 50%; opacity: 0; mix-blend-mode: soft-light; background: radial-gradient(circle at var(--raton-x, 35%) var(--raton-y, 30%), white, transparent 58%); transition: opacity 0.3s ease, scale 0.45s ease; }
 .planeta:is(:hover, :focus-visible) .planeta-luz { opacity: 1; scale: 1.16; }
+/* Al mirar uno, los demás se apagan un poco. */
+.mapa-cielo:has(.planeta:hover) .planeta:not(:hover) .planeta-cuerpo { filter: brightness(0.5) saturate(0.7); }
+.mapa-cielo:has(.planeta:hover) .planeta:not(:hover) .planeta-nombre { opacity: 0.55; }
