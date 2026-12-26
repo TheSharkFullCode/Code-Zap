@@ -14,6 +14,8 @@ const GIRO = 24
 function seguirRaton({ currentTarget, clientX, clientY }: PointerEvent<HTMLButtonElement>): void {
   const { left, top, width, height } = currentTarget.getBoundingClientRect()
   const [x, y] = [(clientX - left) / width, (clientY - top) / height]
+  currentTarget.style.setProperty('--raton-x', `${x * 100}%`)
+  currentTarget.style.setProperty('--raton-y', `${y * 100}%`)
   currentTarget.style.setProperty('--giro-x', `${(0.5 - y) * GIRO}deg`)
   currentTarget.style.setProperty('--giro-y', `${(x - 0.5) * GIRO}deg`)
 }
@@ -26,6 +28,7 @@ export function Planeta({ mundo, numero, elegido, estrellas, alElegir }: Props) 
   return (
     <button className="planeta" data-tema={mundo.tema} aria-pressed={elegido} onClick={alElegir} onPointerMove={seguirRaton} style={sitio}>
       <span className="planeta-flota"><img className="planeta-cuerpo" src={imagen} alt="" /></span>
+      <span className="planeta-luz" aria-hidden="true" />
       <span className="planeta-aro" aria-hidden="true" />
       <span className="planeta-nombre">{numero}. {mundo.nombre}<small>⭐ {estrellas}/{mundo.niveles.length * 3}</small></span>
     </button>
