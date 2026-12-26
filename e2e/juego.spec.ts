@@ -102,6 +102,9 @@ test('con mayúsculas, la minúscula cuenta como fallo', async ({ page }) => {
   for (let i = 0; i < 400; i++) {
     const letra = await batalla.getAttribute('data-letra')
     if (letra && letra !== letra.toLowerCase()) {
+      // Tras un rayo en cadena hay casi un segundo sin castigo: se espera a que pase.
+      await page.waitForTimeout(900)
+      if (await batalla.getAttribute('data-letra') !== letra) continue
       await page.keyboard.press(letra.toLowerCase())
       await page.waitForTimeout(250)
       // Si otro cometa empezaba por esa minúscula, la letra pedida cambia y se sigue buscando.
