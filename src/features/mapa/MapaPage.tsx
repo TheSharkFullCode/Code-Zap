@@ -22,7 +22,7 @@ function moverFondo({ currentTarget, clientX, clientY }: PointerEvent<HTMLDivEle
 }
 
 export function MapaPage({ inicial, alElegir, alVolver }: Props) {
-  const { marcas, destellos } = useProgreso()
+  const { marcas, memoria, destellos } = useProgreso()
   const [elegido, setElegido] = useState<Mundo>(() => MUNDOS.find((mundo) => mundo.id === inicial) ?? MUNDOS[0])
   const ganadas = (mundo: Mundo) => mundo.niveles.reduce((suma, nivel) => suma + (marcas[nivel.id]?.estrellas ?? 0), 0)
   const vencido = (mundo: Mundo) => mundo.niveles.every((nivel) => !nivel.jefe || nivel.id in marcas)
@@ -60,7 +60,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
             return (
               <li key={nivel.id} style={{ animationDelay: `${i * 60}ms` }}>
                 <button className={`nivel ${nivel.jefe ? 'nivel-jefe' : ''}`} disabled={!abierto} onClick={() => alElegir(nivel.id)}>
-                  <span>{nivel.jefe ? '👹 ' : ''}{nivel.titulo}</span>
+                  <span>{nivel.jefe ? '👹 ' : ''}{nivel.titulo}{memoria.includes(nivel.id) ? ' 🧠' : ''}</span>
                   {abierto ? <Estrellas ganadas={marcas[nivel.id]?.estrellas ?? 0} /> : <span aria-label="Cerrado">🔒</span>}
                 </button>
               </li>
