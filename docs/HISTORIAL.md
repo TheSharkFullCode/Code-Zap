@@ -16,3 +16,4 @@
 | 2026-12-26 | T-12 | Portada: nieve lenta que se desvanece y 20 segundos de ventisca cada 40 |
 | 2026-12-26 | T-13 | Portada: tras dos ventiscas deja de nevar poco a poco, para y vuelve a empezar |
 | 2026-12-26 | T-14 | Portada: más rato sin nieve, arranque más lento y cada vuelta con duración distinta |
+| 2026-12-26 | T-15 | Mapa vivo: planetas sueltos con hover, giro 3D, luz, partículas propias, cielo con estrellas y ruta que se enciende |

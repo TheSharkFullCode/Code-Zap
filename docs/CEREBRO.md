@@ -45,7 +45,11 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | rangos y experiencia | `src/lib/rangos.ts` | inicio, mapa, resultado |
 | racha de días | `src/lib/racha.ts` | inicio, mapa, resultado |
 | supervivencia, premios, récords | `src/app/partidas.ts` | batalla, resultado |
-| planetas del mapa | `src/features/mapa/MapaPage.tsx`, `PLANETAS` en `src/data/imagenes.ts` | mapa |
+| planetas del mapa: hover, giro, luz, aros | `src/features/mapa/Planeta.tsx`, `Planeta.css` | mapa |
+| dónde está cada planeta y su dibujo | `PLANETAS` en `src/data/imagenes.ts` | mapa |
+| nieve, hojas, arena, código y brasas de los planetas | `src/features/mapa/Particulas.css` | mapa |
+| estrellas y fugaces del mapa | `src/features/mapa/CieloVivo.tsx` | mapa |
+| ruta de puntos entre planetas | `src/features/mapa/Ruta.tsx` | mapa |
 | cometas, ciudad | `render/cuerpos.ts` | batalla |
 | fondos y galaxias | `render/fondo.ts` | batalla y todos los menús |
 | imágenes de Gemini | `src/data/imagenes.ts`, `public/imagenes/` | batalla y menús |

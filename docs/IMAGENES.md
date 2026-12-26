@@ -23,7 +23,8 @@ Están en `public/imagenes/`, recortadas y en WebP. Los originales de Gemini, en
 | `fondo-tecno` | El planeta roto | Mundo 4 y supervivencia |
 | `fondo-selva` · `fondo-dorado` | Los de hielo y volcán con otro color | Mundos 2 y 3 |
 | `portada` | Titán en el hielo | Inicio |
-| `mapa-mundos` | Los 5 planetas | Mapa |
+| `mapa-cielo` | El cielo del mapa, sin planetas | Mapa |
+| `planeta-*` | Los 5 planetas recortados, uno por archivo | Mapa |
 
 **Para cambiar una:** mismo nombre, en `.webp`. Las láminas de luz van sobre negro puro y en blanco azulado: el juego las tiñe. Las hojas llevan fondo transparente o liso (el juego lo quita) y los dibujos separados, en el orden de la tabla.
 
