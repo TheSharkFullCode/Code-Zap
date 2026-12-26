@@ -53,6 +53,8 @@ export interface Batalla {
 export type Suceso =
   | { tipo: 'cuenta'; valor: number }
   | { tipo: 'aparece'; id: number }
+  | { tipo: 'mega'; cometa: Cometa }
+  | { tipo: 'grieta'; cometa: Cometa }
   | { tipo: 'acierto'; cometa: Cometa; letra: string }
   | { tipo: 'fallo'; esperada: string | null }
   | { tipo: 'destruido'; cometa: Cometa; puntos: number; apurado: boolean }

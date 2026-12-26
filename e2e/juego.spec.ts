@@ -103,7 +103,10 @@ test('con mayúsculas, la minúscula cuenta como fallo', async ({ page }) => {
     const letra = await batalla.getAttribute('data-letra')
     if (letra && letra !== letra.toLowerCase()) {
       await page.keyboard.press(letra.toLowerCase())
-      await expect(batalla).toHaveAttribute('data-letra', letra)
+      await page.waitForTimeout(250)
+      // Si otro cometa empezaba por esa minúscula, la letra pedida cambia y se sigue buscando.
+      if (await batalla.getAttribute('data-letra') !== letra) continue
+      await expect(page.locator('.dato', { hasText: 'Precisión' })).not.toHaveText(/100%/)
       await page.keyboard.press(letra)
       return
     }

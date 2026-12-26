@@ -35,7 +35,7 @@ export function PanelCodigo({ titulo, lineas, piezas: todas, estados }: Props) {
   // Con trozos sueltos, la última que ha salido: las perdidas vuelven más tarde y dejarían el panel clavado arriba.
   const actual = (suelto ? piezas.findLast((pieza) => estados[pieza.id] !== 'espera') : piezas.find((pieza) => estados[pieza.id] !== 'hecha'))?.linea ?? Infinity
   const actualRef = useRef<HTMLLIElement>(null)
-  useEffect(() => { actualRef.current?.scrollIntoView({ block: 'nearest' }) }, [actual])
+  useEffect(() => { actualRef.current?.scrollIntoView({ block: 'center' }) }, [actual])
   return (
     <aside className="codigo-panel">
       <h2>📄 {titulo}</h2>

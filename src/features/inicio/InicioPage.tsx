@@ -13,9 +13,9 @@ import './Inicio.css'
 interface Props { alJugar: () => void; alSobrevivir: () => void; alEntrenar: () => void; alElegirMusica: () => void }
 
 const ESCRITURAS: readonly { id: Escritura; nombre: string; explica: string }[] = [
+  { id: 'codigo', nombre: '{ } Código completo ⭐', explica: 'el juego de verdad' },
   { id: 'palabras', nombre: '🔤 minúsculas', explica: 'solo letras, lo más fácil' },
   { id: 'mayusculas', nombre: '🔠 Con mayúsculas', explica: 'useState, tal cual se escribe' },
-  { id: 'codigo', nombre: '{ } Código completo', explica: 'con llaves, corchetes y todo' },
 ]
 
 export function InicioPage({ alJugar, alSobrevivir, alEntrenar, alElegirMusica }: Props) {

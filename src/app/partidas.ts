@@ -1,12 +1,14 @@
 // Prepara cada tipo de partida y reparte los premios al terminar.
-import { MEZCLA_FACILES } from '../data/ajustes'
+import { MEGA, MEZCLA_FACILES } from '../data/ajustes'
+import { MEGAS_DE_JEFE, TODOS_LOS_MEGAS } from '../data/megas'
 import { CANCION_DE_NIVEL, type IdCancion } from '../data/musica'
 import { guarida, otroPaisaje, paisajeDe, type Paisaje } from '../data/paisajes'
 import { SUPERVIVENCIA } from '../data/modos'
 import { buscarNivel, MUNDOS } from '../data/mundos'
-import { crearEntrenamiento, crearSupervivencia, sacarVocabulario, soloLetras } from '../lib/entrenamiento'
+import { barajar, crearEntrenamiento, crearSupervivencia, sacarVocabulario, soloLetras } from '../lib/entrenamiento'
 import { elegirCancion } from '../lib/elegirCancion'
 import { mezclarFaciles } from '../lib/faciles'
+import { crearMega, repartirMegas } from '../lib/megas'
 import type { ModoBatalla } from '../lib/motor/tipos'
 import { calcularRango, type Rango } from '../lib/rangos'
 import { sacarPalabras } from '../lib/palabras'
@@ -32,13 +34,18 @@ export function montar(partida: Partida): Montaje | null {
     const encontrado = buscarNivel(partida.id)
     if (!encontrado) return null
     const { nivel, mundo } = encontrado
-    return { titulo: nivel.titulo, piezas: mezclarFaciles(cortar(nivel.lineas), Math.random, MEZCLA_FACILES.topeNivel), ...ambientar(mundo.tema, CANCION_DE_NIVEL[nivel.id], nivel.jefe), modo: nivel.jefe ? 'jefe' : 'normal', lineas: nivel.lineas.map(([codigo]) => codigo) }
+    // En código completo solo cae el programa del nivel: es el juego de verdad.
+    const codigo = cortar(nivel.lineas)
+    const mezcla = palabras ? mezclarFaciles(codigo, Math.random, MEZCLA_FACILES.topeNivel) : codigo
+    const megas = (MEGAS_DE_JEFE[nivel.id] ?? []).map((programa) => crearMega(programa, palabras))
+    return { titulo: nivel.titulo, piezas: megas.length > 0 ? repartirMegas(mezcla, megas) : mezcla, ...ambientar(mundo.tema, CANCION_DE_NIVEL[nivel.id], nivel.jefe), modo: nivel.jefe ? 'jefe' : 'normal', lineas: nivel.lineas.map(([codigo]) => codigo) }
   }
   const todas = palabras ? sacarVocabulario() : trocear(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((nivel) => nivel.lineas))
-  // El vocabulario ya trae las fáciles.
-  const mezclar = (piezas: Pieza[]) => (palabras ? piezas : mezclarFaciles(piezas))
-  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: mezclar(crearEntrenamiento(todas, palabras ? soloLetras(teclas) : teclas, Math.random, palabras)), ...ambientar('selva', 'dedos'), modo: 'normal', lineas: [] }
-  return { titulo: 'Supervivencia', piezas: mezclar(crearSupervivencia(todas)), ...ambientar('tecno', 'supervivencia'), modo: 'supervivencia', lineas: [] }
+  if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: crearEntrenamiento(todas, palabras ? soloLetras(teclas) : teclas, Math.random, palabras), ...ambientar('selva', 'dedos'), modo: 'normal', lineas: [] }
+  const sueltas = crearSupervivencia(todas)
+  const programas = barajar(TODOS_LOS_MEGAS)
+  const megas = Array.from({ length: Math.floor(sueltas.length / MEGA.cada) }, (_, i) => crearMega(programas[i % programas.length], palabras))
+  return { titulo: 'Supervivencia', piezas: repartirMegas(sueltas, megas), ...ambientar('tecno', 'supervivencia'), modo: 'supervivencia', lineas: [] }
 }
 
 export function premiar(partida: Partida, resumen: Resumen): Premio {

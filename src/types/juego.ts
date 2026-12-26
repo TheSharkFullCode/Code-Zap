@@ -48,6 +48,8 @@ export interface Pieza {
   tipo: TipoPieza
   /** Palabra corta de regalo: no es parte del código del nivel. */
   facil?: boolean
+  /** Solo en los asteroides gigantes: el texto partido en líneas. */
+  renglones?: readonly string[]
 }
 
 export interface Marca {

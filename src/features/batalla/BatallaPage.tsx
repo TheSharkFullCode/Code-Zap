@@ -62,8 +62,10 @@ export function BatallaPage({ titulo, piezas, paisaje, viaja, cancion, modo, lin
           </div>
         ) : null}
       </div>
-      <PanelCodigo titulo={titulo} lineas={lineas} piezas={piezas} estados={vista.estados} />
-      {teclado ? <Teclado letra={fase === 'jugando' ? vista.letra : null} /> : null}
+      <footer className="consola">
+        <PanelCodigo titulo={titulo} lineas={lineas} piezas={piezas} estados={vista.estados} />
+        {teclado ? <Teclado letra={fase === 'jugando' ? vista.letra : null} /> : null}
+      </footer>
     </main>
   )
 }

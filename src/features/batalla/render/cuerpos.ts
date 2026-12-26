@@ -1,14 +1,16 @@
 // Dibuja cada cosa de la batalla por separado: estrellas vivas, ciudades, cometas y jefe.
 import { PELIGRO } from '../../../data/ajustes'
 import type { Batalla, Ciudad, Cometa } from '../../../lib/motor/tipos'
+import { esMega } from '../../../lib/megas'
 import { CIUDAD } from './ciudades'
 import { crearAzar } from '../../../lib/azar'
 import type { Punto } from './particulas'
 import type { Recursos } from './recursos'
 
 const RADIO_COMETA = 46
-/** El jefe baja hacia la ciudad según pierde vida: cuanto más cerca de ganar, más cerca lo tienes. */
-export const JEFE = { y: 165, baja: 70, tamano: 300 } as const
+const RADIO_GIGANTE = 135
+/** Nacen pequeños, como si vinieran del fondo, y crecen hasta esta altura del vuelo. */
+const CRECE = 0.13
 const DORADO = '#ffcf3f'
 
 export function pintarParpadeo(ctx: CanvasRenderingContext2D, brillo: HTMLCanvasElement, tiempo: number, ancho: number, alto: number): void {
@@ -65,19 +67,21 @@ export interface Vuelo { sitio: Punto; angulo: number; color: string; tiempo: nu
 export function pintarCometa(ctx: CanvasRenderingContext2D, { cometas, brillo }: Recursos, cometa: Cometa, vuelo: Vuelo): void {
   const { sitio: { x, y }, angulo, tiempo } = vuelo
   const color = cometa.dorado ? DORADO : vuelo.color
-  const aparece = Math.min(1, cometa.y * 14 + 0.25)
-  const r = RADIO_COMETA * aparece
+  const gigante = esMega(cometa.pieza)
+  const r = (gigante ? RADIO_GIGANTE : RADIO_COMETA) * (0.22 + 0.78 * Math.min(1, cometa.y / CRECE))
+  const cuerpo = r / RADIO_COMETA
   ctx.save()
   ctx.translate(x, y)
   ctx.save()
   ctx.rotate(angulo)
   ctx.globalCompositeOperation = 'lighter'
-  for (const [largo, ancho, tinte] of [[190, 0.95, color], [140, 0.66, '#ff9a3c'], [92, 0.4, '#fff1c4']] as const) {
-    const vibra = (cometa.rapido ? 1.7 : 1) + Math.sin(tiempo * 31 + cometa.pieza.id * 3 + largo) * 0.1
+  for (const [cola0, ancho, tinte] of [[190, 0.95, color], [140, 0.66, '#ff9a3c'], [92, 0.4, '#fff1c4']] as const) {
+    const largo = cola0 * cuerpo
+    const vibra = (cometa.rapido ? 1.7 : 1) + Math.sin(tiempo * 31 + cometa.pieza.id * 3 + cola0) * 0.1
     const cola = ctx.createLinearGradient(0, 0, -largo * vibra, 0)
     cola.addColorStop(0, tinte)
     cola.addColorStop(1, 'rgb(0 0 0 / 0%)')
-    ctx.globalAlpha = 0.34
+    ctx.globalAlpha = gigante ? 0.16 : 0.34
     ctx.fillStyle = cola
     ctx.beginPath()
     ctx.arc(0, 0, r * ancho * 1.15, -Math.PI / 2, Math.PI / 2)
@@ -97,7 +101,7 @@ export function pintarCometa(ctx: CanvasRenderingContext2D, { cometas, brillo }:
     ctx.stroke()
     ctx.globalAlpha = 1
   }
-  ctx.rotate(tiempo * (cometa.pieza.id % 2 ? 0.7 : -0.7))
+  ctx.rotate(tiempo * (cometa.pieza.id % 2 ? 0.7 : -0.7) / (gigante ? 4 : 1))
   const dibujo = cometas[cometa.pieza.id % cometas.length]
   const escala = (r * 2) / Math.max(dibujo.width, dibujo.height)
   const sitioRoca = [(-dibujo.width * escala) / 2, (-dibujo.height * escala) / 2, dibujo.width * escala, dibujo.height * escala] as const
@@ -111,31 +115,6 @@ export function pintarCometa(ctx: CanvasRenderingContext2D, { cometas, brillo }:
     pintarGrietas(ctx, r, roto, cometa.pieza.id)
   }
   ctx.restore()
-}
-
-export interface Pose { vida: number; golpe: number; centro: number; tiempo: number; color: string }
-
-export function pintarJefe(ctx: CanvasRenderingContext2D, dibujo: HTMLCanvasElement, brillo: HTMLCanvasElement, pose: Pose): void {
-  const { vida, golpe, centro, tiempo, color } = pose
-  const x = centro + Math.sin(tiempo * 0.7) * 26 + (Math.random() - 0.5) * golpe * 14
-  const y = JEFE.y + (1 - vida) * JEFE.baja + Math.sin(tiempo * 1.1) * 9
-  const lado = JEFE.tamano * (1 + golpe * 0.06 + Math.sin(tiempo * 2.2) * 0.015)
-  ctx.save()
-  ctx.globalCompositeOperation = 'lighter'
-  ctx.globalAlpha = 0.35 + (1 - vida) * 0.35
-  ctx.drawImage(brillo, x - lado, y - lado, lado * 2, lado * 2)
-  ctx.restore()
-  const alto = (lado * dibujo.height) / dibujo.width
-  ctx.drawImage(dibujo, x - lado / 2, y - alto / 2, lado, alto)
-  const ancho = 300
-  ctx.fillStyle = 'rgb(5 9 24 / 80%)'
-  ctx.beginPath()
-  ctx.roundRect(centro - ancho / 2, 10, ancho, 14, 7)
-  ctx.fill()
-  ctx.fillStyle = color
-  ctx.beginPath()
-  ctx.roundRect(centro - ancho / 2 + 2, 12, Math.max(0, (ancho - 4) * vida), 10, 5)
-  ctx.fill()
 }
 
 /** Bordes rojos cuando un cometa está a punto de caer. */

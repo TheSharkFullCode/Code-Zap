@@ -26,3 +26,5 @@ Están en `public/imagenes/`, recortadas y en WebP. Los originales de Gemini, en
 | `mapa-mundos` | Los 5 planetas | Mapa |
 
 **Para cambiar una:** mismo nombre, en `.webp`. Las láminas de luz van sobre negro puro y en blanco azulado: el juego las tiñe. Las hojas llevan fondo transparente o liso (el juego lo quita) y los dibujos separados, en el orden de la tabla.
+
+**Villano por piezas.** `jefe-cuerpo.webp` y `jefe-brazos.webp` salen de `jefe.webp`, cortado por los codos. Los tres tienen el mismo tamaño: el brazo izquierdo ocupa la mitad izquierda de `jefe-brazos` y el derecho, la otra. Si falta alguna pieza, se usa `jefe.webp` entero y sin gestos.

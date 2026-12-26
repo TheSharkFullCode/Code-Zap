@@ -94,9 +94,9 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
     let viva = true
     const lienzo = lienzoRef.current
     if (lienzo) {
-      void Promise.all([cargarRecursos(paisaje, modo === 'jefe', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'").catch(() => [])]).then(([recursos]) => {
+      void Promise.all([cargarRecursos(paisaje, modo !== 'normal', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'").catch(() => [])]).then(([recursos]) => {
         if (!viva) return
-        partida.escena = new Escena(recursos, leerColores(lienzo), HEROES[leerProgreso().heroe], { tormenta: modo !== 'normal', viaja, destellos: leerProgreso().destellos })
+        partida.escena = new Escena(recursos, leerColores(lienzo), HEROES[leerProgreso().heroe], { tormenta: modo !== 'normal', viaja, duelo: modo === 'jefe', destellos: leerProgreso().destellos })
         setLista(true)
       })
     }

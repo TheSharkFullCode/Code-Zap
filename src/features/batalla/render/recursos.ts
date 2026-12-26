@@ -11,11 +11,14 @@ import { dibujarRoca, ROCA_JEFE, ROCAS } from './rocas'
 
 export interface Vista { paisaje: Paisaje; imagen: HTMLImageElement | null; ciudades: HTMLCanvasElement[] }
 
+/** Si faltan las piezas, el cuerpo es el dibujo entero y no hay brazos sueltos. */
+export interface DibujosJefe { cuerpo: HTMLCanvasElement | HTMLImageElement; brazos: HTMLImageElement | null }
+
 export interface Recursos {
   vista: Vista
   cometas: HTMLCanvasElement[]
   piloto: HTMLCanvasElement[]
-  jefe: HTMLCanvasElement | null
+  jefe: DibujosJefe | null
   brillo: HTMLCanvasElement
   /** Pedazos por tipo de meteorito, en el mismo orden que cometas. */
   pedazos: HTMLCanvasElement[][]
@@ -88,13 +91,20 @@ export async function cargarVista(paisaje: Paisaje): Promise<Vista> {
   return { paisaje, imagen, ciudades: ciudades.length > 0 ? ciudades : dibujarCiudades() }
 }
 
-export async function cargarRecursos(paisaje: Paisaje, jefe: boolean, heroe: IdHeroe, color: string): Promise<Recursos> {
+async function cargarJefe(): Promise<DibujosJefe> {
+  const [cuerpo, brazos] = await Promise.all([cargarImagen(IMAGENES.jefeCuerpo), cargarImagen(IMAGENES.jefeBrazos)])
+  if (cuerpo && brazos) return { cuerpo, brazos }
+  const [entero] = await cargarHoja(IMAGENES.jefe, 1)
+  return { cuerpo: entero ?? dibujarRoca(ROCA_JEFE, TAMANO_JEFE, 666), brazos: null }
+}
+
+export async function cargarRecursos(paisaje: Paisaje, conJefe: boolean, heroe: IdHeroe, color: string): Promise<Recursos> {
   for (const ruta of new Set(Object.values(CIUDADES))) void cargarCiudades(ruta)
-  const [vista, cometas, piloto, imagenJefe, pedazos, explosion, rayos, superrayo, titan] = await Promise.all([
+  const [vista, cometas, piloto, jefe, pedazos, explosion, rayos, superrayo, titan] = await Promise.all([
     cargarVista(paisaje),
     cargarHoja(IMAGENES.cometas, 1),
     cargarHoja(HEROES[heroe].hoja, POSTURAS),
-    jefe ? cargarHoja(IMAGENES.jefe, 1) : Promise.resolve([]),
+    conJefe ? cargarJefe() : null,
     cargarLamina(IMAGENES.pedazos, PEDAZOS_POR_ROCA, POSTURAS),
     cargarLamina(IMAGENES.explosion, 3, 2),
     cargarLamina(IMAGENES.rayos, 6, 1, color),
@@ -105,6 +115,6 @@ export async function cargarRecursos(paisaje: Paisaje, jefe: boolean, heroe: IdH
     vista, piloto, explosion, rayos, superrayo, titan, brillo: crearBrillo(),
     pedazos: Array.from({ length: pedazos.length / PEDAZOS_POR_ROCA }, (_, i) => pedazos.slice(i * PEDAZOS_POR_ROCA, (i + 1) * PEDAZOS_POR_ROCA)),
     cometas: cometas.length > 0 ? cometas : ROCAS.map((roca, i) => dibujarRoca(roca, TAMANO_ROCA, 100 + i * 17)),
-    jefe: jefe ? (imagenJefe[0] ?? dibujarRoca(ROCA_JEFE, TAMANO_JEFE, 666)) : null,
+    jefe,
   }
 }

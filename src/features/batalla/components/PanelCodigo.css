@@ -1,6 +1,6 @@
-.codigo-panel { display: flex; flex-direction: column; min-height: 0; background: var(--fondo-2); border-left: 1px solid var(--borde); }
-.codigo-panel h2 { padding: var(--e3) var(--e4); font-size: 1rem; border-bottom: 1px solid var(--borde); }
-.codigo-panel ol { flex: 1; overflow: auto; margin: 0; padding: var(--e3) var(--e3) var(--e5) 44px; color: var(--texto-suave); font: 0.82rem/1.9 var(--letra-codigo); }
+.codigo-panel { flex: 1; min-width: 0; display: flex; align-items: center; }
+.codigo-panel h2 { width: 150px; padding: 0 var(--e4); font-size: 0.8rem; font-weight: 600; color: var(--texto-suave); }
+.codigo-panel ol { flex: 1; height: 100%; overflow: auto; scrollbar-width: none; margin: 0; padding: var(--e2) var(--e3) var(--e2) 40px; color: var(--texto-suave); font: 0.78rem/1.75 var(--letra-codigo); }
 .codigo-panel li { padding-left: var(--e1); border-radius: var(--radio-s); }
 .codigo-panel code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .linea-actual { background: var(--panel-claro); }

@@ -1,5 +1,6 @@
 // Resuelve cada tecla: elige cometa, dispara, destruye o cuenta el fallo.
 import { CADENA, COMBO_TRAS_FALLO, MOTOR, PELIGRO, PUNTOS } from '../../data/ajustes'
+import { esMega, inicioRenglon } from '../megas'
 import { multiplicador, puntosCometa } from '../puntos'
 import type { Batalla, Cometa, Suceso } from './tipos'
 
@@ -43,7 +44,7 @@ function premiar(b: Batalla): Suceso[] {
 function encadenar(b: Batalla, desde: Cometa): Suceso[] {
   if (multiplicador(b.combo) < CADENA.multiplicador) return []
   b.cadena++
-  const hasta = b.cometas.reduce<Cometa | undefined>((alto, c) => (!alto || c.y < alto.y ? c : alto), undefined)
+  const hasta = b.cometas.filter((c) => !esMega(c.pieza)).reduce<Cometa | undefined>((alto, c) => (!alto || c.y < alto.y ? c : alto), undefined)
   if (b.cadena < CADENA.cada || !hasta) return []
   b.cadena = 0
   b.gracia = MOTOR.gracia
@@ -66,10 +67,17 @@ function destruir(b: Batalla, cometa: Cometa): Suceso[] {
   return [...(cometa.dorado ? premiar(b) : []), { tipo: 'destruido', cometa, puntos, apurado }, ...encadenar(b, cometa)]
 }
 
+/** Acaba de terminar un renglón de un gigante: ahí es natural pulsar Enter o espacio, y no debe pasar nada. */
+function entreRenglones(b: Batalla): boolean {
+  const cometa = cometaObjetivo(b)
+  return cometa !== undefined && esMega(cometa.pieza) && cometa.escrito > 0 && inicioRenglon(cometa.pieza, cometa.escrito) === cometa.escrito
+}
+
 export function teclear(b: Batalla, pulsada: string): Suceso[] {
   if (b.fase !== 'jugando' || b.carga > 0 || b.cometas.length === 0) return []
+  if (pulsada === ' ' && entreRenglones(b)) return []
   const letra = igualar(b, pulsada)
-  const cometa = cometaObjetivo(b) ?? masBajo(b.cometas.filter((c) => igualar(b, c.pieza.texto[0]) === letra))
+  const cometa = cometaObjetivo(b) ?? masBajo(b.cometas.filter((c) => igualar(b, c.pieza.texto[c.escrito]) === letra))
   if (!cometa || igualar(b, cometa.pieza.texto[cometa.escrito]) !== letra) return b.gracia > 0 ? [] : fallar(b)
 
   const antes = multiplicador(b.combo)
@@ -81,6 +89,7 @@ export function teclear(b: Batalla, pulsada: string): Suceso[] {
   b.energia = Math.min(MOTOR.energiaMax, b.energia + MOTOR.energiaPorLetra)
   const sucesos: Suceso[] = [{ tipo: 'acierto', cometa, letra }]
   if (multiplicador(b.combo) > antes) sucesos.push({ tipo: 'combo', por: multiplicador(b.combo) })
+  if (esMega(cometa.pieza) && cometa.escrito < cometa.pieza.texto.length && inicioRenglon(cometa.pieza, cometa.escrito) === cometa.escrito) sucesos.push({ tipo: 'grieta', cometa })
   if (cometa.escrito === cometa.pieza.texto.length) sucesos.push(...destruir(b, cometa))
   return sucesos
 }
@@ -89,18 +98,21 @@ export function teclear(b: Batalla, pulsada: string): Suceso[] {
 export function soltar(b: Batalla): void {
   const cometa = cometaObjetivo(b)
   if (cometa) {
-    b.aciertos -= cometa.escrito
-    b.combo = Math.max(0, b.combo - cometa.escrito)
+    // En un gigante solo se pierde el renglón a medias.
+    const queda = esMega(cometa.pieza) ? inicioRenglon(cometa.pieza, cometa.escrito) : 0
+    const perdidas = cometa.escrito - queda
+    b.aciertos -= perdidas
+    b.combo = Math.max(0, b.combo - perdidas)
     // El superdisparo que ya está listo no se pierde.
-    if (b.energia < MOTOR.energiaMax) b.energia = Math.max(0, b.energia - cometa.escrito * MOTOR.energiaPorLetra)
-    cometa.escrito = 0
+    if (b.energia < MOTOR.energiaMax) b.energia = Math.max(0, b.energia - perdidas * MOTOR.energiaPorLetra)
+    cometa.escrito = queda
   }
   b.objetivo = null
 }
 
 /** Empieza a cargar el superdisparo si la energía está llena. */
 export function cargarSuper(b: Batalla): Suceso[] {
-  if (b.fase !== 'jugando' || b.carga > 0 || b.energia < MOTOR.energiaMax || b.cometas.length === 0) return []
+  if (b.fase !== 'jugando' || b.carga > 0 || b.energia < MOTOR.energiaMax || b.cometas.length === 0 || entreRenglones(b)) return []
   b.energia = 0
   b.carga = MOTOR.cargaSuper
   b.objetivo = null

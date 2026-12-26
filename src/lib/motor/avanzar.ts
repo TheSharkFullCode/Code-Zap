@@ -1,26 +1,40 @@
 // Hace pasar el tiempo: lanza cometas, los mueve y resuelve los impactos.
-import { COMBO_TRAS_FALLO, MOTOR, PUNTOS } from '../../data/ajustes'
+import { COMBO_TRAS_FALLO, MEGA, MOTOR, PUNTOS } from '../../data/ajustes'
+import { esMega } from '../megas'
 import { lanzarGrupo } from './grupos'
 import { soltarSuper } from './teclear'
 import type { Batalla, Cometa, Suceso } from './tipos'
 
-function impactar(b: Batalla, cometa: Cometa, sucesos: Suceso[]): void {
+function golpearCiudad(b: Batalla, cometa: Cometa): Suceso {
   const ciudad = b.ciudades[cometa.ciudad]
+  if (ciudad.escudo) {
+    ciudad.escudo = false
+    return { tipo: 'escudo', cometa }
+  }
+  if (!ciudad.viva) return { tipo: 'ruina', cometa }
+  ciudad.viva = false
+  return { tipo: 'ciudad', cometa }
+}
+
+/** El gigante alcanza también a las ciudades de al lado, empezando por las que siguen en pie. */
+function alcanzadas(b: Batalla, cometa: Cometa): number[] {
+  if (!esMega(cometa.pieza)) return [cometa.ciudad]
+  const otras = b.ciudades.map((_, i) => i).filter((i) => i !== cometa.ciudad).sort((a, c) => Number(b.ciudades[c].viva) - Number(b.ciudades[a].viva))
+  return [cometa.ciudad, ...otras].slice(0, MEGA.dano)
+}
+
+function impactar(b: Batalla, cometa: Cometa, sucesos: Suceso[]): void {
   b.estados[cometa.pieza.id] = 'perdida'
-  b.cola.push(cometa.pieza.id)
+  // Los gigantes no vuelven, salvo el último del jefe: no se le gana sin destruirlo.
+  const ultimo = b.modo === 'jefe' && cometa.pieza.id === b.piezas.length - 1
+  if (!esMega(cometa.pieza) || ultimo) b.cola.push(cometa.pieza.id)
   b.perdidas++
   b.combo = Math.floor(b.combo * COMBO_TRAS_FALLO)
   if (b.objetivo === cometa.pieza.id) {
     b.objetivo = null
     b.gracia = MOTOR.gracia
   }
-  if (ciudad.escudo) {
-    ciudad.escudo = false
-    sucesos.push({ tipo: 'escudo', cometa })
-  } else if (ciudad.viva) {
-    ciudad.viva = false
-    sucesos.push({ tipo: 'ciudad', cometa })
-  } else sucesos.push({ tipo: 'ruina', cometa })
+  for (const ciudad of alcanzadas(b, cometa)) sucesos.push(golpearCiudad(b, { ...cometa, ciudad }))
 }
 
 function comprobarFinal(b: Batalla, sucesos: Suceso[]): void {
@@ -52,7 +66,7 @@ export function avanzar(b: Batalla, dt: number): Suceso[] {
   b.gracia = Math.max(0, b.gracia - dt)
   b.espera -= dt
   if (b.cometas.length === 0) b.espera = Math.min(b.espera, MOTOR.esperaSinCometas)
-  if (b.cometas.length === 1 && !b.cometas[0].rapido) b.espera = Math.min(b.espera, MOTOR.esperaConUno)
+  if (b.cometas.length === 1 && !b.cometas[0].rapido && !esMega(b.cometas[0].pieza)) b.espera = Math.min(b.espera, MOTOR.esperaConUno)
   if (b.espera <= 0 && b.cola.length > 0) sucesos.push(...lanzarGrupo(b))
 
   for (const cometa of b.cometas) cometa.y += cometa.velocidad * dt

@@ -6,6 +6,8 @@ const ruta = (archivo: string) => `/imagenes/${archivo}.webp`
 export const IMAGENES = {
   cometas: ruta('cometas'),
   jefe: ruta('jefe'),
+  jefeCuerpo: ruta('jefe-cuerpo'),
+  jefeBrazos: ruta('jefe-brazos'),
   fondoJefe: ruta('fondo-jefe'),
   pedazos: ruta('pedazos'),
   explosion: ruta('explosion'),

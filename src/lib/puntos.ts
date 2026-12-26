@@ -1,4 +1,5 @@
 // Cálculo de puntos, velocidad, precisión y estrellas. Cada cifra sale solo de aquí.
+import type { Batalla } from './motor/tipos'
 import { COMBOS, PRECISION_ESTRELLA, PUNTOS } from '../data/ajustes'
 
 export function multiplicador(combo: number): number {
@@ -20,6 +21,9 @@ export function calcularPrecision(aciertos: number, fallos: number): number {
   const total = aciertos + fallos
   return total > 0 ? Math.floor((aciertos / total) * 100) : 0
 }
+
+/** De 1 a 0: baja con cada cometa destruido. */
+export const vidaJefe = (b: Pick<Batalla, 'estados'>): number => 1 - b.estados.filter((estado) => estado === 'hecha').length / b.estados.length
 
 export function calcularEstrellas(victoria: boolean, precision: number, ciudadesVivas: number, ciudades: number): number {
   if (!victoria) return 0

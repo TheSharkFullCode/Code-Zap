@@ -46,11 +46,13 @@ export const sacarVocabulario = (): Pieza[] => [...FACILES, ...LARGAS].map((pala
 
 const sinRepetir = (piezas: readonly Pieza[]): Pieza[] => [...new Map(piezas.map((pieza) => [pieza.texto, pieza])).values()]
 
+export const barajar = <T>(lista: readonly T[], azar = Math.random): T[] =>
+  lista.map((cosa) => ({ cosa, orden: azar() })).sort((a, b) => a.orden - b.orden).map(({ cosa }) => cosa)
+
 /** Baraja todas las palabras, sin repetir ninguna hasta que han salido todas. */
 export function crearSupervivencia(todas: readonly Pieza[], azar = Math.random): Pieza[] {
   const unicas = sinRepetir(todas)
-  const barajar = () => unicas.map((pieza) => ({ pieza, orden: azar() })).sort((a, b) => a.orden - b.orden).map(({ pieza }) => pieza)
   const piezas: Pieza[] = []
-  while (todas.length > 0 && piezas.length < PIEZAS_SUPERVIVENCIA) piezas.push(...barajar())
+  while (todas.length > 0 && piezas.length < PIEZAS_SUPERVIVENCIA) piezas.push(...barajar(unicas, azar))
   return piezas.slice(0, PIEZAS_SUPERVIVENCIA).map((pieza, id) => ({ ...pieza, id, linea: id, antes: '', despues: undefined }))
 }

@@ -3,7 +3,7 @@
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏆 &nbsp; ✨</p>
 
 ## 📍 Estado
-v1.5 jugable: tres formas de escribir (minúsculas, con mayúsculas, código completo), solo vocabulario de programación, cometas desde todo el cielo en grupos de hasta cinco, 30 canciones (una por nivel, elegibles y con favoritas), 15 planetas que cambian al azar, palabras fáciles mezcladas en todos los modos, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
+v1.6 jugable: villano de lava que mueve los brazos, ruge y lanza asteroides gigantes con funciones completas, batalla a pantalla completa con código y teclado en una franja pequeña, tres formas de escribir (minúsculas, con mayúsculas, código completo), solo vocabulario de programación, cometas desde todo el cielo en grupos de hasta cinco, 30 canciones (una por nivel, elegibles y con favoritas), 15 planetas que cambian al azar, palabras fáciles mezcladas en todos los modos, Titán por piezas con 8 gestos de éxito, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
 
 ## ✨ Qué es
 Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y React.
@@ -22,6 +22,12 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | palabras fáciles mezcladas | `src/data/vocabulario.ts`, `src/lib/faciles.ts`, `MEZCLA_FACILES` en `src/data/ajustes.ts` | todos los modos |
 | planetas que cambian | `src/data/paisajes.ts`, `render/viaje.ts`, `VIAJE` en `src/data/ajustes.ts` | batalla |
 | se queda pegado, va a tirones | `render/calidad.ts` | batalla |
+| villano: gestos, furia, vida | `render/jefe.ts`, `FURIAS` en `src/data/ajustes.ts` | niveles de jefe y supervivencia |
+| asteroide gigante: qué código lleva | `src/data/megas.ts` | niveles de jefe y supervivencia |
+| asteroide gigante: reglas, tiempo, daño | `src/lib/megas.ts`, `src/lib/motor/grupos.ts`, `MEGA` en `src/data/ajustes.ts` | motor |
+| asteroide gigante: cartel | `render/libreto.ts` | batalla |
+| a qué ciudad van los cometas | `elegirCiudad` en `src/lib/motor/grupos.ts`, `PUNTERIA` en `src/data/ajustes.ts` | motor |
+| franja de abajo con código y teclado | `src/features/batalla/Batalla.css` (`.consola`) | batalla |
 | de dónde salen los cometas | `render/terreno.ts` | batalla |
 | minúsculas, mayúsculas, solo palabras | `src/lib/palabras.ts`, `render/etiquetas.ts`, `Escritura` en `src/types/juego.ts` | batalla, entrenamiento |
 | cómo se parte el código en cometas | `src/lib/trocear.ts` | batalla, entrenamiento |
@@ -37,7 +43,7 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | racha de días | `src/lib/racha.ts` | inicio, mapa, resultado |
 | supervivencia, premios, récords | `src/app/partidas.ts` | batalla, resultado |
 | planetas del mapa | `src/features/mapa/MapaPage.tsx`, `PLANETAS` en `src/data/imagenes.ts` | mapa |
-| cometas, ciudad, jefe | `render/cuerpos.ts` | batalla |
+| cometas, ciudad | `render/cuerpos.ts` | batalla |
 | fondos y galaxias | `render/fondo.ts` | batalla y todos los menús |
 | imágenes de Gemini | `src/data/imagenes.ts`, `public/imagenes/` | batalla y menús |
 | canciones y cuál toca en cada nivel | `src/data/musica/` | batalla, menús y pantalla de música |
@@ -71,6 +77,11 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | Al cambiar de canción en la pausa, la nueva suena | Para poder elegirla escuchándola |
 | 2026-12-26 | En minúsculas, el cometa enseña la palabra en minúscula; el panel conserva el código real | Lo que se ve es lo que se pulsa, y el código se sigue viendo bien escrito |
 | 2026-12-26 | En los modos de palabras, lo que va entre comillas se escribe solo | Oscar quiere teclear solo programación |
+| 2026-12-26 | Código completo es el modo principal: en sus niveles solo cae el código del programa | Oscar: es el juego de verdad; los demás son más flexibles |
+| 2026-12-26 | Los cometas nacen por el centro del cielo y se abren hacia los lados | En las esquinas no se veía el cometa, solo las letras |
+| 2026-12-26 | Con más de dos ciudades los cometas caen al azar; después van a por las que quedan | Lo pidió así Oscar: la tensión sube al final |
+| 2026-12-26 | El gigante baja solo y no vuelve si cae, menos el último de cada jefe | Es un duelo: hay tiempo para escribirlo entero, y al jefe no se le gana sin destruir el último |
+| 2026-12-26 | Enter y espacio no hacen nada al acabar un renglón del gigante | Son el gesto natural y gastaban el superdisparo o contaban como fallo |
 | 2026-12-26 | Cada letra bien escrita da energía | Para que el superdisparo llegue aunque se escriba despacio |
 | 2026-12-26 | Los destellos se encienden y apagan con el botón ✨, no con el ajuste del sistema | Si Windows tenía las animaciones apagadas, no se veían |
 | 2026-12-26 | El superdisparo sustituye a la onda de choque | Oscar quiere un disparo que lo destruya todo |

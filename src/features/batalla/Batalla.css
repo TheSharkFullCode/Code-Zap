@@ -1,7 +1,7 @@
-.batalla { height: 100%; display: grid; grid-template: 'marcador marcador' auto 'escena codigo' minmax(0, 1fr) 'teclado teclado' auto / minmax(0, 1fr) clamp(260px, 25vw, 380px); overflow: hidden; }
+.batalla { height: 100%; display: grid; grid-template: 'marcador' auto 'escena' minmax(0, 1fr) 'consola' auto / minmax(0, 1fr); overflow: hidden; }
 .marcador { grid-area: marcador; }
-.codigo-panel { grid-area: codigo; }
-.teclado { grid-area: teclado; }
+/* Código y teclado juntos, pequeños y abajo: la pantalla es para la batalla. */
+.consola { grid-area: consola; display: flex; height: 92px; background: var(--fondo-2); border-top: 1px solid var(--borde); }
 .batalla-escena { grid-area: escena; position: relative; overflow: hidden; }
 .batalla-escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .aviso-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--e2); text-align: center; text-shadow: 0 4px 24px var(--oscuro); pointer-events: none; animation: aparecer 0.35s ease; }
@@ -15,4 +15,5 @@
 .pausa-caja ul { padding: 0; list-style: none; display: grid; gap: var(--e2); }
 kbd { padding: 2px var(--e2); border: 1px solid var(--borde); border-bottom-width: 3px; border-radius: 6px; font: 600 0.85rem var(--letra-codigo); }
 @keyframes aparecer { from { opacity: 0; transform: scale(1.35); } }
-@media (max-width: 860px) { .batalla { grid-template: 'marcador' auto 'escena' minmax(0, 1fr) 'teclado' auto / minmax(0, 1fr); } }
+
+@media (max-width: 860px) { .consola { height: auto; } }

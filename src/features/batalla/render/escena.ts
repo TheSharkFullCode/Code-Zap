@@ -4,7 +4,11 @@ import type { FichaHeroe } from '../../../data/heroes'
 import type { Batalla, Cometa, Suceso } from '../../../lib/motor/tipos'
 import { CIUDAD } from './ciudades'
 import type { Colores } from './colores'
-import { JEFE, pintarCiudad, pintarCometa, pintarJefe, pintarParpadeo, pintarPeligro } from './cuerpos'
+import { pintarCiudad, pintarCometa, pintarParpadeo, pintarPeligro } from './cuerpos'
+import { esMega } from '../../../lib/megas'
+import { vidaJefe } from '../../../lib/puntos'
+import { Jefe, JEFE } from './jefe'
+import { pintarLibreto } from './libreto'
 import { pintarEtiquetas } from './etiquetas'
 import { Destellos } from './destellos'
 import { Heroe } from './heroe'
@@ -22,15 +26,16 @@ const CHISPAS_RUINA = 7
 /** Segundos entre los relámpagos de fondo, en los niveles de jefe y en supervivencia. */
 const TORMENTA = { minimo: 5, extra: 8 } as const
 
-/** viaja: el planeta va cambiando. destellos: con luz y temblor de pantalla. */
-interface Modos { tormenta: boolean; viaja: boolean; destellos: boolean }
+/** viaja: el planeta va cambiando. destellos: con luz y temblor de pantalla. duelo: el villano está siempre delante. */
+interface Modos { tormenta: boolean; viaja: boolean; destellos: boolean; duelo: boolean }
 
 export class Escena {
   private ancho = 1280
   private tiempo = 0
   private temblor = 0
   private sacudida: Punto = { x: 0, y: 0 }
-  private golpeJefe = 0
+  private readonly jefe: Jefe | null
+  private readonly duelo: boolean
   private readonly particulas = new Particulas()
   private readonly destellos: Destellos
   private readonly heroe: Piloto
@@ -43,12 +48,14 @@ export class Escena {
   private readonly colores: Colores
   private readonly quieta: boolean
 
-  constructor(recursos: Recursos, colores: Colores, ficha: FichaHeroe, { tormenta, viaja, destellos }: Modos) {
+  constructor(recursos: Recursos, colores: Colores, ficha: FichaHeroe, { tormenta, viaja, destellos, duelo }: Modos) {
     this.recursos = recursos
     this.quieta = !destellos
     this.viaje = new Viaje(recursos.vista, viaja, this.ancho)
     this.colores = colores
     this.tormenta = tormenta
+    this.duelo = duelo
+    this.jefe = recursos.jefe ? new Jefe(recursos.jefe, recursos.brillo, colores, duelo) : null
     this.destellos = new Destellos(recursos, colores.acento, this.quieta)
     this.heroe = recursos.titan && ficha.esqueleto ? new Titan(recursos.titan, ficha.esqueleto, recursos.brillo) : new Heroe(recursos.piloto, ficha, colores.acento)
   }
@@ -72,7 +79,7 @@ export class Escena {
     return sitioCiudad(i, this.ancho)
   }
 
-  private sitio = (cometa: Cometa): Punto => sitioCometa(cometa, this.ancho, this.recursos.jefe !== null)
+  private sitio = (cometa: Cometa): Punto => sitioCometa(cometa, this.ancho, this.duelo)
 
   manejar(sucesos: readonly Suceso[], combo: number): void {
     for (const suceso of sucesos) this.reaccionar(suceso, combo)
@@ -96,7 +103,7 @@ export class Escena {
     for (const hasta of [420, 760, 1200]) this.particulas.onda(desde, hasta, 0.95, this.colores.acento)
     for (const x of [0.16, 0.84]) this.destellos.relampago(this.ancho * x, ALTO * 0.82)
     this.particulas.cartel({ x: this.pie.x, y: ALTO * 0.34 }, `¡SUPERDISPARO! +${puntos}`, this.colores.aviso, 52)
-    this.golpeJefe = 1
+    this.jefe?.golpear()
     this.temblar(34)
   }
 
@@ -107,12 +114,25 @@ export class Escena {
       destellos.disparo(this.heroe.disparar(this.pie, punto), punto, combo, suceso.cometa.escrito === suceso.cometa.pieza.texto.length)
       particulas.impacto(punto, colores.acento)
     } else if (suceso.tipo === 'destruido') {
-      const punto = this.reventar(suceso.cometa)
+      const gigante = esMega(suceso.cometa.pieza)
+      const punto = this.reventar(suceso.cometa, gigante ? 2.4 : 1)
+      if (gigante) this.caerGigante(punto)
       particulas.cartel(punto, suceso.apurado ? `¡Por los pelos! +${suceso.puntos}` : `+${suceso.puntos}`, suceso.apurado ? colores.acento : colores.aviso, suceso.apurado ? 32 : 22)
       destellos.relampago(punto.x, punto.y + 60, combo >= COMBO_RELAMPAGO ? 1 : 0.6)
       this.festejar(suceso.cometa.pieza.texto, punto)
       this.temblar(5)
-      this.golpeJefe = 1
+      this.jefe?.golpear()
+    } else if (suceso.tipo === 'aparece') {
+      this.jefe?.lanzar()
+    } else if (suceso.tipo === 'mega') {
+      particulas.cartel({ x: this.pie.x, y: ALTO * 0.6 }, '☄️ ¡ASTEROIDE GIGANTE!', colores.mal, 50)
+      this.temblar(20)
+    } else if (suceso.tipo === 'grieta') {
+      const punto = this.sitio(suceso.cometa)
+      destellos.explosion(punto, 330)
+      particulas.explosion(punto, colores.aviso, this.recursos.pedazos[suceso.cometa.pieza.id % this.recursos.cometas.length], 0.9)
+      this.jefe?.golpear()
+      this.temblar(12)
     } else if (suceso.tipo === 'fallo') {
       this.temblar(3)
     } else if (suceso.tipo === 'escudo' || suceso.tipo === 'ciudad') {
@@ -133,13 +153,13 @@ export class Escena {
       const punto = this.reventar(suceso.hasta, 1.15)
       destellos.cadena(this.sitio(suceso.desde), punto)
       particulas.cartel(punto, `¡RAYO EN CADENA! +${suceso.puntos}`, colores.acento, 32)
-      this.golpeJefe = 1
+      this.jefe?.golpear()
       this.temblar(14)
     } else if (suceso.tipo === 'carga') {
       this.heroe.cargar()
     } else if (suceso.tipo === 'super') {
       this.lanzarSuper(suceso.cometas, suceso.puntos)
-    } else if (suceso.tipo === 'victoria' && this.recursos.jefe) {
+    } else if (suceso.tipo === 'victoria' && this.duelo) {
       for (const [dx, dy] of [[0, 0], [-70, 30], [75, -20]]) {
         const punto = { x: this.ancho / 2 + dx, y: JEFE.y + JEFE.baja + dy }
         destellos.explosion(punto, 520)
@@ -147,6 +167,13 @@ export class Escena {
       }
       this.temblar(26)
     }
+  }
+
+  private caerGigante({ x, y }: Punto): void {
+    this.particulas.cartel({ x, y: y - 60 }, '¡ASTEROIDE DESTRUIDO!', this.colores.acento, 46)
+    for (const hasta of [320, 620]) this.particulas.onda({ x, y }, hasta, 0.8, this.colores.aviso)
+    this.jefe?.rugir()
+    this.temblar(28)
   }
 
   /** Si la palabra ya la habías destruido antes, Titán lo celebra enfurecido. */
@@ -177,7 +204,11 @@ export class Escena {
     this.temblor = Math.max(0, this.temblor - dt * 42)
     this.sacudida = { x: (Math.random() - 0.5) * this.temblor, y: (Math.random() - 0.5) * this.temblor }
     b.ciudades.forEach((ciudad, i) => { if (!ciudad.viva && Math.random() < dt * CHISPAS_RUINA) this.chispear(i) })
-    this.golpeJefe = Math.max(0, this.golpeJefe - dt * 4)
+    const gigante = b.cometas.find((cometa) => esMega(cometa.pieza))
+    if (this.jefe?.avanzar(dt, vidaJefe(b), gigante?.y ?? null)) {
+      this.particulas.cartel({ x: this.pie.x, y: ALTO * 0.56 }, '😡 ¡EL VILLANO SE ENFURECE!', this.colores.mal, 42)
+      this.temblar(18)
+    }
     this.particulas.avanzar(dt)
     this.destellos.avanzar(dt, b.carga > 0)
     this.heroe.avanzar(dt, b)
@@ -200,13 +231,10 @@ export class Escena {
     ctx.save()
     this.viaje.pintar(ctx)
     ctx.translate(this.sacudida.x, this.sacudida.y)
-    const { recursos, tiempo, colores, destellos } = this
+    const { recursos, tiempo, destellos } = this
     pintarParpadeo(ctx, recursos.brillo, tiempo, this.ancho, ALTO)
     destellos.pintarSombra(ctx, this.ancho, ALTO)
-    if (recursos.jefe && b.fase !== 'victoria') {
-      const vida = 1 - b.estados.filter((estado) => estado === 'hecha').length / b.piezas.length
-      pintarJefe(ctx, recursos.jefe, recursos.brillo, { vida, golpe: this.golpeJefe, centro: this.ancho / 2, tiempo, color: colores.mal })
-    }
+    if (b.fase !== 'victoria') this.jefe?.pintar(ctx, this.ancho / 2, tiempo)
     b.ciudades.forEach((ciudad, i) => pintarCiudad(ctx, this.viaje.ciudades, ciudad, this.ciudad(i), tiempo))
     for (const cometa of b.cometas) this.ponerCometa(ctx, cometa)
     const lista = b.energia >= MOTOR.energiaMax ? 0.18 : 0
@@ -215,7 +243,9 @@ export class Escena {
     this.particulas.pintar(ctx)
     destellos.pintar(ctx)
     this.particulas.pintarCarteles(ctx)
-    pintarEtiquetas(ctx, b.cometas, (c) => ({ ...this.sitio(c), y: this.sitio(c).y + 58 }), b.objetivo, this.colores, this.ancho, b.sinMayusculas)
+    const gigante = b.cometas.find((cometa) => esMega(cometa.pieza))
+    if (gigante) pintarLibreto(ctx, gigante, this.sitio(gigante), this.colores, { ancho: this.ancho, alto: ALTO }, b.sinMayusculas)
+    else pintarEtiquetas(ctx, b.cometas, (c) => ({ ...this.sitio(c), y: this.sitio(c).y + 58 }), b.objetivo, this.colores, this.ancho, b.sinMayusculas)
     ctx.restore()
     destellos.pintarDestello(ctx, this.ancho, ALTO)
     pintarPeligro(ctx, b, this.tiempo, this.ancho, ALTO)
@@ -228,7 +258,7 @@ export class Escena {
 
   private ponerCometa(ctx: CanvasRenderingContext2D, cometa: Cometa): void {
     pintarCometa(ctx, this.recursos, cometa, {
-      sitio: this.sitio(cometa), angulo: rumboCometa(cometa, this.ancho, this.recursos.jefe !== null),
+      sitio: this.sitio(cometa), angulo: rumboCometa(cometa, this.ancho, this.duelo),
       color: this.colores.tipos[cometa.pieza.tipo], tiempo: this.tiempo,
     })
   }
