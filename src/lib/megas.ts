@@ -23,20 +23,27 @@ function trocearFila(linea: string, desde: number, soloPalabras: boolean): Trozo
 
 const largoDe = (fila: readonly TrozoFila[]): number => fila.reduce((suma, { texto, inicio }) => suma + (inicio === null ? 0 : texto.length), 0)
 
-/** desde: en qué línea del programa empieza, si es un trozo de él. */
-export function crearMega(codigo: readonly string[], soloPalabras: boolean, titulo = '', desde = -1): Pieza {
+/** desde: en qué línea del programa empieza, si es un trozo de él. notas: qué hace cada línea. */
+interface Origen { titulo: string; desde: number; notas: readonly string[] }
+const SUELTO: Origen = { titulo: '', desde: -1, notas: [] }
+
+export function crearMega(codigo: readonly string[], soloPalabras: boolean, { titulo, desde, notas }: Origen = SUELTO): Pieza {
   const margen = Math.min(...codigo.map(sangriaDe))
   let texto = ''
   const filas: TrozoFila[][] = []
   const grietas: number[] = []
-  for (const linea of codigo) {
+  const explicadas: string[] = []
+  for (const [i, linea] of codigo.entries()) {
     const fila = trocearFila(linea.slice(margen), texto.length, soloPalabras)
     texto += fila.filter(({ inicio }) => inicio !== null).map((trozo) => trozo.texto).join('')
-    if (largoDe(fila) > 0) grietas.push(texto.length)
+    if (largoDe(fila) > 0) {
+      grietas.push(texto.length)
+      explicadas.push(notas[i] ?? '')
+    }
     filas.push(fila.filter((trozo) => trozo.texto !== ''))
   }
   const tramos = filas.flat().flatMap(({ inicio }) => (inicio === null ? [] : [inicio]))
-  const gigante: Gigante = { titulo, filas, tramos, grietas, lineas: [desde, desde + codigo.length] }
+  const gigante: Gigante = { titulo, filas, tramos, grietas, notas: explicadas, lineas: [desde, desde + codigo.length] }
   return { id: 0, texto, gigante, linea: desde, antes: '', tipo: 'funcion' }
 }
 
@@ -60,6 +67,9 @@ export function repartirMegas(piezas: readonly Pieza[], megas: readonly Pieza[])
 export function inicioTramo({ gigante }: Pieza, escrito: number): number {
   return gigante?.tramos.findLast((inicio) => inicio <= escrito) ?? 0
 }
+
+/** Qué hace la línea que se acaba de completar. Vacío si no hay explicación. */
+export const notaDe = ({ gigante }: Pieza, escrito: number): string => gigante?.notas[gigante.grietas.indexOf(escrito)] ?? ''
 
 /** Hasta dónde llega la línea que se está escribiendo. */
 export function finLinea({ gigante, texto }: Pieza, escrito: number): number {

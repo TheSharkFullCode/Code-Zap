@@ -48,6 +48,8 @@ export interface Gigante {
   tramos: readonly number[]
   /** En qué letra acaba cada línea: ahí se agrieta. */
   grietas: readonly number[]
+  /** Qué hace cada línea, en el mismo orden que las grietas. */
+  notas: readonly string[]
   /** Líneas del programa que cubre: la primera y la siguiente a la última. */
   lineas: readonly [desde: number, hasta: number]
 }

@@ -40,7 +40,7 @@ export function crearDesafio(lineas: readonly Linea[], soloPalabras: boolean, az
       const hasta = cortes[i + 1] ?? codigo.length
       const cometas = elegir(piezas.filter(({ linea }) => linea >= desde && linea < hasta))
       const mezcla = soloPalabras ? mezclarFaciles(cometas, azar, MEZCLA_FACILES.topeNivel / cortes.length) : cometas
-      return [...mezcla, crearMega(codigo.slice(desde, hasta), soloPalabras, `PARTE ${i + 1} DE ${cortes.length}`, desde)]
+      return [...mezcla, crearMega(codigo.slice(desde, hasta), soloPalabras, { titulo: `PARTE ${i + 1} DE ${cortes.length}`, desde, notas: lineas.slice(desde, hasta).map(([, nota]) => nota) })]
     })
     .map((pieza, id) => ({ ...pieza, id }))
 }

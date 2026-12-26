@@ -5,7 +5,7 @@ import { MEGAS } from '../../data/megas'
 import { MUNDOS } from '../../data/mundos'
 import { crearAzar } from '../azar'
 import { crearDesafio, partir } from '../desafio'
-import { crearMega, crearMegaSuelto, esMega, repartirMegas } from '../megas'
+import { crearMega, crearMegaSuelto, esMega, notaDe, repartirMegas } from '../megas'
 import { buscarTecla } from '../teclas'
 import { trocear } from '../trocear'
 import { avanzar } from './avanzar'
@@ -142,6 +142,13 @@ describe('desafíos', () => {
     const cortes = [...partir(codigo), codigo.length]
     expect(cortes[0]).toBe(0)
     for (let i = 1; i < cortes.length; i++) expect(cortes[i] - cortes[i - 1]).toBeGreaterThanOrEqual(2)
+  })
+  it('cada línea completada trae su explicación', () => {
+    const lineas = niveles[0].lineas
+    const gigantes = crearDesafio(lineas, false, crearAzar(1)).filter(esMega)
+    const notas = gigantes.flatMap((pieza) => pieza.gigante?.grietas.map((fin) => notaDe(pieza, fin)) ?? [])
+    expect(notas).toEqual(lineas.map(([, nota]) => nota))
+    expect(notaDe(gigantes[0], 1)).toBe('')
   })
   it.each(Object.entries(DIFICULTADES))('todos se ganan al ritmo de %s', (_, dificultad) => {
     for (const nivel of niveles) for (const palabras of [false, true]) for (let semilla = 1; semilla <= 10; semilla++) {
