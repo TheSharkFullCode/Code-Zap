@@ -11,3 +11,5 @@
 .energia-lista .energia-barra i { background: var(--aviso); animation: latir 0.6s ease infinite alternate; }
 .opciones { display: flex; gap: var(--e2); }
 @keyframes latir { to { opacity: 0.55; } }
+/* En ventanas estrechas baja a dos filas: ningún botón se queda fuera. */
+@media (max-width: 1100px) { .marcador { flex-wrap: wrap; gap: var(--e2) var(--e4); } .marcador .tocadiscos > span { display: none; } }

@@ -5,6 +5,7 @@ import { HEROES } from '../../../data/heroes'
 import type { IdCancion } from '../../../data/musica'
 import type { Paisaje } from '../../../data/paisajes'
 import { avanzar } from '../../../lib/motor/avanzar'
+import { esMega } from '../../../lib/megas'
 import { crearBatalla } from '../../../lib/motor/crear'
 import { cargarSuper, soltar, teclear } from '../../../lib/motor/teclear'
 import type { Batalla, ModoBatalla, Suceso } from '../../../lib/motor/tipos'
@@ -94,14 +95,14 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
     let viva = true
     const lienzo = lienzoRef.current
     if (lienzo) {
-      void Promise.all([cargarRecursos(paisaje, modo !== 'normal', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'").catch(() => [])]).then(([recursos]) => {
+      void Promise.all([cargarRecursos(paisaje, piezas.some(esMega), leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'").catch(() => [])]).then(([recursos]) => {
         if (!viva) return
         partida.escena = new Escena(recursos, leerColores(lienzo), HEROES[leerProgreso().heroe], { tormenta: modo !== 'normal', viaja, duelo: modo === 'jefe', destellos: leerProgreso().destellos })
         setLista(true)
       })
     }
     return () => { viva = false }
-  }, [partida, lienzoRef, paisaje, viaja, modo])
+  }, [partida, lienzoRef, piezas, paisaje, viaja, modo])
 
   useEffect(() => {
     const ctx = lienzoRef.current?.getContext('2d')

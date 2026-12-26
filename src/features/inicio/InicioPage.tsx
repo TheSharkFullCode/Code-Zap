@@ -8,6 +8,7 @@ import { SUPERVIVENCIA } from '../../data/modos'
 import { cambiarOpcion, ESTRELLAS_POSIBLES, totalEstrellas, useProgreso } from '../../store/progreso'
 import type { Escritura, IdDificultad } from '../../types/juego'
 import { ElegirHeroe } from './ElegirHeroe'
+import { Nieve } from './Nieve'
 import './Inicio.css'
 
 interface Props { alJugar: () => void; alSobrevivir: () => void; alEntrenar: () => void; alElegirMusica: () => void }
@@ -23,6 +24,7 @@ export function InicioPage({ alJugar, alSobrevivir, alEntrenar, alElegirMusica }
   const record = marcas[SUPERVIVENCIA]?.puntos
   return (
     <Cielo imagen={IMAGENES.portada} tema="hielo">
+      <Nieve />
       <main className="inicio">
         <div className="inicio-opciones"><Opciones /></div>
         <h1 className="inicio-titulo">Code Zap</h1>

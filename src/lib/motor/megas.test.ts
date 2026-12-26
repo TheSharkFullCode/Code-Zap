@@ -1,12 +1,11 @@
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { DIFICULTADES, MEGA, MOTOR } from '../../data/ajustes'
-import { MEGAS_DE_JEFE, TODOS_LOS_MEGAS } from '../../data/megas'
+import { MEGAS } from '../../data/megas'
 import { MUNDOS } from '../../data/mundos'
 import { crearAzar } from '../azar'
-import { mezclarFaciles } from '../faciles'
-import { crearMega, esMega, repartirMegas } from '../megas'
-import { sacarPalabras } from '../palabras'
+import { crearDesafio, partir } from '../desafio'
+import { crearMega, crearMegaSuelto, esMega, repartirMegas } from '../megas'
 import { buscarTecla } from '../teclas'
 import { trocear } from '../trocear'
 import { avanzar } from './avanzar'
@@ -14,8 +13,8 @@ import { crearBatalla } from './crear'
 import { cargarSuper, letraSiguiente, soltar, teclear } from './teclear'
 import type { Batalla, Suceso } from './tipos'
 
-const SUMAR = ['function sumar(a, b) {', 'return a + b', '}']
-const jefes = MUNDOS.flatMap((mundo) => mundo.niveles).filter((nivel) => nivel.jefe)
+const SUMAR = ['function sumar(a, b) {', '  return a + b', '}']
+const niveles = MUNDOS.flatMap((mundo) => mundo.niveles)
 
 /** Una batalla con un solo gigante ya en el aire. */
 function conGigante(): Batalla {
@@ -40,28 +39,27 @@ function jugar(b: Batalla, ppm: number): Suceso[] {
 }
 
 describe('asteroides gigantes', () => {
-  it('cada jefe tiene los suyos, son código válido y se escriben sin teclas muertas', () => {
-    expect(Object.keys(MEGAS_DE_JEFE).sort()).toEqual(jefes.map(({ id }) => id).sort())
-    for (const programa of TODOS_LOS_MEGAS) {
+  it('los de supervivencia son código válido y se escriben sin teclas muertas', () => {
+    for (const programa of MEGAS) {
       const { diagnostics } = ts.transpileModule(programa.join('\n'), { reportDiagnostics: true, fileName: 'mega.jsx', compilerOptions: { jsx: ts.JsxEmit.ReactJSX, allowJs: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } })
       expect(diagnostics, programa[0]).toEqual([])
       for (const letra of programa.join('')) {
         expect('`´^¨~').not.toContain(letra)
         expect(buscarTecla(letra), letra).not.toBeNull()
       }
-      const { texto, renglones } = crearMega(programa, true)
+      const { texto, gigante } = crearMegaSuelto(programa, true)
       expect(texto).toMatch(/^[A-Za-z]+$/)
-      expect(renglones?.length).toBeGreaterThanOrEqual(MEGA.palabras.minimo)
+      expect(gigante?.tramos.length).toBeGreaterThanOrEqual(MEGA.palabras)
     }
   })
   it('avisa al acabar cada renglón y al final se destruye', () => {
     const b = conGigante()
-    const sucesos = [...SUMAR.join('')].flatMap((letra) => teclear(b, letra)).map(({ tipo }) => tipo)
+    const sucesos = [...SUMAR.map((linea) => linea.trim()).join('')].flatMap((letra) => teclear(b, letra)).map(({ tipo }) => tipo)
     expect(sucesos.filter((tipo) => tipo === 'grieta')).toHaveLength(2)
     expect(sucesos).toContain('destruido')
     expect(b.fallos).toBe(0)
   })
-  it('soltarlo solo pierde el renglón a medias', () => {
+  it('soltarlo solo pierde la línea a medias', () => {
     const b = conGigante()
     for (const letra of `${SUMAR[0]}ret`) teclear(b, letra)
     soltar(b)
@@ -77,31 +75,94 @@ describe('asteroides gigantes', () => {
     teclear(b, 'r')
     expect(cargarSuper(b)).toEqual([{ tipo: 'carga' }])
   })
-  it('si cae alcanza a varias ciudades; solo vuelve el último del jefe', () => {
+  it('el espacio tampoco cuenta como fallo después de soltarlo, y entre palabras Enter sí dispara', () => {
     const b = conGigante()
+    for (const letra of SUMAR[0]) teclear(b, letra)
+    soltar(b)
+    expect([teclear(b, ' '), b.fallos]).toEqual([[], 0])
+    const palabras = crearBatalla(repartirMegas([], [crearMega(SUMAR, true)]), DIFICULTADES.cadete, 'normal', () => 0.5, true)
+    avanzar(palabras, MOTOR.cuentaAtras)
+    avanzar(palabras, 0.01)
+    for (const letra of 'function') teclear(palabras, letra)
+    palabras.energia = MOTOR.energiaMax
+    expect([teclear(palabras, ' '), palabras.fallos, cargarSuper(palabras)]).toEqual([[], 0, [{ tipo: 'carga' }]])
+  })
+  it('si cae alcanza a varias ciudades y vuelve por donde ibas; en supervivencia no vuelve', () => {
+    const b = conGigante()
+    for (const letra of `${SUMAR[0]}ret`) teclear(b, letra)
     b.cometas[0].y = 0.9999
     const sucesos = avanzar(b, 1)
     expect(sucesos.filter(({ tipo }) => tipo === 'escudo')).toHaveLength(MEGA.dano)
-    expect(b.cola).toEqual([0])
+    for (let i = 0; i < 2; i++) avanzar(b, 0.5)
+    expect(b.cometas[0].escrito).toBe(SUMAR[0].length)
     const otro = conGigante()
-    otro.piezas = [...otro.piezas, otro.piezas[0]]
+    otro.modo = 'supervivencia'
     otro.cometas[0].y = 0.9999
     avanzar(otro, 1)
     expect(otro.cola).toEqual([])
   })
-  it.each(Object.entries(DIFICULTADES))('los jefes se ganan con sus gigantes al ritmo de %s', (_, dificultad) => {
-    for (const nivel of jefes) for (const palabras of [false, true]) for (let semilla = 1; semilla <= 10; semilla++) {
+  it('el superdisparo le completa la línea; en la última, lo destruye', () => {
+    const b = conGigante()
+    const disparar = () => {
+      b.energia = MOTOR.energiaMax
+      cargarSuper(b)
+      return avanzar(b, MOTOR.cargaSuper + 0.01).map(({ tipo }) => tipo)
+    }
+    expect(disparar()).toEqual(['super', 'grieta'])
+    expect(b.cometas[0].escrito).toBe(SUMAR[0].length)
+    teclear(b, 'r')
+    disparar()
+    teclear(b, '}')
+    expect(b.estados).toEqual(['hecha'])
+  })
+  it('en modo palabras enseña el código entero y solo se teclean las palabras', () => {
+    const { texto, gigante } = crearMega(SUMAR, true)
+    expect(texto).toBe('functionsumarreturn')
+    expect(gigante?.filas.map((fila) => fila.map((trozo) => trozo.texto).join(''))).toEqual(SUMAR)
+  })
+})
+
+describe('desafíos', () => {
+  it.each(niveles)('$id: los gigantes juntos son el programa del nivel, en dos o tres partes', ({ lineas }) => {
+    const codigo = lineas.map(([texto]) => texto)
+    for (const palabras of [false, true]) {
+      const piezas = crearDesafio(lineas, palabras, crearAzar(3))
+      const gigantes = piezas.filter(esMega)
+      expect([2, 3]).toContain(gigantes.length)
+      const escrito = gigantes.flatMap(({ gigante }) => gigante?.filas.map((fila) => fila.map((trozo) => trozo.texto).join('')) ?? [])
+      expect(escrito.map((linea) => linea.trim())).toEqual(codigo.map((linea) => linea.trim()))
+      expect(piezas.at(-1)?.gigante).toBeDefined()
+      expect(piezas.map(({ id }) => id)).toEqual(piezas.map((_, i) => i))
+      for (const { texto, gigante } of gigantes) {
+        expect(texto.length).toBeGreaterThan(3)
+        expect(gigante?.filas.length).toBeLessThanOrEqual(12)
+        expect(gigante?.grietas.at(-1)).toBe(texto.length)
+      }
+    }
+    const cortes = [...partir(codigo), codigo.length]
+    expect(cortes[0]).toBe(0)
+    for (let i = 1; i < cortes.length; i++) expect(cortes[i] - cortes[i - 1]).toBeGreaterThanOrEqual(2)
+  })
+  it.each(Object.entries(DIFICULTADES))('todos se ganan al ritmo de %s', (_, dificultad) => {
+    for (const nivel of niveles) for (const palabras of [false, true]) for (let semilla = 1; semilla <= 10; semilla++) {
       const azar = crearAzar(semilla)
-      const base = palabras ? mezclarFaciles(sacarPalabras(nivel.lineas), azar, 20) : trocear(nivel.lineas)
-      const b = crearBatalla(repartirMegas(base, MEGAS_DE_JEFE[nivel.id].map((p) => crearMega(p, palabras, azar))), dificultad, 'jefe', azar, palabras)
-      const sucesos = jugar(b, dificultad.ppm)
+      const b = crearBatalla(crearDesafio(nivel.lineas, palabras, azar), dificultad, nivel.jefe ? 'jefe' : 'normal', azar, palabras)
+      jugar(b, dificultad.ppm)
       const nombre = `${nivel.id} ${palabras} ${semilla}`
       expect(b.fase, nombre).toBe('victoria')
-      expect(sucesos.filter(({ tipo }) => tipo === 'mega').length, nombre).toBe(MEGAS_DE_JEFE[nivel.id].length)
-      expect(b.piezas.every((pieza, i) => !esMega(pieza) || b.estados[i] === 'hecha'), nombre).toBe(true)
       expect(b.perdidas, nombre).toBeLessThanOrEqual(1)
     }
   })
+  it('sin escribir se pierde', () => {
+    for (const nivel of niveles) {
+      const b = crearBatalla(crearDesafio(nivel.lineas, true, crearAzar(1)), DIFICULTADES.cadete, nivel.jefe ? 'jefe' : 'normal', crearAzar(1), true)
+      jugar(b, 0)
+      expect(b.fase, nivel.id).toBe('derrota')
+    }
+  })
+})
+
+describe('puntería', () => {
   it('con una o dos ciudades en pie, los cometas van a por ellas', () => {
     const quedan = (vivas: number[]) => {
       let aciertos = 0

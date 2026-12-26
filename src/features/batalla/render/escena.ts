@@ -94,15 +94,18 @@ export class Escena {
     return punto
   }
 
-  private lanzarSuper(cometas: readonly Cometa[], puntos: number): void {
-    const sitios = cometas.map(this.sitio)
+  private lanzarSuper(cometas: readonly Cometa[], puntos: number, gigante?: Cometa): void {
+    const sitios = (gigante ? [...cometas, gigante] : cometas).map(this.sitio)
     const medio = sitios.reduce((suma, { x }) => suma + x, 0) / Math.max(1, sitios.length)
     const desde = this.heroe.soltar(this.pie, { x: medio, y: 0 })
     this.destellos.super(desde, sitios)
-    for (const cometa of cometas) this.reventar(cometa, 1.35)
+    for (const cometa of cometas) {
+      const punto = this.reventar(cometa, esMega(cometa.pieza) ? 2.4 : 1.35)
+      if (esMega(cometa.pieza)) this.caerGigante(punto)
+    }
     for (const hasta of [420, 760, 1200]) this.particulas.onda(desde, hasta, 0.95, this.colores.acento)
     for (const x of [0.16, 0.84]) this.destellos.relampago(this.ancho * x, ALTO * 0.82)
-    this.particulas.cartel({ x: this.pie.x, y: ALTO * 0.34 }, `¡SUPERDISPARO! +${puntos}`, this.colores.aviso, 52)
+    this.particulas.cartel({ x: this.pie.x, y: ALTO * 0.34 }, gigante ? '¡LÍNEA COMPLETADA!' : `¡SUPERDISPARO! +${puntos}`, this.colores.aviso, 52)
     this.jefe?.golpear()
     this.temblar(34)
   }
@@ -125,7 +128,7 @@ export class Escena {
     } else if (suceso.tipo === 'aparece') {
       this.jefe?.lanzar()
     } else if (suceso.tipo === 'mega') {
-      particulas.cartel({ x: this.pie.x, y: ALTO * 0.6 }, '☄️ ¡ASTEROIDE GIGANTE!', colores.mal, 50)
+      particulas.cartel({ x: this.pie.x, y: ALTO * 0.6 }, suceso.cometa.pieza.gigante?.titulo ? '☄️ ¡CONSTRUYE EL CÓDIGO!' : '☄️ ¡ASTEROIDE GIGANTE!', colores.mal, 50)
       this.temblar(20)
     } else if (suceso.tipo === 'grieta') {
       const punto = this.sitio(suceso.cometa)
@@ -158,7 +161,7 @@ export class Escena {
     } else if (suceso.tipo === 'carga') {
       this.heroe.cargar()
     } else if (suceso.tipo === 'super') {
-      this.lanzarSuper(suceso.cometas, suceso.puntos)
+      this.lanzarSuper(suceso.cometas, suceso.puntos, suceso.gigante)
     } else if (suceso.tipo === 'victoria' && this.duelo) {
       for (const [dx, dy] of [[0, 0], [-70, 30], [75, -20]]) {
         const punto = { x: this.ancho / 2 + dx, y: JEFE.y + JEFE.baja + dy }

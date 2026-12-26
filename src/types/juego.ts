@@ -37,6 +37,21 @@ export interface Mundo {
   niveles: readonly Nivel[]
 }
 
+/** Un pedazo de línea. inicio: posición de su primera letra en lo que se teclea; null si se escribe solo. */
+export interface TrozoFila { texto: string; inicio: number | null }
+
+export interface Gigante {
+  /** «PARTE 1 DE 3», o vacío. */
+  titulo: string
+  filas: readonly (readonly TrozoFila[])[]
+  /** En qué letra empieza cada palabra (modo palabras) o cada línea. */
+  tramos: readonly number[]
+  /** En qué letra acaba cada línea: ahí se agrieta. */
+  grietas: readonly number[]
+  /** Líneas del programa que cubre: la primera y la siguiente a la última. */
+  lineas: readonly [desde: number, hasta: number]
+}
+
 export interface Pieza {
   id: number
   texto: string
@@ -48,8 +63,8 @@ export interface Pieza {
   tipo: TipoPieza
   /** Palabra corta de regalo: no es parte del código del nivel. */
   facil?: boolean
-  /** Solo en los asteroides gigantes: el texto partido en líneas. */
-  renglones?: readonly string[]
+  /** Solo en los asteroides gigantes: el código que llevan encima. */
+  gigante?: Gigante
 }
 
 export interface Marca {

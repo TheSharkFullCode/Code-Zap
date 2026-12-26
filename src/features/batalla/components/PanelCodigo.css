@@ -7,7 +7,6 @@
 .trozo { border-radius: 4px; transition: background var(--suave), opacity var(--suave); }
 .trozo-espera, .trozo-vuelo { opacity: 0.3; filter: grayscale(0.8); }
 .trozo-vuelo { opacity: 0.75; text-decoration: underline dotted; text-underline-offset: 4px; }
-.solo { opacity: 0.55; }
 .trozo-perdida { background: rgb(255 107 125 / 35%); color: var(--mal); }
 .trozo-hecha { animation: encajar 0.45s ease; }
 @keyframes encajar { from { background: var(--acento); color: var(--oscuro); } }

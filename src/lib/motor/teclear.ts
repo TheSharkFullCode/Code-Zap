@@ -1,6 +1,6 @@
 // Resuelve cada tecla: elige cometa, dispara, destruye o cuenta el fallo.
 import { CADENA, COMBO_TRAS_FALLO, MOTOR, PELIGRO, PUNTOS } from '../../data/ajustes'
-import { esMega, inicioRenglon } from '../megas'
+import { esMega, finLinea, inicioTramo } from '../megas'
 import { multiplicador, puntosCometa } from '../puntos'
 import type { Batalla, Cometa, Suceso } from './tipos'
 
@@ -67,15 +67,21 @@ function destruir(b: Batalla, cometa: Cometa): Suceso[] {
   return [...(cometa.dorado ? premiar(b) : []), { tipo: 'destruido', cometa, puntos, apurado }, ...encadenar(b, cometa)]
 }
 
-/** Acaba de terminar un renglón de un gigante: ahí es natural pulsar Enter o espacio, y no debe pasar nada. */
-function entreRenglones(b: Batalla): boolean {
+/** Entre una palabra y otra de un gigante, o al acabar una línea, es natural pulsar espacio: no cuenta como fallo. */
+function entrePalabras(b: Batalla): boolean {
+  const gigante = b.cometas.find((cometa) => esMega(cometa.pieza))
+  return gigante !== undefined && gigante.pieza.gigante?.tramos.includes(gigante.escrito) === true
+}
+
+/** Al acabar una línea de un gigante es natural pulsar Enter: no debe gastar el superdisparo. */
+function trasLinea(b: Batalla): boolean {
   const cometa = cometaObjetivo(b)
-  return cometa !== undefined && esMega(cometa.pieza) && cometa.escrito > 0 && inicioRenglon(cometa.pieza, cometa.escrito) === cometa.escrito
+  return cometa?.pieza.gigante?.grietas.includes(cometa.escrito) === true
 }
 
 export function teclear(b: Batalla, pulsada: string): Suceso[] {
   if (b.fase !== 'jugando' || b.carga > 0 || b.cometas.length === 0) return []
-  if (pulsada === ' ' && entreRenglones(b)) return []
+  if (pulsada === ' ' && entrePalabras(b)) return []
   const letra = igualar(b, pulsada)
   const cometa = cometaObjetivo(b) ?? masBajo(b.cometas.filter((c) => igualar(b, c.pieza.texto[c.escrito]) === letra))
   if (!cometa || igualar(b, cometa.pieza.texto[cometa.escrito]) !== letra) return b.gracia > 0 ? [] : fallar(b)
@@ -89,7 +95,7 @@ export function teclear(b: Batalla, pulsada: string): Suceso[] {
   b.energia = Math.min(MOTOR.energiaMax, b.energia + MOTOR.energiaPorLetra)
   const sucesos: Suceso[] = [{ tipo: 'acierto', cometa, letra }]
   if (multiplicador(b.combo) > antes) sucesos.push({ tipo: 'combo', por: multiplicador(b.combo) })
-  if (esMega(cometa.pieza) && cometa.escrito < cometa.pieza.texto.length && inicioRenglon(cometa.pieza, cometa.escrito) === cometa.escrito) sucesos.push({ tipo: 'grieta', cometa })
+  if (cometa.escrito < cometa.pieza.texto.length && cometa.pieza.gigante?.grietas.includes(cometa.escrito)) sucesos.push({ tipo: 'grieta', cometa })
   if (cometa.escrito === cometa.pieza.texto.length) sucesos.push(...destruir(b, cometa))
   return sucesos
 }
@@ -98,8 +104,8 @@ export function teclear(b: Batalla, pulsada: string): Suceso[] {
 export function soltar(b: Batalla): void {
   const cometa = cometaObjetivo(b)
   if (cometa) {
-    // En un gigante solo se pierde el renglón a medias.
-    const queda = esMega(cometa.pieza) ? inicioRenglon(cometa.pieza, cometa.escrito) : 0
+    // En un gigante solo se pierde la palabra o la línea a medias.
+    const queda = esMega(cometa.pieza) ? inicioTramo(cometa.pieza, cometa.escrito) : 0
     const perdidas = cometa.escrito - queda
     b.aciertos -= perdidas
     b.combo = Math.max(0, b.combo - perdidas)
@@ -112,19 +118,25 @@ export function soltar(b: Batalla): void {
 
 /** Empieza a cargar el superdisparo si la energía está llena. */
 export function cargarSuper(b: Batalla): Suceso[] {
-  if (b.fase !== 'jugando' || b.carga > 0 || b.energia < MOTOR.energiaMax || b.cometas.length === 0 || entreRenglones(b)) return []
+  if (b.fase !== 'jugando' || b.carga > 0 || b.energia < MOTOR.energiaMax || b.cometas.length === 0 || trasLinea(b)) return []
   b.energia = 0
   b.carga = MOTOR.cargaSuper
   b.objetivo = null
   return [{ tipo: 'carga' }]
 }
 
-/** Destruye todos los cometas a la vez. No suma combo; energía, solo si había alguno dorado. */
+/**
+ * Destruye todos los cometas a la vez. A un gigante le completa la línea que toca: el código se sigue construyendo.
+ * No suma combo; energía, solo si había alguno dorado.
+ */
 export function soltarSuper(b: Batalla): Suceso[] {
-  const { cometas } = b
+  for (const cometa of b.cometas) cometa.escrito = esMega(cometa.pieza) ? finLinea(cometa.pieza, cometa.escrito) : cometa.pieza.texto.length
+  const cometas = b.cometas.filter(({ escrito, pieza }) => escrito === pieza.texto.length)
+  const gigante = b.cometas.find((cometa) => !cometas.includes(cometa))
   const puntos = cometas.reduce((suma, c) => suma + puntosCometa(c.pieza.texto.length, 1 - c.y, 0, b.dificultad.bonus), 0)
   for (const cometa of cometas) b.estados[cometa.pieza.id] = 'hecha'
-  b.cometas = []
+  b.cometas = gigante ? [gigante] : []
   b.puntos += puntos
-  return [...cometas.filter((cometa) => cometa.dorado).flatMap(() => premiar(b)), { tipo: 'super', cometas, puntos }]
+  const premios = cometas.filter((cometa) => cometa.dorado).flatMap(() => premiar(b))
+  return gigante ? [{ tipo: 'super', cometas, puntos, gigante }, { tipo: 'grieta', cometa: gigante }] : [...premios, { tipo: 'super', cometas, puntos }]
 }

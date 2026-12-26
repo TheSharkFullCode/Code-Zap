@@ -1,4 +1,4 @@
-// El programa que se va montando con los trozos destruidos.
+// El programa que se va construyendo: por partes en los desafíos, o los trozos sueltos que van saliendo en los demás modos.
 import { useEffect, useRef } from 'react'
 import { Codigo } from '../../../components/Codigo'
 import type { EstadoPieza } from '../../../lib/motor/tipos'
@@ -12,42 +12,36 @@ interface Props {
   piezas: readonly Pieza[]
   estados: readonly EstadoPieza[]
 }
+interface Renglon { numero: number; texto: string; estado: EstadoPieza }
 
-function Trozos({ trozos, estados }: { trozos: readonly Pieza[]; estados: readonly EstadoPieza[] }) {
-  return (
-    <code>
-      {trozos.map((pieza) => (
-        <span key={pieza.id}>
-          <span className="solo">{pieza.antes}</span>
-          <span className={`trozo trozo-${estados[pieza.id]} t-${pieza.tipo}`}>{pieza.texto}</span>
-          {pieza.despues ? <span className="solo">{pieza.despues}</span> : null}
-        </span>
-      ))}
-    </code>
-  )
+/** Cada línea sigue el estado del asteroide gigante que la lleva. */
+function lineasDelPrograma({ lineas, piezas, estados }: Omit<Props, 'titulo'>): Renglon[] {
+  const gigantes = piezas.filter((pieza) => pieza.gigante)
+  return lineas.map((texto, numero) => {
+    const suyo = gigantes.find(({ gigante }) => gigante && numero >= gigante.lineas[0] && numero < gigante.lineas[1])
+    return { numero, texto, estado: suyo ? estados[suyo.id] : 'espera' }
+  })
 }
 
-export function PanelCodigo({ titulo, lineas, piezas: todas, estados }: Props) {
-  const piezas = todas.filter((pieza) => !pieza.facil)
+const trozosSueltos = (piezas: readonly Pieza[], estados: readonly EstadoPieza[]): Renglon[] =>
+  piezas.filter((pieza) => !pieza.gigante && estados[pieza.id] !== 'espera').map(({ id, texto }) => ({ numero: id, texto, estado: estados[id] }))
+
+export function PanelCodigo({ titulo, lineas, piezas, estados }: Props) {
   const suelto = lineas.length === 0
-  const porLinea = Map.groupBy(suelto ? piezas.filter((pieza) => estados[pieza.id] !== 'espera') : piezas, (pieza) => pieza.linea)
-  const numeros = suelto ? [...porLinea.keys()] : lineas.map((_, i) => i)
-  // Con trozos sueltos, la última que ha salido: las perdidas vuelven más tarde y dejarían el panel clavado arriba.
-  const actual = (suelto ? piezas.findLast((pieza) => estados[pieza.id] !== 'espera') : piezas.find((pieza) => estados[pieza.id] !== 'hecha'))?.linea ?? Infinity
+  const renglones = suelto ? trozosSueltos(piezas, estados) : lineasDelPrograma({ lineas, piezas, estados })
+  // Con trozos sueltos, el último que ha salido; en un programa, la primera línea sin construir.
+  const actual = suelto ? renglones.at(-1)?.numero : renglones.find(({ estado }) => estado !== 'hecha')?.numero
   const actualRef = useRef<HTMLLIElement>(null)
   useEffect(() => { actualRef.current?.scrollIntoView({ block: 'center' }) }, [actual])
   return (
     <aside className="codigo-panel">
       <h2>📄 {titulo}</h2>
       <ol>
-        {numeros.map((numero) => {
-          const trozos = porLinea.get(numero)
-          return (
-            <li key={numero} ref={numero === actual ? actualRef : null} className={numero === actual ? 'linea-actual' : ''}>
-              {trozos ? <Trozos trozos={trozos} estados={estados} /> : <span className={numero < actual ? '' : 'solo'}><Codigo texto={lineas[numero]} /></span>}
-            </li>
-          )
-        })}
+        {renglones.map(({ numero, texto, estado }) => (
+          <li key={numero} ref={numero === actual ? actualRef : null} className={numero === actual ? 'linea-actual' : ''}>
+            <span className={`trozo trozo-${estado}`}><Codigo texto={texto} /></span>
+          </li>
+        ))}
       </ol>
     </aside>
   )

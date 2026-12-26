@@ -41,7 +41,7 @@ export function BatallaPage({ titulo, piezas, paisaje, viaja, cancion, modo, lin
           <div className="aviso-centro" key={vista.cuenta}>
             {modo === 'jefe' ? <span className="aviso-jefe">👹 ¡Viene el jefe!</span> : null}
             <strong>{lista ? vista.cuenta : '…'}</strong>
-            <span>{modo === 'supervivencia' ? 'Aguanta todo lo que puedas' : 'Empieza por el cometa más bajo'}</span>
+            <span>{modo === 'supervivencia' ? 'Aguanta todo lo que puedas' : 'Reúne las piezas y construye el código'}</span>
           </div>
         ) : null}
         {fase === 'victoria' || fase === 'derrota' ? <div className={`aviso-centro aviso-${fase}`}><strong>{FINALES[fase]}</strong></div> : null}
@@ -51,7 +51,7 @@ export function BatallaPage({ titulo, piezas, paisaje, viaja, cancion, modo, lin
               <h2>Pausa</h2>
               <ul>
                 <li><kbd>Retroceso</kbd> suelta el cometa y deja elegir otro</li>
-                <li><kbd>Enter</kbd> suelta el superdisparo cuando está cargado: lo destruye todo</li>
+                <li><kbd>Enter</kbd> suelta el superdisparo cuando está cargado: lo destruye todo, y a un asteroide gigante le completa una línea</li>
                 <li><b>Cometa dorado</b>: repara un escudo</li>
                 <li><kbd>Esc</kbd> pausa y continúa</li>
               </ul>

@@ -52,7 +52,10 @@ export const COMBO_TRAS_FALLO = 0.5
 export const GRUPOS = { rapido: 0.12, tamanos: [0.06, 0.1, 0.56, 0.18, 0.1], letrasRapido: 9, caidaRapido: 3.4, escrituraRapido: 1.8 } as const
 /** El superataque del villano: un asteroide gigante con una función entera.
  * margen: cuántas veces lo que se tarda en escribirlo. dano: ciudades que alcanza si cae. cada: cometas entre uno y otro en supervivencia. */
-export const MEGA = { margen: 2.2, dano: 2, palabras: { minimo: 5, maximo: 6 }, cada: 18 } as const
+export const MEGA = { margen: 2.2, dano: 2, palabras: 5, cada: 18 } as const
+/** Cómo se monta un desafío. Primero caen piezas sueltas de cada parte y luego el villano lanza esa parte entera.
+ * holgura: líneas que se puede mover el corte. Los costes evitan partir un bloque por la mitad. */
+export const DESAFIO = { lineasParaDos: 9, lineasMinimas: 2, cometasPorParte: 8, holgura: 3, costeSangria: 1.5, costeCierre: 6 } as const
 /** Con esta parte de la vida, el villano se enfurece y ruge. */
 export const FURIAS = [0.66, 0.33] as const
 /** Mientras quedan más ciudades que estas, los cometas caen al azar. Después empiezan a ir a por las que siguen en pie. */
@@ -60,7 +63,7 @@ export const PUNTERIA = { desde: 2, acierto: 0.8 } as const
 
 /** Palabras cortas que se mezclan con el código: antes de cada palabra del nivel pueden salir hasta tantas, cada una con esta probabilidad.
  * En los niveles largos salen menos, para que no se hagan eternos. */
-export const MEZCLA_FACILES = { hasta: 2, suerte: 0.42, topeNivel: 20 } as const
+export const MEZCLA_FACILES = { hasta: 2, suerte: 0.42, topeNivel: 12 } as const
 /** En modo palabras, las más largas se escriben solas. */
 export const LETRAS_MAXIMAS = 8
 /** Segundos en cada planeta cuando los mundos van al azar. */

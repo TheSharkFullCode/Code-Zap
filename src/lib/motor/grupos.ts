@@ -32,8 +32,9 @@ function lanzarMega(b: Batalla, id: number): Suceso[] {
   b.cola.shift()
   b.espera = Infinity
   const pieza = b.piezas[id]
-  const caida = MOTOR.caidaBase + tiempoEscritura(pieza.texto, b) * MEGA.margen
-  const cometa = { pieza, ciudad: elegirCiudad(b), y: 0, velocidad: 1 / caida, escrito: 0, rapido: false, dorado: false }
+  const escrito = b.avances[id] ?? 0
+  const caida = MOTOR.caidaBase + tiempoEscritura(pieza.texto.slice(escrito), b) * MEGA.margen
+  const cometa = { pieza, ciudad: elegirCiudad(b), y: 0, velocidad: 1 / caida, escrito, rapido: false, dorado: false }
   b.cometas.push(cometa)
   b.estados[id] = 'vuelo'
   return [{ tipo: 'mega', cometa }]

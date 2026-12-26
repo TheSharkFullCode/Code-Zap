@@ -12,6 +12,8 @@
 - Rangos, racha, récords, cometas dorados y modo supervivencia
 - Titán por piezas, superdisparo, furia, humo, fuego, ráfaga, explosiones y relámpagos
 - Modo solo palabras, cometas en grupo, rayo en cadena y gestos de Titán
+- Villano con gestos y asteroides gigantes con el código de cada desafío
+- 30 canciones, planetas al azar y ventisca en la portada
 - Documentación y pruebas
 
 ## 🔜 Siguiente

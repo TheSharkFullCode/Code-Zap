@@ -8,7 +8,7 @@ import type { Punto } from './particulas'
 import type { Recursos } from './recursos'
 
 const RADIO_COMETA = 46
-const RADIO_GIGANTE = 135
+const RADIO_GIGANTE = 175
 /** Nacen pequeños, como si vinieran del fondo, y crecen hasta esta altura del vuelo. */
 const CRECE = 0.13
 const DORADO = '#ffcf3f'

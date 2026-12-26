@@ -30,9 +30,11 @@ export interface Batalla {
   fase: Fase
   cuenta: number
   tiempo: number
-  /** Piezas por lanzar, en orden. Las que se pierden vuelven al final. */
+  /** Piezas por lanzar, en orden. Las que se pierden vuelven antes del siguiente gigante. */
   cola: number[]
   perdidas: number
+  /** Letras ya escritas de los gigantes que cayeron: al volver se sigue por ahí. */
+  avances: Record<number, number>
   espera: number
   gracia: number
   /** Cometas destruidos con combo alto desde el último rayo en cadena. */
@@ -63,5 +65,5 @@ export type Suceso =
   | { tipo: 'escudo' | 'ciudad' | 'ruina'; cometa: Cometa }
   | { tipo: 'combo'; por: number }
   | { tipo: 'carga' }
-  | { tipo: 'super'; cometas: Cometa[]; puntos: number }
+  | { tipo: 'super'; cometas: Cometa[]; puntos: number; gigante?: Cometa }
   | { tipo: 'victoria' | 'derrota' }

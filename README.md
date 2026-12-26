@@ -1,6 +1,6 @@
 # ☄️ Code Zap
 
-Juego de mecanografía para aprender a escribir código. Los cometas caen con trozos de JavaScript y React: los escribes, el piloto dispara y el programa se va montando a un lado.
+Juego de mecanografía para aprender a escribir código. Los cometas caen con trozos de JavaScript y React: los escribes, el piloto dispara y, al final de cada parte, el villano lanza un asteroide gigante con ese trozo del programa entero para que lo construyas.
 
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏙️ &nbsp; 🏆</p>
 

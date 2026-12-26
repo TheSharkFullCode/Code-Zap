@@ -1,6 +1,6 @@
 // Hace pasar el tiempo: lanza cometas, los mueve y resuelve los impactos.
 import { COMBO_TRAS_FALLO, MEGA, MOTOR, PUNTOS } from '../../data/ajustes'
-import { esMega } from '../megas'
+import { esMega, inicioTramo } from '../megas'
 import { lanzarGrupo } from './grupos'
 import { soltarSuper } from './teclear'
 import type { Batalla, Cometa, Suceso } from './tipos'
@@ -23,11 +23,23 @@ function alcanzadas(b: Batalla, cometa: Cometa): number[] {
   return [cometa.ciudad, ...otras].slice(0, MEGA.dano)
 }
 
+/**
+ * Lo que cae vuelve. Los cometas, antes del siguiente gigante. Los gigantes de un desafío, enseguida y por donde ibas:
+ * son el ejercicio y no se gana sin construirlo. En supervivencia no vuelven.
+ */
+function devolver(b: Batalla, { pieza, escrito }: Cometa): void {
+  if (!esMega(pieza)) {
+    const siguiente = b.cola.findIndex((id) => esMega(b.piezas[id]))
+    b.cola.splice(siguiente < 0 ? b.cola.length : siguiente, 0, pieza.id)
+  } else if (b.modo !== 'supervivencia') {
+    b.avances[pieza.id] = inicioTramo(pieza, escrito)
+    b.cola.unshift(pieza.id)
+  }
+}
+
 function impactar(b: Batalla, cometa: Cometa, sucesos: Suceso[]): void {
   b.estados[cometa.pieza.id] = 'perdida'
-  // Los gigantes no vuelven, salvo el último del jefe: no se le gana sin destruirlo.
-  const ultimo = b.modo === 'jefe' && cometa.pieza.id === b.piezas.length - 1
-  if (!esMega(cometa.pieza) || ultimo) b.cola.push(cometa.pieza.id)
+  devolver(b, cometa)
   b.perdidas++
   b.combo = Math.floor(b.combo * COMBO_TRAS_FALLO)
   if (b.objetivo === cometa.pieza.id) {
