@@ -1,12 +1,13 @@
 // Mapa: los 5 planetas. Al elegir uno salen sus misiones.
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { BarraRango } from '../../components/BarraRango'
 import { Estrellas } from '../../components/Estrellas'
 import { Opciones } from '../../components/Opciones'
-import { IMAGENES, PLANETAS } from '../../data/imagenes'
+import { IMAGENES } from '../../data/imagenes'
 import { MUNDOS } from '../../data/mundos'
 import { estaAbierto, useProgreso } from '../../store/progreso'
 import type { Mundo } from '../../types/juego'
+import { Planeta } from './Planeta'
 import './Mapa.css'
 
 interface Props { inicial: string; alElegir: (id: string) => void; alVolver: () => void }
@@ -26,12 +27,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
       <div className="mapa-cielo">
         <img className="mapa-fondo" src={IMAGENES.mapa} alt="" />
         {MUNDOS.map((mundo, n) => (
-          <button key={mundo.id} className="planeta" data-tema={mundo.tema} aria-pressed={elegido.id === mundo.id} onClick={() => setElegido(mundo)}
-            style={{ '--x': `${PLANETAS[mundo.tema].x}%`, '--y': `${PLANETAS[mundo.tema].y}%`, '--dibujo': `${(PLANETAS[mundo.tema].ancho / 16) * 100}%` } as CSSProperties}>
-            <img className="planeta-cuerpo" src={PLANETAS[mundo.tema].imagen} alt="" />
-            <span className="planeta-aro" aria-hidden="true" />
-            <span className="planeta-nombre">{n + 1}. {mundo.nombre}<small>⭐ {ganadas(mundo)}/{mundo.niveles.length * 3}</small></span>
-          </button>
+          <Planeta key={mundo.id} mundo={mundo} numero={n + 1} elegido={elegido.id === mundo.id} estrellas={ganadas(mundo)} alElegir={() => setElegido(mundo)} />
         ))}
       </div>
       <section className="panel mundo" data-tema={elegido.tema} key={elegido.id}>
