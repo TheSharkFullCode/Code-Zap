@@ -38,6 +38,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
   return (
     <main className="mapa">
       <CieloVivo />
+      <div className="mapa-ambiente" data-tema={elegido.tema} key={`ambiente-${elegido.id}`} aria-hidden="true" />
       <div className="barra">
         <button className="boton" onClick={alVolver}>← Inicio</button>
         <h1>Elige planeta</h1>
