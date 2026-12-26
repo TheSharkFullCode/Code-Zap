@@ -1,7 +1,7 @@
 // Junta todo lo que se ve en la batalla: recibe los sucesos del motor y pinta cada fotograma.
 import { MOTOR } from '../../../data/ajustes'
 import type { FichaHeroe } from '../../../data/heroes'
-import type { Batalla, Ciudad, Cometa, Suceso } from '../../../lib/motor/tipos'
+import type { Batalla, Cometa, Suceso } from '../../../lib/motor/tipos'
 import type { Tema } from '../../../types/juego'
 import { CIUDAD } from './ciudades'
 import type { Colores } from './colores'
@@ -16,6 +16,8 @@ import type { Recursos } from './recursos'
 import { ALTO, rumboCometa, sitioCiudad, sitioCometa, sitioHeroe } from './terreno'
 import { Titan } from './titan'
 
+/** Chispas por segundo que suelta una ciudad en ruinas. */
+const CHISPAS_RUINA = 7
 /** Segundos entre los relámpagos de fondo, en los niveles de jefe y en supervivencia. */
 const TORMENTA = { minimo: 5, extra: 8 } as const
 
@@ -23,6 +25,7 @@ export class Escena {
   private ancho = 1280
   private tiempo = 0
   private temblor = 0
+  private sacudida: Punto = { x: 0, y: 0 }
   private golpeJefe = 0
   private fondo: HTMLCanvasElement
   private readonly particulas = new Particulas()
@@ -146,6 +149,8 @@ export class Escena {
   avanzar(dt: number, b: Batalla): void {
     this.tiempo += dt
     this.temblor = Math.max(0, this.temblor - dt * 42)
+    this.sacudida = { x: (Math.random() - 0.5) * this.temblor, y: (Math.random() - 0.5) * this.temblor }
+    b.ciudades.forEach((ciudad, i) => { if (!ciudad.viva && Math.random() < dt * CHISPAS_RUINA) this.chispear(i) })
     this.golpeJefe = Math.max(0, this.golpeJefe - dt * 4)
     this.particulas.avanzar(dt)
     this.destellos.avanzar(dt, b.carga > 0)
@@ -166,7 +171,7 @@ export class Escena {
   pintar(ctx: CanvasRenderingContext2D, b: Batalla): void {
     ctx.save()
     ctx.drawImage(this.fondo, 0, 0, this.ancho, ALTO)
-    ctx.translate((Math.random() - 0.5) * this.temblor, (Math.random() - 0.5) * this.temblor)
+    ctx.translate(this.sacudida.x, this.sacudida.y)
     const { recursos, tiempo, colores, destellos } = this
     pintarParpadeo(ctx, recursos.brillo, tiempo, this.ancho, ALTO)
     destellos.pintarSombra(ctx, this.ancho, ALTO)
@@ -174,7 +179,7 @@ export class Escena {
       const vida = 1 - b.estados.filter((estado) => estado === 'hecha').length / b.piezas.length
       pintarJefe(ctx, recursos.jefe, recursos.brillo, { vida, golpe: this.golpeJefe, centro: this.ancho / 2, tiempo, color: colores.mal })
     }
-    b.ciudades.forEach((ciudad, i) => this.ponerCiudad(ctx, ciudad, i))
+    b.ciudades.forEach((ciudad, i) => pintarCiudad(ctx, recursos.ciudades, ciudad, this.ciudad(i), tiempo))
     for (const cometa of b.cometas) this.ponerCometa(ctx, cometa)
     const lista = b.energia >= MOTOR.energiaMax ? 0.18 : 0
     destellos.pintarEnergia(ctx, this.heroe.centro(this.pie), b.carga > 0 ? 1 - b.carga / MOTOR.cargaSuper : lista, tiempo)
@@ -188,12 +193,9 @@ export class Escena {
     pintarPeligro(ctx, b, this.tiempo, this.ancho, ALTO)
   }
 
-  private ponerCiudad(ctx: CanvasRenderingContext2D, ciudad: Ciudad, i: number): void {
-    const punto = this.ciudad(i)
-    pintarCiudad(ctx, this.recursos.ciudades, ciudad, punto, this.tiempo)
-    if (!ciudad.viva && Math.random() < 0.12) {
-      this.particulas.impacto({ x: punto.x + (Math.random() - 0.5) * 90, y: punto.y - 26 }, this.colores.aviso)
-    }
+  private chispear(i: number): void {
+    const { x, y } = this.ciudad(i)
+    this.particulas.impacto({ x: x + (Math.random() - 0.5) * 90, y: y - 26 }, this.colores.aviso)
   }
 
   private ponerCometa(ctx: CanvasRenderingContext2D, cometa: Cometa): void {

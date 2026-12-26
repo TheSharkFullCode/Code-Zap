@@ -10,7 +10,7 @@ import { MisionPage } from '../features/mapa/MisionPage'
 import { ResultadoPage } from '../features/resultado/ResultadoPage'
 import { abrirAudio } from '../services/audio/contexto'
 import { silenciarEfectos } from '../services/audio/efectos'
-import { empezarMusica, silenciarMusica } from '../services/audio/musica'
+import { empezarMusica, pausarMusica, silenciarMusica } from '../services/audio/musica'
 import { leerProgreso } from '../store/progreso'
 import type { Resumen } from '../types/juego'
 import { montar, premiar, type Montaje, type Partida, type Premio } from './partidas'
@@ -32,13 +32,19 @@ function prepararSonido(): void {
 function useMusicaDeMenu(activa: boolean): void {
   useEffect(() => {
     if (!activa) return
-    const empezar = () => { prepararSonido(); empezarMusica(CANCIONES.menu) }
-    if (navigator.userActivation?.hasBeenActive) return empezar()
-    window.addEventListener('pointerdown', empezar, { once: true })
-    window.addEventListener('keydown', empezar, { once: true })
+    const esperar = new AbortController()
+    const empezar = () => {
+      esperar.abort()
+      prepararSonido()
+      empezarMusica(CANCIONES.menu)
+    }
+    const alOcultar = () => pausarMusica(document.hidden)
+    document.addEventListener('visibilitychange', alOcultar)
+    if (navigator.userActivation?.hasBeenActive) empezar()
+    else for (const gesto of ['pointerdown', 'keydown']) window.addEventListener(gesto, empezar, { signal: esperar.signal })
     return () => {
-      window.removeEventListener('pointerdown', empezar)
-      window.removeEventListener('keydown', empezar)
+      esperar.abort()
+      document.removeEventListener('visibilitychange', alOcultar)
     }
   }, [activa])
 }

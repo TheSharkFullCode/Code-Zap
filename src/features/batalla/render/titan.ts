@@ -7,7 +7,7 @@ import type { Piloto } from './piloto'
 import type { Recursos } from './recursos'
 
 const ALTO_CUERPO = 196
-const GIRO = { minimo: -0.12, maximo: 1.42, reposo: 0.42, cabeza: 0.3 } as const
+const GIRO = { minimo: -0.12, maximo: 1.75, reposo: 0.42, cabeza: 0.3 } as const
 const DURA = { golpe: 0.6, grito: 0.55, furia: 0.8, super: 0.9, humo: 1.1 } as const
 const COMBATE = { grito: 1, carga: 2, super: 3 } as const
 const EMOCION = { golpe: 0, herido: 1, furia: 2, victoria: 3 } as const
@@ -66,7 +66,7 @@ export class Titan implements Piloto {
     const { hombro, brazo, punta } = this.huesos
     const desde = this.enPantalla(pie, hombro)
     // El cañón queda un poco por debajo del hombro: se corrige para que apunte de verdad.
-    const [alto, ancho] = [desde.y - hacia.y, Math.max(0, (hacia.x - desde.x) * this.mira)]
+    const [alto, ancho] = [desde.y - hacia.y, (hacia.x - desde.x) * this.mira]
     const desvio = Math.asin(Math.min(1, ((punta.y - brazo.y) * this.escala) / Math.max(1, Math.hypot(alto, ancho))))
     const angulo = Math.atan2(alto, ancho) + desvio
     this.angulo = this.destino = Math.min(GIRO.maximo, Math.max(GIRO.minimo, angulo))
@@ -195,11 +195,12 @@ export class Titan implements Piloto {
     ctx.rotate(-(this.angulo - GIRO.reposo) * GIRO.cabeza)
     ctx.translate(VISOR.x - h.cabeza.x, VISOR.y - h.cabeza.y)
     ctx.globalCompositeOperation = 'lighter'
-    ctx.fillStyle = `rgb(255 30 20 / ${this.furia * (60 + Math.sin(tiempo * 14) * 20)}%)`
-    ctx.filter = 'blur(5px)'
-    ctx.beginPath()
-    ctx.ellipse(0, 0, 40, 15, 0.05, 0, Math.PI * 2)
-    ctx.fill()
+    ctx.scale(1, 0.42)
+    const brasa = ctx.createRadialGradient(0, 0, 6, 0, 0, 50)
+    brasa.addColorStop(0, `rgb(255 30 20 / ${this.furia * (75 + Math.sin(tiempo * 14) * 20)}%)`)
+    brasa.addColorStop(1, 'rgb(255 30 20 / 0%)')
+    ctx.fillStyle = brasa
+    ctx.fillRect(-50, -50, 100, 100)
     ctx.restore()
   }
 

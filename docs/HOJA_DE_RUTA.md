@@ -3,7 +3,7 @@
 <p align="center">✅ &nbsp; 🔜 &nbsp; 💡</p>
 
 ## ✅ Hecho
-- Batalla completa: cometas, rayo, explosiones, escudos, combos y onda de choque
+- Batalla completa: cometas, rayo, explosiones, escudos, combos y superdisparo
 - 5 mundos, 25 niveles y 5 jefes
 - Música con tensión y efectos de sonido
 - Guía de dedos y entrenamiento con las teclas flojas

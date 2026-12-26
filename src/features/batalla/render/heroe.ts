@@ -4,7 +4,7 @@ import type { Batalla } from '../../../lib/motor/tipos'
 import type { Punto } from './particulas'
 import type { Piloto } from './piloto'
 
-const DURA = { disparo: 0.3, remate: 0.24, celebra: 0.36, susto: 0.7, super: 0.8, humo: 1.1 } as const
+const DURA = { disparo: 0.75, remate: 0.24, celebra: 0.36, susto: 0.7, super: 0.8 } as const
 const VUELO = 60
 type Postura = keyof FichaHeroe['posturas']
 
@@ -91,7 +91,7 @@ export class Heroe implements Piloto {
   }
 
   humo(pie: Punto): Punto | null {
-    return this.postura === 'quieto' && this.sinDisparar < DURA.humo ? this.punta(pie) : null
+    return this.postura === 'disparo' && !this.cargando && this.sinDisparar > 0.12 ? this.punta(pie) : null
   }
 
   centro(pie: Punto): Punto {
@@ -115,12 +115,12 @@ export class Heroe implements Piloto {
     const { ancho, alto } = this.medidas(postura)
     const tiembla = this.susto > 0 ? Math.sin(tiempo * 70) * 5 : 0
     const respira = Math.sin(tiempo * 2.6) * 0.008
-    ctx.save()
-    ctx.translate(pie.x + tiembla, pie.y + this.retroceso * 4 - this.altura)
     ctx.fillStyle = 'rgb(0 0 0 / 45%)'
     ctx.beginPath()
-    ctx.ellipse(0, -2, 62, 10, 0, 0, Math.PI * 2)
+    ctx.ellipse(pie.x, pie.y - 2, 62, 10, 0, 0, Math.PI * 2)
     ctx.fill()
+    ctx.save()
+    ctx.translate(pie.x + tiembla, pie.y + this.retroceso * 4 - this.altura)
     const giro = this.mira * (postura === 'disparo' ? this.ficha.lado : 1)
     ctx.scale(giro * (1 - respira), 1 + respira)
     const dibujo = this.dibujo(postura)

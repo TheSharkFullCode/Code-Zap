@@ -91,7 +91,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
     let viva = true
     const lienzo = lienzoRef.current
     if (lienzo) {
-      void Promise.all([cargarRecursos(tema, modo === 'jefe', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'")]).then(([recursos]) => {
+      void Promise.all([cargarRecursos(tema, modo === 'jefe', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'").catch(() => [])]).then(([recursos]) => {
         if (!viva) return
         partida.escena = new Escena(recursos, tema, leerColores(lienzo), HEROES[leerProgreso().heroe], modo !== 'normal')
         setLista(true)
@@ -140,6 +140,8 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
       cuadro = requestAnimationFrame(girar)
     }
     empezarMusica(CANCIONES[modo === 'normal' ? tema : modo])
+    // Se ha podido pausar mientras cargaba.
+    pausarMusica(pausaRef.current)
     if (modo === 'jefe') sonar('rugido')
     cuadro = requestAnimationFrame(girar)
     return () => {
