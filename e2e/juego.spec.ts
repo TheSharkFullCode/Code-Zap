@@ -87,4 +87,8 @@ test('la canción favorita suena en la batalla y se puede cambiar', async ({ pag
   await expect(suena).toHaveText(/El carrusel maldito/)
   await page.getByRole('button', { name: 'Cambiar de canción' }).click()
   await expect(suena).not.toHaveText(/El carrusel maldito/)
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').getByRole('button', { name: 'Cambiar de canción' }).click()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })

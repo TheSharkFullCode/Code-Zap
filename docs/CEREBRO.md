@@ -67,6 +67,7 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | Un fallo quita medio combo, no todo | Para que los poderes se puedan alcanzar |
 | 2026-12-26 | Destellos: dos por segundo como mucho | Más seguidos marean |
 | 2026-12-26 | La cámara lenta ya no salta al salvar un cometa por los pelos | A quien escribe despacio le pasaba mucho y parecía que el juego se quedaba pegado |
+| 2026-12-26 | Al cambiar de canción en la pausa, la nueva suena | Para poder elegirla escuchándola |
 | 2026-12-26 | Cada letra bien escrita da energía | Para que el superdisparo llegue aunque se escriba despacio |
 | 2026-12-26 | Los destellos se encienden y apagan con el botón ✨, no con el ajuste del sistema | Si Windows tenía las animaciones apagadas, no se veían |
 | 2026-12-26 | El superdisparo sustituye a la onda de choque | Oscar quiere un disparo que lo destruya todo |

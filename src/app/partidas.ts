@@ -1,4 +1,5 @@
 // Prepara cada tipo de partida y reparte los premios al terminar.
+import { MEZCLA_FACILES } from '../data/ajustes'
 import { CANCION_DE_NIVEL, type IdCancion } from '../data/musica'
 import { guarida, otroPaisaje, paisajeDe, type Paisaje } from '../data/paisajes'
 import { SUPERVIVENCIA } from '../data/modos'
@@ -10,7 +11,7 @@ import type { ModoBatalla } from '../lib/motor/tipos'
 import { calcularRango, type Rango } from '../lib/rangos'
 import { sacarPalabras } from '../lib/palabras'
 import { trocear } from '../lib/trocear'
-import { leerCancion } from '../store/disco'
+import { leerUltima } from '../store/disco'
 import { guardarMarca, leerProgreso, sumarExperiencia } from '../store/progreso'
 import type { Pieza, Resumen, Tema } from '../types/juego'
 
@@ -23,7 +24,7 @@ export function montar(partida: Partida): Montaje | null {
   const { escritura, teclas, mundos, modoMusica, favoritas } = leerProgreso()
   const viaja = mundos === 'azar'
   const ambientar = (tema: Tema, propia: IdCancion, jefe = false) => ({
-    viaja, paisaje: viaja ? otroPaisaje(null) : jefe ? guarida(tema) : paisajeDe(tema), cancion: elegirCancion(modoMusica, favoritas, propia, leerCancion()),
+    viaja, paisaje: viaja ? otroPaisaje(null) : jefe ? guarida(tema) : paisajeDe(tema), cancion: elegirCancion(modoMusica, favoritas, propia, leerUltima()),
   })
   const palabras = escritura === 'palabras'
   const cortar = palabras ? sacarPalabras : trocear
@@ -31,7 +32,7 @@ export function montar(partida: Partida): Montaje | null {
     const encontrado = buscarNivel(partida.id)
     if (!encontrado) return null
     const { nivel, mundo } = encontrado
-    return { titulo: nivel.titulo, piezas: mezclarFaciles(cortar(nivel.lineas)), ...ambientar(mundo.tema, CANCION_DE_NIVEL[nivel.id], nivel.jefe), modo: nivel.jefe ? 'jefe' : 'normal', lineas: nivel.lineas.map(([codigo]) => codigo) }
+    return { titulo: nivel.titulo, piezas: mezclarFaciles(cortar(nivel.lineas), Math.random, MEZCLA_FACILES.topeNivel), ...ambientar(mundo.tema, CANCION_DE_NIVEL[nivel.id], nivel.jefe), modo: nivel.jefe ? 'jefe' : 'normal', lineas: nivel.lineas.map(([codigo]) => codigo) }
   }
   const todas = cortar(MUNDOS.flatMap((mundo) => mundo.niveles).flatMap((nivel) => nivel.lineas))
   if (partida.tipo === 'dedos') return { titulo: 'Entrenamiento', piezas: mezclarFaciles(crearEntrenamiento(todas, palabras ? soloLetras(teclas) : teclas, Math.random, palabras)), ...ambientar('selva', 'dedos'), modo: 'normal', lineas: [] }

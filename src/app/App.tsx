@@ -11,7 +11,7 @@ import { ResultadoPage } from '../features/resultado/ResultadoPage'
 import { abrirAudio } from '../services/audio/contexto'
 import { silenciarEfectos } from '../services/audio/efectos'
 import { pausarMusica, silenciarMusica } from '../services/audio/musica'
-import { ponerCancion } from '../store/disco'
+import { ponerMenu } from '../store/disco'
 import { leerProgreso } from '../store/progreso'
 import type { Resumen } from '../types/juego'
 import { montar, premiar, type Montaje, type Partida, type Premio } from './partidas'
@@ -37,7 +37,7 @@ function useMusicaDeMenu(activa: boolean): void {
     const empezar = () => {
       esperar.abort()
       prepararSonido()
-      ponerCancion('menu')
+      ponerMenu()
     }
     const alOcultar = () => pausarMusica(document.hidden)
     document.addEventListener('visibilitychange', alOcultar)
@@ -86,7 +86,7 @@ export function App() {
           alEntrenar={() => setPantalla({ ver: 'dedos' })} alElegirMusica={() => setPantalla({ ver: 'musica' })} />
       )
       case 'mapa': return <MapaPage inicial={mundo} alElegir={abrirMision} alVolver={irAlInicio} />
-      case 'musica': return <MusicaPage alVolver={() => { ponerCancion('menu'); irAlInicio() }} />
+      case 'musica': return <MusicaPage alVolver={() => { ponerMenu(); irAlInicio() }} />
       case 'dedos': return <DedosPage alJugar={() => jugar({ tipo: 'dedos' })} alVolver={irAlInicio} />
       case 'mision': return actual ? (
         <MisionPage {...actual} alJugar={() => jugar({ tipo: 'nivel', id: actual.nivel.id })} alVolver={() => setPantalla({ ver: 'mapa' })} />

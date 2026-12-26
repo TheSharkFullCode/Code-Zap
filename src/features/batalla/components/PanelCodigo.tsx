@@ -32,7 +32,8 @@ export function PanelCodigo({ titulo, lineas, piezas: todas, estados }: Props) {
   const suelto = lineas.length === 0
   const porLinea = Map.groupBy(suelto ? piezas.filter((pieza) => estados[pieza.id] !== 'espera') : piezas, (pieza) => pieza.linea)
   const numeros = suelto ? [...porLinea.keys()] : lineas.map((_, i) => i)
-  const actual = piezas.find((pieza) => estados[pieza.id] !== 'hecha')?.linea ?? Infinity
+  // Con trozos sueltos, la última que ha salido: las perdidas vuelven más tarde y dejarían el panel clavado arriba.
+  const actual = (suelto ? piezas.findLast((pieza) => estados[pieza.id] !== 'espera') : piezas.find((pieza) => estados[pieza.id] !== 'hecha'))?.linea ?? Infinity
   const actualRef = useRef<HTMLLIElement>(null)
   useEffect(() => { actualRef.current?.scrollIntoView({ block: 'nearest' }) }, [actual])
   return (

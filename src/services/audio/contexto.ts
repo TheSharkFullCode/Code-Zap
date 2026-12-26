@@ -1,5 +1,5 @@
 // Salida de sonido común: un canal para la música y otro para los efectos.
-interface Salida { ctx: AudioContext; musica: GainNode; efectos: GainNode; ruido: AudioBuffer; ecos: Record<'musica' | 'efectos', ConvolverNode> }
+export interface Salida { ctx: AudioContext; musica: GainNode; efectos: GainNode; ruido: AudioBuffer; ecos: Record<'musica' | 'efectos', AudioNode> }
 
 const SEGUNDOS_ECO = 2.8
 const VOLUMEN = { musica: 0.32, efectos: 0.55 } as const

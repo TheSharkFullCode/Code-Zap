@@ -25,6 +25,12 @@ describe('palabras fáciles', () => {
       expect(mezcla.length, nivel.id).toBeGreaterThan(codigo.length)
     }
   })
+  it('en los niveles largos respeta el tope', () => {
+    const largo = Array.from({ length: 200 }, (_, id) => ({ id, texto: 'const', linea: id, antes: '', tipo: 'palabra' as const }))
+    const faciles = mezclarFaciles(largo, crearAzar(2), 20).filter((p) => p.facil).length
+    expect(faciles).toBeGreaterThan(8)
+    expect(faciles).toBeLessThan(36)
+  })
   it('en modo palabras las muy largas se escriben solas', () => {
     const piezas = sacarPalabras([['localStorage.setItem(clave)', '']])
     expect(piezas.map((p) => p.texto)).toEqual(['setItem', 'clave'])

@@ -34,7 +34,7 @@ export function BatallaPage({ titulo, piezas, paisaje, viaja, cancion, modo, lin
   const { fase } = vista
   return (
     <main className="batalla" data-letra={vista.letra ?? ''} data-fase={lista ? fase : 'cargando'}>
-      <Marcador vista={vista} total={modo === 'supervivencia' ? null : piezas.length} alPausar={() => cambiarPausa(true)} />
+      <Marcador vista={vista} lista={lista} total={modo === 'supervivencia' ? null : piezas.length} alPausar={() => cambiarPausa(true)} />
       <div className="batalla-escena">
         <canvas ref={lienzoRef} aria-label="Cometas con código cayendo sobre la ciudad" />
         {fase === 'cuenta' ? (

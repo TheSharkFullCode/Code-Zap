@@ -22,22 +22,28 @@ export function InicioPage({ alJugar, alSobrevivir, alEntrenar, alElegirMusica }
         <h1 className="inicio-titulo">Code Zap</h1>
         <p className="inicio-lema">Vienen a por la ciudad. Tu única arma es el teclado.</p>
         <BarraRango />
+        <div className="inicio-botones">
+          <button className="boton boton-principal" onClick={alJugar}>🚀 Jugar</button>
+          <button className="boton" onClick={alSobrevivir}>💀 Supervivencia</button>
+          <button className="boton" onClick={alEntrenar}>⌨️ Entrenar dedos</button>
+          <button className="boton" onClick={alElegirMusica}>🎵 Música</button>
+        </div>
         <ElegirHeroe />
         <div className="inicio-fila">
-        <fieldset className="inicio-grupo inicio-velocidad">
-          <legend>Qué escribes</legend>
-          <button className="boton" aria-pressed={escritura === 'palabras'} onClick={() => cambiarOpcion({ escritura: 'palabras' })}>
-            🔤 Solo palabras<small>los símbolos se ponen solos</small>
-          </button>
-          <button className="boton" aria-pressed={escritura === 'codigo'} onClick={() => cambiarOpcion({ escritura: 'codigo' })}>
-            {'{ }'} Código completo<small>con llaves, corchetes y todo</small>
-          </button>
-        </fieldset>
-        <fieldset className="inicio-grupo inicio-velocidad">
-          <legend>Planetas</legend>
-          <button className="boton" aria-pressed={mundos === 'azar'} onClick={() => cambiarOpcion({ mundos: 'azar' })}>🎲 Van cambiando<small>mundos al azar</small></button>
-          <button className="boton" aria-pressed={mundos === 'fijos'} onClick={() => cambiarOpcion({ mundos: 'fijos' })}>🪐 Fijos<small>cada mundo, el suyo</small></button>
-        </fieldset>
+          <fieldset className="inicio-grupo inicio-velocidad">
+            <legend>Qué escribes</legend>
+            <button className="boton" aria-pressed={escritura === 'palabras'} onClick={() => cambiarOpcion({ escritura: 'palabras' })}>
+              🔤 Solo palabras<small>los símbolos se ponen solos</small>
+            </button>
+            <button className="boton" aria-pressed={escritura === 'codigo'} onClick={() => cambiarOpcion({ escritura: 'codigo' })}>
+              {'{ }'} Código completo<small>con llaves, corchetes y todo</small>
+            </button>
+          </fieldset>
+          <fieldset className="inicio-grupo inicio-velocidad">
+            <legend>Planetas</legend>
+            <button className="boton" aria-pressed={mundos === 'azar'} onClick={() => cambiarOpcion({ mundos: 'azar' })}>🎲 Van cambiando</button>
+            <button className="boton" aria-pressed={mundos === 'fijos'} onClick={() => cambiarOpcion({ mundos: 'fijos' })}>🪐 Fijos</button>
+          </fieldset>
         </div>
         <fieldset className="inicio-grupo inicio-velocidad">
           <legend>Velocidad de los cometas</legend>
@@ -50,12 +56,6 @@ export function InicioPage({ alJugar, alSobrevivir, alEntrenar, alElegirMusica }
             )
           })}
         </fieldset>
-        <div className="inicio-botones">
-          <button className="boton boton-principal" onClick={alJugar}>🚀 Jugar</button>
-          <button className="boton" onClick={alSobrevivir}>💀 Supervivencia</button>
-          <button className="boton" onClick={alEntrenar}>⌨️ Entrenar dedos</button>
-          <button className="boton" onClick={alElegirMusica}>🎵 Música</button>
-        </div>
         <p className="inicio-estrellas">⭐ {totalEstrellas(marcas)} de {ESTRELLAS_POSIBLES}{record ? ` · 💀 Récord: ${record.toLocaleString('es')}` : ''}</p>
         <footer>Hecho por <b>Oscar Rodríguez</b></footer>
       </main>

@@ -9,7 +9,7 @@ function Dato({ nombre, children, fuerte = false }: { nombre: string; children: 
   return <div className={`dato ${fuerte ? 'dato-fuerte' : ''}`}><span>{nombre}</span><b>{children}</b></div>
 }
 
-export function Marcador({ vista, total, alPausar }: { vista: Vista; total: number | null; alPausar: () => void }) {
+export function Marcador({ vista, total, lista, alPausar }: { lista: boolean; vista: Vista; total: number | null; alPausar: () => void }) {
   const cargada = vista.energia >= 100
   return (
     <header className="marcador">
@@ -23,7 +23,7 @@ export function Marcador({ vista, total, alPausar }: { vista: Vista; total: numb
         <span>{cargada ? '⚡ ¡SUPERDISPARO! Pulsa Enter' : '⚡ Superdisparo'}</span>
         <div className="energia-barra"><i style={{ width: `${vista.energia}%` }} /></div>
       </div>
-      <Tocadiscos />
+      <Tocadiscos activo={lista && (vista.fase === 'cuenta' || vista.fase === 'jugando')} />
       <Opciones conTeclado />
     </header>
   )

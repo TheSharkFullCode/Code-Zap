@@ -3,8 +3,10 @@ import { MEZCLA_FACILES } from '../data/ajustes'
 import { FACILES } from '../data/faciles'
 import type { Pieza } from '../types/juego'
 
-/** El código conserva su orden; las fáciles no son de ninguna línea. Los id se rehacen: el motor los usa como posición. */
-export function mezclarFaciles(piezas: readonly Pieza[], azar = Math.random): Pieza[] {
+/** El código conserva su orden; las fáciles no son de ninguna línea. Los id se rehacen: el motor los usa como posición.
+ * tope: cuántas fáciles salen, de media, como mucho. */
+export function mezclarFaciles(piezas: readonly Pieza[], azar = Math.random, tope = Infinity): Pieza[] {
+  const suerte = Math.min(MEZCLA_FACILES.suerte, tope / (piezas.length * MEZCLA_FACILES.hasta))
   let bolsa: (typeof FACILES)[number][] = []
   // Como una baraja: no se repite ninguna hasta que han salido todas.
   const sacar = () => {
@@ -13,7 +15,7 @@ export function mezclarFaciles(piezas: readonly Pieza[], azar = Math.random): Pi
   }
   return piezas
     .flatMap((pieza) => {
-      const cuantas = Array.from({ length: MEZCLA_FACILES.hasta }, azar).filter((suerte) => suerte < MEZCLA_FACILES.suerte).length
+      const cuantas = Array.from({ length: MEZCLA_FACILES.hasta }, azar).filter((n) => n < suerte).length
       return [...Array.from({ length: cuantas }, () => ({ ...sacar(), id: 0, linea: -1, antes: '', facil: true })), pieza]
     })
     .map((pieza, id) => ({ ...pieza, id }))

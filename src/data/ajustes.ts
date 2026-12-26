@@ -47,8 +47,9 @@ export const COMBO_TRAS_FALLO = 0.5
 
 /** Cómo llegan los cometas: casi siempre dos o tres juntos y lentos; a veces uno solo y rápido. */
 export const GRUPOS = { rapido: 0.16, uno: 0.1, dos: 0.44, letrasRapido: 9, caidaRapido: 3.4, escrituraRapido: 1.8 } as const
-/** Palabras cortas que se mezclan con el código: antes de cada palabra del nivel pueden salir hasta tantas, cada una con esta probabilidad. */
-export const MEZCLA_FACILES = { hasta: 2, suerte: 0.42 } as const
+/** Palabras cortas que se mezclan con el código: antes de cada palabra del nivel pueden salir hasta tantas, cada una con esta probabilidad.
+ * En los niveles largos salen menos, para que no se hagan eternos. */
+export const MEZCLA_FACILES = { hasta: 2, suerte: 0.42, topeNivel: 20 } as const
 /** En modo palabras, las más largas se escriben solas. */
 export const LETRAS_MAXIMAS = 8
 /** Segundos en cada planeta cuando los mundos van al azar. */

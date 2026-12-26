@@ -184,7 +184,7 @@ export class Escena {
     const humo = this.heroe.humo(this.pie)
     if (humo && Math.random() < dt * 26) this.particulas.humo(humo)
     this.tronar(dt, b)
-    const llega = b.fase === 'jugando' ? this.viaje.avanzar(dt) : null
+    const llega = this.viaje.avanzar(dt, b.fase === 'jugando')
     if (llega) this.particulas.cartel({ x: this.pie.x, y: ALTO * 0.3 }, `🪐 ${llega.nombre}`, this.colores.aviso, 44)
   }
 

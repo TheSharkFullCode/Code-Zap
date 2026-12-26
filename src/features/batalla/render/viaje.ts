@@ -37,8 +37,8 @@ export class Viaje {
     if (this.siguiente) this.siguiente = this.montar(this.siguiente.vista)
   }
 
-  /** Devuelve el planeta en el momento en que se empieza a ver. */
-  avanzar(dt: number): Paisaje | null {
+  /** Devuelve el planeta en el momento en que se empieza a ver. Un cambio empezado se termina aunque acabe la batalla. */
+  avanzar(dt: number, jugando: boolean): Paisaje | null {
     if (!this.viaja) return null
     if (this.siguiente) {
       const antes = this.mezcla
@@ -52,6 +52,7 @@ export class Viaje {
       }
       return llega
     }
+    if (!jugando) return null
     this.falta -= dt
     if (this.falta <= 0 && !this.cargando) {
       this.cargando = true
