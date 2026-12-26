@@ -20,3 +20,7 @@
 [data-tema='tecno'] .particulas i { bottom: 4%; color: #7ff6ff; font: 700 15px var(--letra-codigo); text-shadow: 0 0 10px #35d9ff; animation-name: transmitir; }
 [data-tema='tecno'] .particulas i::before { content: attr(data-signo); }
 @keyframes transmitir { from { opacity: 0; transform: translateY(0); } 15%, 75% { opacity: 1; } to { opacity: 0; transform: translateY(-220px); } }
+
+/* Volcán: brasas que saltan. */
+[data-tema='volcan'] .particulas i { bottom: 20%; border-radius: 50%; background: radial-gradient(circle, #fff3c0, #ff8a2a 55%, #ff3b12); box-shadow: 0 0 10px #ff6a1f; animation-name: arder; animation-timing-function: ease-out; }
+@keyframes arder { from { opacity: 0; transform: translateY(0) scale(1.2); } 15% { opacity: 1; } to { opacity: 0; transform: translate(calc(var(--desvio) * 1.6), -200px) scale(0.2); } }
