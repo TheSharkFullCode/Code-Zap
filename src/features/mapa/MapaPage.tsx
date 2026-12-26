@@ -25,6 +25,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
   const { marcas } = useProgreso()
   const [elegido, setElegido] = useState<Mundo>(() => MUNDOS.find((mundo) => mundo.id === inicial) ?? MUNDOS[0])
   const ganadas = (mundo: Mundo) => mundo.niveles.reduce((suma, nivel) => suma + (marcas[nivel.id]?.estrellas ?? 0), 0)
+  const vencido = (mundo: Mundo) => mundo.niveles.every((nivel) => !nivel.jefe || nivel.id in marcas)
   return (
     <main className="mapa">
       <CieloVivo />
@@ -36,7 +37,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
       </div>
       <div className="mapa-cielo" onPointerMove={moverFondo}>
         <img className="mapa-fondo" src={IMAGENES.mapa} alt="" />
-        <Ruta />
+        <Ruta vencidos={MUNDOS.map(vencido)} />
         {MUNDOS.map((mundo, n) => (
           <Planeta key={mundo.id} mundo={mundo} numero={n + 1} elegido={elegido.id === mundo.id} estrellas={ganadas(mundo)} alElegir={() => setElegido(mundo)} />
         ))}

@@ -1,2 +1,4 @@
 .ruta { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ruta path { fill: none; stroke: var(--texto-suave); stroke-width: 0.28; stroke-linecap: round; stroke-dasharray: 0.1 1.3; opacity: 0.5; }
+.ruta path.ruta-abierta { stroke: var(--aviso); stroke-width: 0.42; opacity: 1; animation: avanzar-ruta 1.1s linear infinite; }
+@keyframes avanzar-ruta { to { stroke-dashoffset: -1.4; } }
