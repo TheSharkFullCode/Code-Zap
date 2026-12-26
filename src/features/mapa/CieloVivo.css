@@ -2,3 +2,4 @@
 .mapa { position: relative; isolation: isolate; }
 .cielo-vivo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .mapa-fondo { mix-blend-mode: screen; }
+.mapa-fondo { translate: var(--fondo-x, 0) var(--fondo-y, 0); transition: translate 0.5s ease-out; }

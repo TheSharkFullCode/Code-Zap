@@ -1,5 +1,5 @@
 // Mapa: los 5 planetas. Al elegir uno salen sus misiones.
-import { useState } from 'react'
+import { useState, type PointerEvent } from 'react'
 import { BarraRango } from '../../components/BarraRango'
 import { Estrellas } from '../../components/Estrellas'
 import { Opciones } from '../../components/Opciones'
@@ -12,6 +12,13 @@ import { Planeta } from './Planeta'
 import './Mapa.css'
 
 interface Props { inicial: string; alElegir: (id: string) => void; alVolver: () => void }
+
+/** El fondo se mueve un poco al revés que el ratón: da profundidad. */
+function moverFondo({ currentTarget, clientX, clientY }: PointerEvent<HTMLDivElement>): void {
+  const { left, top, width, height } = currentTarget.getBoundingClientRect()
+  currentTarget.style.setProperty('--fondo-x', `${(0.5 - (clientX - left) / width) * 3}%`)
+  currentTarget.style.setProperty('--fondo-y', `${(0.5 - (clientY - top) / height) * 3}%`)
+}
 
 export function MapaPage({ inicial, alElegir, alVolver }: Props) {
   const { marcas } = useProgreso()
@@ -26,7 +33,7 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
         <BarraRango />
         <Opciones />
       </div>
-      <div className="mapa-cielo">
+      <div className="mapa-cielo" onPointerMove={moverFondo}>
         <img className="mapa-fondo" src={IMAGENES.mapa} alt="" />
         {MUNDOS.map((mundo, n) => (
           <Planeta key={mundo.id} mundo={mundo} numero={n + 1} elegido={elegido.id === mundo.id} estrellas={ganadas(mundo)} alElegir={() => setElegido(mundo)} />
