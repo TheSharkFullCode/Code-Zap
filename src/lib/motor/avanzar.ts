@@ -1,6 +1,7 @@
 // Hace pasar el tiempo: lanza cometas, los mueve y resuelve los impactos.
 import { MOTOR, PUNTOS } from '../../data/ajustes'
 import { tiempoCaida, tiempoEscritura } from './crear'
+import { soltarSuper } from './teclear'
 import type { Batalla, Cometa, Suceso } from './tipos'
 
 function elegirCiudad(b: Batalla): number {
@@ -58,6 +59,10 @@ export function avanzar(b: Batalla, dt: number): Suceso[] {
     return sucesos
   }
   if (b.fase !== 'jugando') return sucesos
+  if (b.carga > 0) {
+    b.carga = Math.max(0, b.carga - dt)
+    return b.carga === 0 ? [soltarSuper(b)] : sucesos
+  }
   b.tiempo += dt
   b.gracia = Math.max(0, b.gracia - dt)
   b.espera -= dt

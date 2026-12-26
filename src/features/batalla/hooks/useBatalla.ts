@@ -5,15 +5,16 @@ import { CANCIONES } from '../../../data/canciones'
 import { HEROES } from '../../../data/heroes'
 import { avanzar } from '../../../lib/motor/avanzar'
 import { crearBatalla } from '../../../lib/motor/crear'
-import { lanzarOnda, soltar, teclear } from '../../../lib/motor/teclear'
+import { cargarSuper, soltar, teclear } from '../../../lib/motor/teclear'
 import type { Batalla, ModoBatalla, Suceso } from '../../../lib/motor/tipos'
 import { sonar } from '../../../services/audio/efectos'
 import { empezarMusica, pararMusica, pausarMusica } from '../../../services/audio/musica'
 import { leerProgreso, sumarTeclas } from '../../../store/progreso'
 import type { DatoTecla, Pieza, Resumen, Tema } from '../../../types/juego'
 import { leerColores } from '../render/colores'
-import { ALTO, Escena } from '../render/escena'
+import { Escena } from '../render/escena'
 import { cargarRecursos } from '../render/recursos'
+import { ALTO } from '../render/terreno'
 import { crearVigia, sonarSucesos } from './sonidos'
 import { hacerResumen, hacerVista, type Vista } from './vista'
 
@@ -79,9 +80,9 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
 
   const procesar = useCallback((sucesos: readonly Suceso[]) => {
     if (sucesos.length === 0) return
-    if (sucesos.some((s) => s.tipo === 'victoria' || (s.tipo === 'destruido' && s.apurado))) frenar.current = true
+    if (sucesos.some((s) => s.tipo === 'victoria' || s.tipo === 'super' || (s.tipo === 'destruido' && s.apurado))) frenar.current = true
     apuntarTeclas(partida.teclas, sucesos)
-    partida.escena?.manejar(sucesos)
+    partida.escena?.manejar(sucesos, partida.batalla.combo)
     sonarSucesos(sucesos)
     setVista(hacerVista(partida.batalla))
   }, [partida])
@@ -90,9 +91,9 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
     let viva = true
     const lienzo = lienzoRef.current
     if (lienzo) {
-      void Promise.all([cargarRecursos(tema, modo === 'jefe', leerProgreso().heroe), document.fonts.load("700 25px 'JetBrains Mono'")]).then(([recursos]) => {
+      void Promise.all([cargarRecursos(tema, modo === 'jefe', leerProgreso().heroe, leerColores(lienzo).acento), document.fonts.load("700 25px 'JetBrains Mono'")]).then(([recursos]) => {
         if (!viva) return
-        partida.escena = new Escena(recursos, tema, leerColores(lienzo), HEROES[leerProgreso().heroe])
+        partida.escena = new Escena(recursos, tema, leerColores(lienzo), HEROES[leerProgreso().heroe], modo !== 'normal')
         setLista(true)
       })
     }
@@ -118,7 +119,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
           if (frenar.current) lento = CAMARA_LENTA.dura
           frenar.current = false
           procesar(avanzar(batalla, paso))
-          escena.avanzar(paso)
+          escena.avanzar(paso, batalla)
           vigilar(batalla)
         }
         const escala = ajustarLienzo(ctx.canvas, escena)
@@ -152,7 +153,7 @@ export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { pie
     const pulsar = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return e.repeat ? undefined : cambiarPausa(!pausaRef.current)
       if (pausaRef.current) return
-      if (e.key === 'Enter') { e.preventDefault(); procesar(lanzarOnda(partida.batalla)) }
+      if (e.key === 'Enter') { e.preventDefault(); procesar(cargarSuper(partida.batalla)) }
       else if (e.key === 'Backspace') { e.preventDefault(); soltar(partida.batalla) }
       else if (esLetra(e)) { e.preventDefault(); if (!e.repeat) procesar(teclear(partida.batalla, e.key)) }
     }

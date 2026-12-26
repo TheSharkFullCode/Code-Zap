@@ -3,7 +3,7 @@
 <p align="center">🚀 &nbsp; ☄️ &nbsp; 🐧 &nbsp; ⌨️ &nbsp; 🏆 &nbsp; ✨</p>
 
 ## 📍 Estado
-v1.1 jugable: 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
+v1.2 jugable: Titán por piezas que apunta, superdisparo, explosiones y relámpagos animados, 5 mundos, 25 niveles, 5 jefes, supervivencia, 3 pilotos, rangos, racha, récords, música de tensión, guía de dedos y entrenamiento. Todas las imágenes de Oscar están puestas.
 
 ## ✨ Qué es
 Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y React.
@@ -20,9 +20,12 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | cómo se parte el código en cometas | `src/lib/trocear.ts` | batalla, entrenamiento |
 | estrellas, precisión, ppm | `src/lib/puntos.ts` | marcador, resultado, mapa |
 | teclado y dedos | `src/data/teclado.ts`, `src/lib/teclas.ts` | guía, entrenamiento, ritmo |
-| rayo, explosiones, humo | `render/particulas.ts` | batalla |
+| rayo del arma, explosión, relámpagos, energía | `render/destellos.ts` | batalla |
+| chispas, humo, pedazos, textos | `render/particulas.ts` | batalla |
+| Titán: apuntar, gritos, vuelo | `render/titan.ts`, `esqueleto` en `src/data/heroes.ts` | batalla |
+| superdisparo: reglas | `src/lib/motor/teclear.ts`, `cargaSuper` en `src/data/ajustes.ts` | batalla |
 | pilotos: posturas, arma, tamaño | `src/data/heroes.ts` | batalla e inicio |
-| pilotos: animación | `render/heroe.ts` | batalla |
+| Forajido y Hacker: animación | `render/heroe.ts` | batalla |
 | rangos y experiencia | `src/lib/rangos.ts` | inicio, mapa, resultado |
 | racha de días | `src/lib/racha.ts` | inicio, mapa, resultado |
 | supervivencia, premios, récords | `src/app/partidas.ts` | batalla, resultado |
@@ -52,6 +55,8 @@ Juego de defensa espacial para ganar velocidad escribiendo código JavaScript y 
 | 2026-12-26 | Música y efectos creados con código | Sin licencias ni descargas |
 | 2026-12-26 | El código perdido vuelve a caer | Si no, un nivel corto se ganaba sin escribir |
 | 2026-12-26 | Imágenes ya recortadas en WebP; los originales en `originales/`, fuera de Git | Pesan mucho menos y el juego carga antes |
+| 2026-12-26 | El superdisparo sustituye a la onda de choque | Oscar quiere un disparo que lo destruya todo |
+| 2026-12-26 | No se usa el código del pingüino SVG de Gemini | Se maneja con ratón y se ve peor que Titán; se aprovechan sus ideas: brazo que apunta, fuego, vuelo y ráfaga |
 | 2026-12-26 | Progreso en el navegador | Se juega sin registrarse; preparado para pasar a Supabase |
 
 ## 🎫 Tickets abiertos

@@ -26,9 +26,15 @@ const EFECTOS = {
   alarma: (s: Salida, t: number) => [0, 0.17].forEach((pausa) =>
     tocar(s, 'efectos', t + pausa, { frecuencia: 720, hasta: 980, onda: 'square', volumen: 0.14, dura: 0.13, filtro: 2400 })),
   combo: (s: Salida, t: number) => melodia(s, t, [523, 659, 784, 1047], 0.06, 0.13),
-  onda: (s: Salida, t: number) => {
-    tocar(s, 'efectos', t, { frecuencia: 70, hasta: 900, onda: 'sawtooth', volumen: 0.45, dura: 0.65, filtro: 1800 })
-    golpear(s, 'efectos', t, { volumen: 0.5, dura: 0.7, filtro: 300, hasta: 5000 })
+  /** Sube durante lo mismo que tarda la carga. */
+  carga: (s: Salida, t: number) => {
+    for (const [desde, hasta] of [[60, 720], [90, 1090]]) tocar(s, 'efectos', t, { frecuencia: desde, hasta, onda: 'sawtooth', volumen: 0.3, dura: 0.9, filtro: 2400, entrada: 0.6, eco: 0.3 })
+    golpear(s, 'efectos', t, { volumen: 0.25, dura: 0.9, filtro: 300, hasta: 7000 })
+  },
+  superdisparo: (s: Salida, t: number) => {
+    golpear(s, 'efectos', t, { volumen: 1, dura: 1.9, filtro: 6000, hasta: 40, eco: 0.7 })
+    tocar(s, 'efectos', t, { frecuencia: 125, hasta: 22, onda: 'sine', volumen: 1, dura: 1.7, eco: 0.4 })
+    for (const pausa of [0, 0.09, 0.2]) tocar(s, 'efectos', t + pausa, { frecuencia: 2100, hasta: 90, onda: 'sawtooth', volumen: 0.3, dura: 0.5, filtro: 5200, eco: 0.5 })
   },
   reparar: (s: Salida, t: number) => melodia(s, t, [784, 988, 1175, 1568, 1976], 0.05, 0.22),
   /** El rugido del jefe: graves sucios que caen y un golpe de ruido. */

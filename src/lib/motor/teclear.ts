@@ -47,7 +47,7 @@ function destruir(b: Batalla, cometa: Cometa): Suceso[] {
 }
 
 export function teclear(b: Batalla, letra: string): Suceso[] {
-  if (b.fase !== 'jugando' || b.cometas.length === 0) return []
+  if (b.fase !== 'jugando' || b.carga > 0 || b.cometas.length === 0) return []
   const cometa = cometaObjetivo(b) ?? masBajo(b.cometas.filter((c) => c.pieza.texto[0] === letra))
   if (!cometa || cometa.pieza.texto[cometa.escrito] !== letra) return b.gracia > 0 ? [] : fallar(b)
 
@@ -74,10 +74,21 @@ export function soltar(b: Batalla): void {
   b.objetivo = null
 }
 
-/** Gasta la energía y empuja todos los cometas hacia arriba. */
-export function lanzarOnda(b: Batalla): Suceso[] {
-  if (b.fase !== 'jugando' || b.energia < MOTOR.energiaMax || b.cometas.length === 0) return []
+/** Empieza a cargar el superdisparo si la energía está llena. */
+export function cargarSuper(b: Batalla): Suceso[] {
+  if (b.fase !== 'jugando' || b.carga > 0 || b.energia < MOTOR.energiaMax || b.cometas.length === 0) return []
   b.energia = 0
-  for (const cometa of b.cometas) cometa.y = Math.max(0, cometa.y - MOTOR.empujeOnda)
-  return [{ tipo: 'onda' }]
+  b.carga = MOTOR.cargaSuper
+  b.objetivo = null
+  return [{ tipo: 'carga' }]
+}
+
+/** Destruye todos los cometas a la vez. No suma combo ni energía: esos se ganan escribiendo. */
+export function soltarSuper(b: Batalla): Suceso {
+  const { cometas } = b
+  const puntos = cometas.reduce((suma, c) => suma + puntosCometa(c.pieza.texto.length, 1 - c.y, 0, b.dificultad.bonus), 0)
+  for (const cometa of cometas) b.estados[cometa.pieza.id] = 'hecha'
+  b.cometas = []
+  b.puntos += puntos
+  return { tipo: 'super', cometas, puntos }
 }

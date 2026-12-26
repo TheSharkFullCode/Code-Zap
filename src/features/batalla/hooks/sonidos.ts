@@ -5,7 +5,7 @@ import { sonar, type NombreEfecto } from '../../../services/audio/efectos'
 import { cambiarTension } from '../../../services/audio/musica'
 
 const SONIDOS: Partial<Record<Suceso['tipo'], NombreEfecto>> = {
-  acierto: 'disparo', destruido: 'explosion', fallo: 'fallo', escudo: 'escudo', ciudad: 'ciudad', ruina: 'explosion', combo: 'combo', onda: 'onda', reparado: 'reparar',
+  acierto: 'disparo', destruido: 'explosion', fallo: 'fallo', escudo: 'escudo', ciudad: 'ciudad', ruina: 'explosion', combo: 'combo', carga: 'carga', super: 'superdisparo', reparado: 'reparar',
   victoria: 'victoria', derrota: 'derrota',
 }
 

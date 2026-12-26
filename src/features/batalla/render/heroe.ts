@@ -1,24 +1,31 @@
-// El piloto: cambia de postura al disparar, al destruir y al ganar.
+// Piloto por posturas enteras: Forajido y Hacker. También sirve a Titán si faltan sus piezas.
 import type { FichaHeroe } from '../../../data/heroes'
-import type { Fase } from '../../../lib/motor/tipos'
+import type { Batalla } from '../../../lib/motor/tipos'
 import type { Punto } from './particulas'
+import type { Piloto } from './piloto'
 
-const DURA = { disparo: 0.3, remate: 0.24, celebra: 0.36, susto: 0.7 } as const
+const DURA = { disparo: 0.3, remate: 0.24, celebra: 0.36, susto: 0.7, super: 0.8, humo: 1.1 } as const
+const VUELO = 60
 type Postura = keyof FichaHeroe['posturas']
 
-export class Heroe {
+export class Heroe implements Piloto {
   private postura: Postura = 'quieto'
   private queda = 0
   private celebraLuego = false
   private susto = 0
   private mira = 1
   private retroceso = 0
+  private sinDisparar = 9
+  private altura = 0
+  private cargando = false
   private readonly dibujos: HTMLCanvasElement[]
   private readonly ficha: FichaHeroe
+  private readonly acento: string
 
-  constructor(dibujos: HTMLCanvasElement[], ficha: FichaHeroe) {
+  constructor(dibujos: HTMLCanvasElement[], ficha: FichaHeroe, acento: string) {
     this.dibujos = dibujos
     this.ficha = ficha
+    this.acento = acento
   }
 
   private dibujo(postura: Postura): HTMLCanvasElement | undefined {
@@ -36,9 +43,14 @@ export class Heroe {
   disparar(pie: Punto, hacia: Punto): Punto {
     this.mira = hacia.x < pie.x ? -1 : 1
     this.retroceso = 1
+    this.sinDisparar = 0
     this.postura = 'disparo'
     this.queda = DURA.disparo
     this.celebraLuego = false
+    return this.punta(pie)
+  }
+
+  private punta(pie: Punto): Punto {
     if (this.dibujos.length === 0) return { x: pie.x, y: pie.y - 74 }
     const { ancho, alto } = this.medidas('disparo')
     return { x: pie.x + (this.ficha.punta.x - 0.5) * ancho * this.mira * this.ficha.lado, y: pie.y - alto * (1 - this.ficha.punta.y) }
@@ -57,7 +69,38 @@ export class Heroe {
     this.queda = DURA.susto
   }
 
+  enfurecer(): void {
+    this.postura = 'celebra'
+    this.queda = DURA.celebra
+    this.celebraLuego = false
+  }
+
+  cargar(): void {
+    this.cargando = true
+    this.postura = 'orgullo'
+    this.queda = Infinity
+  }
+
+  soltar(pie: Punto, hacia: Punto): Punto {
+    this.mira = hacia.x < pie.x ? -1 : 1
+    this.cargando = false
+    this.postura = 'disparo'
+    this.queda = DURA.super
+    this.sinDisparar = 0
+    return this.punta({ x: pie.x, y: pie.y - this.altura })
+  }
+
+  humo(pie: Punto): Punto | null {
+    return this.postura === 'quieto' && this.sinDisparar < DURA.humo ? this.punta(pie) : null
+  }
+
+  centro(pie: Punto): Punto {
+    return { x: pie.x, y: pie.y - this.altura - this.ficha.alto * 0.5 }
+  }
+
   avanzar(dt: number): void {
+    this.sinDisparar += dt
+    this.altura += ((this.cargando ? VUELO : 0) - this.altura) * Math.min(1, dt * 4.5)
     this.queda = Math.max(0, this.queda - dt)
     this.susto = Math.max(0, this.susto - dt)
     this.retroceso = Math.max(0, this.retroceso - dt * 9)
@@ -67,13 +110,13 @@ export class Heroe {
     this.celebraLuego = false
   }
 
-  pintar(ctx: CanvasRenderingContext2D, pie: Punto, tiempo: number, fase: Fase, acento: string): void {
+  pintar(ctx: CanvasRenderingContext2D, pie: Punto, tiempo: number, { fase }: Batalla): void {
     const postura = fase === 'victoria' ? 'orgullo' : fase === 'derrota' ? 'susto' : this.postura
     const { ancho, alto } = this.medidas(postura)
     const tiembla = this.susto > 0 ? Math.sin(tiempo * 70) * 5 : 0
     const respira = Math.sin(tiempo * 2.6) * 0.008
     ctx.save()
-    ctx.translate(pie.x + tiembla, pie.y + this.retroceso * 4)
+    ctx.translate(pie.x + tiembla, pie.y + this.retroceso * 4 - this.altura)
     ctx.fillStyle = 'rgb(0 0 0 / 45%)'
     ctx.beginPath()
     ctx.ellipse(0, -2, 62, 10, 0, 0, Math.PI * 2)
@@ -82,7 +125,7 @@ export class Heroe {
     ctx.scale(giro * (1 - respira), 1 + respira)
     const dibujo = this.dibujo(postura)
     if (dibujo) ctx.drawImage(dibujo, -ancho / 2, -alto, ancho, alto)
-    else this.pintarTorreta(ctx, acento)
+    else this.pintarTorreta(ctx, this.acento)
     ctx.restore()
   }
 

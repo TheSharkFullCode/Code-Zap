@@ -45,7 +45,7 @@ export function BatallaPage({ titulo, piezas, tema, modo, suelto, alTerminar, al
               <h2>Pausa</h2>
               <ul>
                 <li><kbd>Retroceso</kbd> suelta el cometa y deja elegir otro</li>
-                <li><kbd>Enter</kbd> lanza la onda de choque cuando está cargada</li>
+                <li><kbd>Enter</kbd> suelta el superdisparo cuando está cargado: lo destruye todo</li>
                 <li><b>Cometa dorado</b>: repara un escudo</li>
                 <li><kbd>Esc</kbd> pausa y continúa</li>
               </ul>

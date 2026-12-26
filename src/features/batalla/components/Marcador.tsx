@@ -19,7 +19,7 @@ export function Marcador({ vista, total, alPausar }: { vista: Vista; total: numb
       <Dato nombre="Precisión">{vista.precision}%</Dato>
       <Dato nombre={total === null ? 'Destruidos' : 'Código'}>{vista.hechas}{total === null ? '' : `/${total}`}</Dato>
       <div className={`energia ${cargada ? 'energia-lista' : ''}`}>
-        <span>{cargada ? '⚡ ¡Pulsa Enter!' : '⚡ Onda de choque'}</span>
+        <span>{cargada ? '⚡ ¡SUPERDISPARO! Pulsa Enter' : '⚡ Superdisparo'}</span>
         <div className="energia-barra"><i style={{ width: `${vista.energia}%` }} /></div>
       </div>
       <Opciones conTeclado />

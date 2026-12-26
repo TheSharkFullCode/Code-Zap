@@ -40,6 +40,8 @@ export interface Batalla {
   aciertos: number
   fallos: number
   energia: number
+  /** Lo que falta para que salga el superdisparo. 0 = no se está cargando. */
+  carga: number
 }
 
 export type Suceso =
@@ -51,5 +53,6 @@ export type Suceso =
   | { tipo: 'reparado'; ciudad: number }
   | { tipo: 'escudo' | 'ciudad' | 'ruina'; cometa: Cometa }
   | { tipo: 'combo'; por: number }
-  | { tipo: 'onda' }
+  | { tipo: 'carga' }
+  | { tipo: 'super'; cometas: Cometa[]; puntos: number }
   | { tipo: 'victoria' | 'derrota' }

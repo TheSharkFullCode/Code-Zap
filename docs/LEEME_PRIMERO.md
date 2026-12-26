@@ -14,7 +14,8 @@ Un juego de defensa espacial para ganar velocidad escribiendo **código de verda
 - El primer impacto rompe el escudo de la ciudad. El segundo la destruye. Sin ciudades, se pierde.
 - El código que se pierde **vuelve a caer**: solo se gana escribiéndolo todo.
 - El cometa **dorado** repara un escudo. Destruir uno en el último momento da puntos de más y frena el tiempo.
-- `Enter` lanza la onda de choque cuando está cargada: empuja los cometas hacia arriba.
+- `Enter` suelta el **superdisparo** cuando la energía está llena: Titán despega, el tiempo se para y revientan todos los cometas a la vez.
+- El rayo engorda con el combo: a 40 teclas seguidas lleva electricidad y a 80, espirales.
 - `Retroceso` suelta el cometa. `Esc` pausa.
 
 ⭐ por ganar · ⭐ por llegar al 95 % de precisión · ⭐ por salvar todas las ciudades.
@@ -49,7 +50,7 @@ El primer nivel de cada mundo está siempre abierto. Los demás se abren al supe
 
 **Cambiar una imagen.** Deja el archivo en `public/imagenes/` con el nombre de `docs/IMAGENES.md`.
 
-**Añadir un piloto.** Pon su hoja con 4 posturas en `public/imagenes/` y su ficha en `src/data/heroes.ts`: qué dibujo es cada postura y dónde está la punta del arma. Añade su nombre a `IdHeroe` en `src/types/juego.ts`.
+**Añadir un piloto.** Pon su hoja con 4 posturas en `public/imagenes/` y su ficha en `src/data/heroes.ts`: qué dibujo es cada postura y dónde está la punta del arma. Añade su nombre a `IdHeroe` en `src/types/juego.ts`. Si además tiene cuerpo, cabeza y brazo por separado, rellena `esqueleto` y podrá apuntar como Titán.
 
 **Cambiar colores.** `src/styles/variables.css`. El canvas lee de ahí el acento y los colores del código. Los cielos dibujados tienen su paleta en `render/fondo.ts`.
 

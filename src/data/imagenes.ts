@@ -7,6 +7,10 @@ export const IMAGENES = {
   cometas: ruta('cometas'),
   jefe: ruta('jefe'),
   fondoJefe: ruta('fondo-jefe'),
+  pedazos: ruta('pedazos'),
+  explosion: ruta('explosion'),
+  rayos: ruta('rayos'),
+  superrayo: ruta('superrayo'),
   portada: ruta('portada'),
   mapa: ruta('mapa-mundos'),
 } as const

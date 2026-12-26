@@ -1,21 +1,18 @@
-// Chispas, humo, fragmentos, ondas, rayos y textos que flotan.
+// Chispas, humo, pedazos, ondas y textos que flotan.
 export interface Punto { x: number; y: number }
-interface Particula extends Punto { vx: number; vy: number; vida: number; dura: number; r: number; color: string; clase: 'chispa' | 'humo' | 'trozo' }
+interface Particula extends Punto { vx: number; vy: number; vida: number; dura: number; r: number; color: string; clase: 'chispa' | 'niebla' | 'trozo'; dibujo?: HTMLCanvasElement }
 interface Onda extends Punto { r: number; hasta: number; vida: number; dura: number; color: string }
-interface Rayo { desde: Punto; hasta: Punto; vida: number; fuerte: boolean; color: string }
 interface Cartel extends Punto { texto: string; vida: number; color: string; tamano: number }
 
 const MAX_PARTICULAS = 700
-const DURA_RAYO = 0.13
 const DURA_CARTEL = 1.1
 
 export class Particulas {
   private lista: Particula[] = []
   private ondas: Onda[] = []
-  private rayos: Rayo[] = []
   private carteles: Cartel[] = []
 
-  private echar(p: Punto, cuantas: number, fuerza: number, resto: Pick<Particula, 'clase' | 'r' | 'color' | 'dura'>): void {
+  private echar(p: Punto, cuantas: number, fuerza: number, resto: Pick<Particula, 'clase' | 'r' | 'color' | 'dura' | 'dibujo'>): void {
     for (let i = 0; i < cuantas && this.lista.length < MAX_PARTICULAS; i++) {
       const angulo = Math.random() * Math.PI * 2
       const v = fuerza * (0.25 + Math.random() * 0.85)
@@ -28,20 +25,23 @@ export class Particulas {
     this.echar(p, 7, 210, { clase: 'chispa', r: 1.6, color, dura: 0.28 })
   }
 
-  explosion(p: Punto, color: string, fuerza = 1): void {
-    this.echar(p, 34 * fuerza, 430 * fuerza, { clase: 'chispa', r: 2.2, color: '#ffe9b0', dura: 0.6 })
-    this.echar(p, 20 * fuerza, 270 * fuerza, { clase: 'chispa', r: 2.8, color, dura: 0.75 })
-    this.echar(p, 14 * fuerza, 210 * fuerza, { clase: 'trozo', r: 6 * fuerza, color: '#6b5a55', dura: 1 })
-    this.echar(p, 12 * fuerza, 75 * fuerza, { clase: 'humo', r: 26 * fuerza, color: '#ff8a3c', dura: 0.7 })
-    this.onda(p, 105 * fuerza, 0.42, color)
+  /** pedazos: los dibujos de la roca que se rompe. Sin ellos, saltan trozos grises. */
+  explosion(p: Punto, color: string, pedazos: readonly HTMLCanvasElement[] = [], fuerza = 1): void {
+    this.echar(p, 34 * fuerza, 480 * fuerza, { clase: 'chispa', r: 2.2, color: '#ffe9b0', dura: 0.6 })
+    this.echar(p, 20 * fuerza, 300 * fuerza, { clase: 'chispa', r: 2.8, color, dura: 0.8 })
+    this.echar(p, 5 * fuerza, 60 * fuerza, { clase: 'niebla', r: 24 * fuerza, color: '#3a3440', dura: 1.3 })
+    if (pedazos.length === 0) this.echar(p, 12 * fuerza, 230 * fuerza, { clase: 'trozo', r: 6 * fuerza, color: '#6b5a55', dura: 1.1 })
+    for (const dibujo of pedazos) this.echar(p, 1, 390 * fuerza, { clase: 'trozo', r: 17 * fuerza, color, dura: 1.7, dibujo })
+    for (const dibujo of pedazos) this.echar(p, 1, 520 * fuerza, { clase: 'trozo', r: 8 * fuerza, color, dura: 1.3, dibujo })
+    this.onda(p, 125 * fuerza, 0.42, color)
+  }
+
+  humo(p: Punto): void {
+    this.echar(p, 1, 16, { clase: 'niebla', r: 8, color: '#c9d4e6', dura: 0.95 })
   }
 
   onda(p: Punto, hasta: number, dura: number, color: string): void {
     this.ondas.push({ ...p, r: 6, hasta, vida: dura, dura, color })
-  }
-
-  rayo(desde: Punto, hasta: Punto, color: string, fuerte: boolean): void {
-    this.rayos.push({ desde, hasta, color, fuerte, vida: DURA_RAYO * (fuerte ? 1.8 : 1) })
   }
 
   cartel(p: Punto, texto: string, color: string, tamano = 22): void {
@@ -54,21 +54,23 @@ export class Particulas {
       p.x += p.vx * dt
       p.y += p.vy * dt
       p.vx *= 1 - 1.9 * dt
-      p.vy = p.vy * (1 - 1.9 * dt) + (p.clase === 'humo' ? -30 : 260) * dt
+      p.vy = p.vy * (1 - 1.9 * dt) + (p.clase === 'niebla' ? -46 : 330) * dt
     }
     this.lista = this.lista.filter((p) => p.vida > 0)
-    for (const grupo of [this.ondas, this.rayos, this.carteles]) for (const x of grupo) x.vida -= dt
+    for (const grupo of [this.ondas, this.carteles]) for (const x of grupo) x.vida -= dt
     this.ondas = this.ondas.filter((x) => x.vida > 0)
-    this.rayos = this.rayos.filter((x) => x.vida > 0)
     this.carteles = this.carteles.filter((x) => x.vida > 0)
   }
 
-  pintar(ctx: CanvasRenderingContext2D, brillo: HTMLCanvasElement): void {
-    for (const p of this.lista) if (p.clase === 'trozo') this.pintarTrozo(ctx, p)
+  pintar(ctx: CanvasRenderingContext2D): void {
+    for (const p of this.lista) {
+      if (p.clase === 'trozo') this.pintarTrozo(ctx, p)
+      else if (p.clase === 'niebla') this.pintarNiebla(ctx, p)
+    }
     ctx.save()
     ctx.globalCompositeOperation = 'lighter'
     ctx.lineCap = 'round'
-    for (const p of this.lista) this.pintarLuz(ctx, p, brillo)
+    for (const p of this.lista) if (p.clase === 'chispa') this.pintarChispa(ctx, p)
     for (const o of this.ondas) {
       const t = 1 - o.vida / o.dura
       ctx.globalAlpha = (1 - t) * 0.85
@@ -78,16 +80,19 @@ export class Particulas {
       ctx.arc(o.x, o.y, o.r + (o.hasta - o.r) * (1 - (1 - t) ** 3), 0, Math.PI * 2)
       ctx.stroke()
     }
-    for (const r of this.rayos) this.pintarRayo(ctx, r, brillo)
     ctx.restore()
-    this.pintarCarteles(ctx)
   }
 
   private pintarTrozo(ctx: CanvasRenderingContext2D, p: Particula): void {
     ctx.save()
     ctx.globalAlpha = Math.min(1, (p.vida / p.dura) * 2)
     ctx.translate(p.x, p.y)
-    ctx.rotate(p.vida * (p.vx > 0 ? 8 : -8))
+    ctx.rotate(p.vida * (p.vx > 0 ? 6 : -6))
+    if (p.dibujo) {
+      ctx.drawImage(p.dibujo, -p.r * 1.6, -p.r * 1.6, p.r * 3.2, p.r * 3.2)
+      ctx.restore()
+      return
+    }
     ctx.fillStyle = p.color
     ctx.beginPath()
     ctx.moveTo(-p.r, -p.r * 0.4)
@@ -98,48 +103,32 @@ export class Particulas {
     ctx.restore()
   }
 
-  private pintarLuz(ctx: CanvasRenderingContext2D, p: Particula, brillo: HTMLCanvasElement): void {
+  private pintarChispa(ctx: CanvasRenderingContext2D, p: Particula): void {
+    ctx.globalAlpha = p.vida / p.dura
+    ctx.strokeStyle = p.color
+    ctx.lineWidth = p.r
+    ctx.beginPath()
+    ctx.moveTo(p.x, p.y)
+    ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035)
+    ctx.stroke()
+  }
+
+  private pintarNiebla(ctx: CanvasRenderingContext2D, p: Particula): void {
     const t = p.vida / p.dura
-    if (p.clase === 'chispa') {
-      ctx.globalAlpha = t
-      ctx.strokeStyle = p.color
-      ctx.lineWidth = p.r
-      ctx.beginPath()
-      ctx.moveTo(p.x, p.y)
-      ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035)
-      ctx.stroke()
-    } else if (p.clase === 'humo') {
-      const r = p.r * (1.9 - t)
-      ctx.globalAlpha = t * 0.5
-      ctx.drawImage(brillo, p.x - r, p.y - r, r * 2, r * 2)
-      ctx.globalAlpha = t * 0.35
-      ctx.fillStyle = p.color
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, r * 0.55, 0, Math.PI * 2)
-      ctx.fill()
-    }
+    const r = p.r * (2.1 - t)
+    const nube = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r)
+    nube.addColorStop(0, p.color)
+    nube.addColorStop(1, 'rgb(0 0 0 / 0%)')
+    ctx.globalAlpha = t * 0.34
+    ctx.fillStyle = nube
+    ctx.beginPath()
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha = 1
   }
 
-  private pintarRayo(ctx: CanvasRenderingContext2D, r: Rayo, brillo: HTMLCanvasElement): void {
-    const t = Math.min(1, r.vida / DURA_RAYO)
-    const grosor = r.fuerte ? 2.1 : 1
-    for (const [ancho, alfa, color] of [[20, 0.16, r.color], [9, 0.4, r.color], [3, 1, '#ffffff']] as const) {
-      ctx.globalAlpha = alfa * t
-      ctx.strokeStyle = color
-      ctx.lineWidth = ancho * grosor * (0.5 + t * 0.5)
-      ctx.beginPath()
-      ctx.moveTo(r.desde.x, r.desde.y)
-      ctx.lineTo(r.hasta.x, r.hasta.y)
-      ctx.stroke()
-    }
-    ctx.globalAlpha = t
-    for (const [punto, tamano] of [[r.desde, 42], [r.hasta, 74]] as const) {
-      const lado = tamano * grosor
-      ctx.drawImage(brillo, punto.x - lado / 2, punto.y - lado / 2, lado, lado)
-    }
-  }
-
-  private pintarCarteles(ctx: CanvasRenderingContext2D): void {
+  /** Los textos van aparte para que ninguna luz los tape. */
+  pintarCarteles(ctx: CanvasRenderingContext2D): void {
     ctx.save()
     ctx.textAlign = 'center'
     for (const c of this.carteles) {

@@ -38,8 +38,14 @@ e2e/                robot que juega una partida entera
 |---|---|
 | `escena.ts` | Junta todo: recibe sucesos y pinta cada fotograma |
 | `cuerpos.ts` | Ciudad, cometa, jefe y estrellas vivas |
-| `heroe.ts` | Posturas del piloto y de dónde sale el rayo |
-| `particulas.ts` | Rayos, chispas, humo, ondas y carteles |
+| `terreno.ts` | Dónde está cada cosa y por dónde caen los cometas |
+| `piloto.ts` | Lo que la escena le pide a cualquier piloto |
+| `titan.ts` | Titán por piezas: el fusil gira hacia el cometa. Gritos, furia, golpe, malherido y vuelo |
+| `heroe.ts` | Pilotos por posturas enteras |
+| `fuego.ts` | Llama de la mochila |
+| `destellos.ts` | Rayo del arma, explosión animada, relámpagos, energía de carga y destello |
+| `particulas.ts` | Chispas, humo, pedazos, ondas y carteles |
+| `laminas.ts` | Corta las láminas de efectos y las tiñe del color del mundo |
 | `etiquetas.ts` | El código de cada cometa, sin que se tapen |
 | `fondo.ts` · `rocas.ts` · `ciudades.ts` | Dibujan con código lo que no tenga imagen |
 | `recursos.ts` · `recortar.ts` | Cargan las imágenes, quitan el fondo y separan los dibujos |
@@ -49,6 +55,10 @@ La escena trabaja con 720 de alto; el ancho depende de la pantalla.
 ## ⚖️ Ritmo de los cometas
 
 El tiempo de caída sale de lo que se tarda en escribir ese trozo a las palabras por minuto de la dificultad (los símbolos con Mayús o AltGr cuentan 1,6). Quien va a ese ritmo sobrevive; quien va más lento acumula cometas. El final del nivel va un 25 % más rápido y los jefes, un 8 % más.
+
+## ⚡ Superdisparo
+
+`Enter` con la energía llena → el motor pone `carga` (0,85 s): los cometas se paran y no se castigan las teclas → suceso `super` → `destellos.ts` y `titan.ts` lo dibujan. No suma combo ni energía. El destello es uno solo y se suaviza si el sistema pide menos movimiento.
 
 ## 🎵 Música que da miedo
 

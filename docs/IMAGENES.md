@@ -7,9 +7,16 @@ Están en `public/imagenes/`, recortadas y en WebP. Los originales de Gemini, en
 | Archivo | Qué es | Dónde sale |
 |---|---|---|
 | `heroe-armadura` | Titán: quieto, apuntando, corriendo, fusil en alto | Batalla, inicio |
+| `titan-piezas` | Cuerpo, cabeza y brazos con fusil | Titán disparando |
+| `titan-combate` | En guardia (sin usar), gritando, cargando, superdisparo | Titán |
+| `titan-emociones` | Golpe, malherido, furioso, victoria | Titán |
 | `heroe-pistolero` | Forajido: quieto, dos pistolas, pistola en alto, brazos cruzados | Batalla, inicio |
 | `heroe-consola` | Hacker: tecleando, tecleando enfadado, celebrando, asustado | Batalla, inicio |
 | `cometas` | 4 meteoritos | Batalla |
+| `pedazos` | 6 trozos de cada meteorito, cortados de `cometas` | Al destruir |
+| `explosion` | 6 momentos, 3 × 2, fondo negro | Al destruir |
+| `rayos` | 6 momentos de un relámpago, fondo negro | Combos, jefes, supervivencia |
+| `superrayo` | Fino, eléctrico, espirales, chispas, fondo negro | Disparo y superdisparo |
 | `ciudad` · `ciudad-hielo` | Intacta, dañada, destruida | Batalla, según el mundo |
 | `jefe` | Monstruo de lava | Niveles de jefe |
 | `fondo-hielo` · `fondo-volcan` · `fondo-jefe` | Fondos de Oscar | Mundo 1, mundo 5, jefes |
@@ -18,4 +25,4 @@ Están en `public/imagenes/`, recortadas y en WebP. Los originales de Gemini, en
 | `portada` | Titán en el hielo | Inicio |
 | `mapa-mundos` | Los 5 planetas | Mapa |
 
-**Para cambiar una:** mismo nombre, en `.webp`. Las hojas llevan fondo transparente o liso (el juego lo quita) y los dibujos separados, en el orden de la tabla.
+**Para cambiar una:** mismo nombre, en `.webp`. Las láminas de luz van sobre negro puro y en blanco azulado: el juego las tiñe. Las hojas llevan fondo transparente o liso (el juego lo quita) y los dibujos separados, en el orden de la tabla.

@@ -1,6 +1,8 @@
 // Dibuja cada cosa de la batalla por separado: estrellas vivas, ciudades, cometas y jefe.
-import type { Ciudad, Cometa } from '../../../lib/motor/tipos'
+import { PELIGRO } from '../../../data/ajustes'
+import type { Batalla, Ciudad, Cometa } from '../../../lib/motor/tipos'
 import { CIUDAD } from './ciudades'
+import { crearAzar } from '../../../lib/azar'
 import type { Punto } from './particulas'
 import type { Recursos } from './recursos'
 
@@ -36,6 +38,25 @@ export function pintarCiudad(ctx: CanvasRenderingContext2D, dibujos: HTMLCanvasE
   ctx.beginPath()
   ctx.ellipse(x, y, 112, 142, 0, Math.PI, 0)
   ctx.fill()
+  ctx.stroke()
+}
+
+/** Grietas de luz que salen del centro, siempre las mismas para cada cometa. */
+function pintarGrietas(ctx: CanvasRenderingContext2D, r: number, roto: number, semilla: number): void {
+  const azar = crearAzar(semilla + 1)
+  ctx.globalAlpha = 0.9
+  ctx.strokeStyle = '#fff6d8'
+  ctx.lineWidth = 2.2
+  ctx.beginPath()
+  for (let i = 0; i < Math.ceil(roto * 7); i++) {
+    let angulo = azar() * Math.PI * 2
+    ctx.moveTo(0, 0)
+    for (let paso = 1; paso <= 4; paso++) {
+      angulo += (azar() - 0.5) * 0.7
+      const lejos = (paso / 4) * r * 0.86 * Math.min(1, roto + 0.35)
+      ctx.lineTo(Math.cos(angulo) * lejos, Math.sin(angulo) * lejos)
+    }
+  }
   ctx.stroke()
 }
 
@@ -79,7 +100,16 @@ export function pintarCometa(ctx: CanvasRenderingContext2D, { cometas, brillo }:
   ctx.rotate(tiempo * (cometa.pieza.id % 2 ? 0.7 : -0.7))
   const dibujo = cometas[cometa.pieza.id % cometas.length]
   const escala = (r * 2) / Math.max(dibujo.width, dibujo.height)
-  ctx.drawImage(dibujo, (-dibujo.width * escala) / 2, (-dibujo.height * escala) / 2, dibujo.width * escala, dibujo.height * escala)
+  const sitioRoca = [(-dibujo.width * escala) / 2, (-dibujo.height * escala) / 2, dibujo.width * escala, dibujo.height * escala] as const
+  ctx.drawImage(dibujo, ...sitioRoca)
+  const roto = cometa.escrito / cometa.pieza.texto.length
+  if (roto > 0) {
+    // Cuanto más se ha escrito, más incandescente se pone: está a punto de reventar.
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.globalAlpha = roto * (0.75 + Math.sin(tiempo * 34) * 0.2)
+    ctx.drawImage(dibujo, ...sitioRoca)
+    pintarGrietas(ctx, r, roto, cometa.pieza.id)
+  }
   ctx.restore()
 }
 
@@ -106,4 +136,16 @@ export function pintarJefe(ctx: CanvasRenderingContext2D, dibujo: HTMLCanvasElem
   ctx.beginPath()
   ctx.roundRect(centro - ancho / 2 + 2, 12, Math.max(0, (ancho - 4) * vida), 10, 5)
   ctx.fill()
+}
+
+/** Bordes rojos cuando un cometa está a punto de caer. */
+export function pintarPeligro(ctx: CanvasRenderingContext2D, b: Batalla, tiempo: number, ancho: number, alto: number): void {
+  const cerca = Math.max(0, ...b.cometas.map((cometa) => cometa.y))
+  if (cerca < PELIGRO.alto) return
+  const fuerza = ((cerca - PELIGRO.alto) / (1 - PELIGRO.alto)) * (0.7 + 0.3 * Math.sin(tiempo * 9))
+  const rojo = ctx.createRadialGradient(ancho / 2, alto / 2, alto * 0.42, ancho / 2, alto / 2, ancho * 0.62)
+  rojo.addColorStop(0, 'rgb(255 40 60 / 0%)')
+  rojo.addColorStop(1, `rgb(255 40 60 / ${Math.max(0, fuerza) * 50}%)`)
+  ctx.fillStyle = rojo
+  ctx.fillRect(0, 0, ancho, alto)
 }

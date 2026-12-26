@@ -5,7 +5,7 @@ import { crearAzar } from '../azar'
 import { trocear } from '../trocear'
 import { avanzar } from './avanzar'
 import { crearBatalla } from './crear'
-import { lanzarOnda, letraSiguiente, soltar, teclear } from './teclear'
+import { cargarSuper, letraSiguiente, soltar, teclear } from './teclear'
 import type { Batalla } from './tipos'
 
 const nueva = (codigo = 'const total = 10', azar = () => 0): Batalla => {
@@ -119,13 +119,29 @@ describe('motor', () => {
     expect([b.objetivo, b.cometas[0].escrito]).toEqual([null, 0])
     expect([b.aciertos, b.combo]).toEqual([0, 0])
   })
-  it('la onda solo sale con la energía llena y sube los cometas', () => {
+  it('el superdisparo pide energía llena, para el tiempo mientras carga y lo destruye todo', () => {
     const b = nueva()
-    b.cometas[0].y = 0.7
-    expect(lanzarOnda(b)).toEqual([])
+    expect(cargarSuper(b)).toEqual([])
     b.energia = MOTOR.energiaMax
-    expect(lanzarOnda(b)).toEqual([{ tipo: 'onda' }])
-    expect(b.cometas[0].y).toBeCloseTo(0.3)
+    b.espera = 0
+    avanzar(b, 0.01)
+    expect(cargarSuper(b)).toEqual([{ tipo: 'carga' }])
+    const alturas = b.cometas.map((c) => c.y)
+    expect(alturas.length).toBe(2)
+    expect(avanzar(b, MOTOR.cargaSuper / 2)).toEqual([])
+    expect(b.cometas.map((c) => c.y)).toEqual(alturas)
+    expect([teclear(b, 'z'), cargarSuper(b), b.fallos]).toEqual([[], [], 0])
+    expect(avanzar(b, MOTOR.cargaSuper)[0]).toMatchObject({ tipo: 'super' })
+    expect([b.cometas.length, b.energia, b.carga]).toEqual([0, 0, 0])
+    expect(b.estados.filter((e) => e === 'hecha').length).toBe(2)
+    expect(b.puntos).toBeGreaterThan(0)
+  })
+  it('se puede ganar con el superdisparo', () => {
+    const b = nueva('const')
+    b.energia = MOTOR.energiaMax
+    cargarSuper(b)
+    avanzar(b, MOTOR.cargaSuper)
+    expect(avanzar(b, 0.01).at(-1)?.tipo).toBe('victoria')
   })
   it.each(Object.entries(DIFICULTADES))('todos los niveles se ganan escribiendo al ritmo de %s', (_, dificultad) => {
     for (const nivel of MUNDOS.flatMap((m) => m.niveles)) {

@@ -26,7 +26,8 @@ export const MOTOR = {
   gracia: 0.8,
   energiaMax: 100,
   energiaPorCometa: 9,
-  empujeOnda: 0.4,
+  /** Segundos que tarda en cargar el superdisparo. Mientras, los cometas se paran. */
+  cargaSuper: 0.85,
   /** Probabilidad de que un cometa sea dorado: repara un escudo. */
   dorado: 0.1,
   energiaDorado: 30,

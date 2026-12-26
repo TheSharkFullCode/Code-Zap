@@ -11,7 +11,7 @@ export function crearBatalla(piezas: readonly Pieza[], dificultad: Dificultad, m
     fase: 'cuenta', cuenta: MOTOR.cuentaAtras, tiempo: 0, cola: piezas.map((_, i) => i), perdidas: 0, espera: 0, gracia: 0,
     cometas: [], objetivo: null,
     ciudades: Array.from({ length: MOTOR.ciudades }, () => ({ viva: true, escudo: true })),
-    puntos: 0, combo: 0, comboMax: 0, aciertos: 0, fallos: 0, energia: 0,
+    puntos: 0, combo: 0, comboMax: 0, aciertos: 0, fallos: 0, energia: 0, carga: 0,
   }
 }
 
