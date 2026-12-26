@@ -1,0 +1,8 @@
+.dedos { max-width: 720px; margin: 0 auto; }
+.dedos-caja { display: grid; gap: var(--e4); justify-items: start; padding: var(--e6); }
+.dedos-caja ul { width: 100%; padding: 0; list-style: none; display: grid; gap: var(--e2); }
+.dedos-caja li { display: flex; align-items: center; gap: var(--e4); }
+.dedos-caja li span { flex: 1; }
+.dedos-caja kbd { min-width: 46px; text-align: center; font-size: 1.2rem; }
+.dedos-caja li b { color: var(--mal); }
+.dedos-vacio { color: var(--texto-suave); }

@@ -1,0 +1,18 @@
+.batalla { height: 100%; display: grid; grid-template: 'marcador marcador' auto 'escena codigo' minmax(0, 1fr) 'teclado teclado' auto / minmax(0, 1fr) clamp(260px, 25vw, 380px); overflow: hidden; }
+.marcador { grid-area: marcador; }
+.codigo-panel { grid-area: codigo; }
+.teclado { grid-area: teclado; }
+.batalla-escena { grid-area: escena; position: relative; overflow: hidden; }
+.batalla-escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.aviso-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--e2); text-align: center; text-shadow: 0 4px 24px var(--oscuro); pointer-events: none; animation: aparecer 0.35s ease; }
+.aviso-centro strong { font-size: clamp(3rem, 9vw, 7rem); line-height: 1; }
+.aviso-centro span { font-size: 1.25rem; font-weight: 600; }
+.aviso-victoria strong { font-size: clamp(2.4rem, 6vw, 4.6rem); color: var(--bien); }
+.aviso-derrota strong { font-size: clamp(2.4rem, 6vw, 4.6rem); color: var(--mal); }
+.aviso-centro .aviso-jefe { color: var(--mal); font-size: 2rem; }
+.pausa { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(4 7 15 / 72%); }
+.pausa-caja { display: grid; gap: var(--e4); padding: var(--e6); max-width: 460px; }
+.pausa-caja ul { padding: 0; list-style: none; display: grid; gap: var(--e2); }
+kbd { padding: 2px var(--e2); border: 1px solid var(--borde); border-bottom-width: 3px; border-radius: 6px; font: 600 0.85rem var(--letra-codigo); }
+@keyframes aparecer { from { opacity: 0; transform: scale(1.35); } }
+@media (max-width: 860px) { .batalla { grid-template: 'marcador' auto 'escena' minmax(0, 1fr) 'teclado' auto / minmax(0, 1fr); } }

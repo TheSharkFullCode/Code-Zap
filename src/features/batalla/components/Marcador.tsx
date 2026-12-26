@@ -1,0 +1,28 @@
+// La barra de arriba: puntos, combo, velocidad, precisión y energía.
+import type { ReactNode } from 'react'
+import { Opciones } from '../../../components/Opciones'
+import type { Vista } from '../hooks/vista'
+import './Marcador.css'
+
+function Dato({ nombre, children, fuerte = false }: { nombre: string; children: ReactNode; fuerte?: boolean }) {
+  return <div className={`dato ${fuerte ? 'dato-fuerte' : ''}`}><span>{nombre}</span><b>{children}</b></div>
+}
+
+export function Marcador({ vista, total, alPausar }: { vista: Vista; total: number; alPausar: () => void }) {
+  const cargada = vista.energia >= 100
+  return (
+    <header className="marcador">
+      <button className="boton boton-icono" onClick={alPausar} title="Pausa (Esc)" aria-label="Pausa">⏸️</button>
+      <Dato nombre="Puntos">{vista.puntos.toLocaleString('es')}</Dato>
+      <Dato nombre="Combo" fuerte={vista.multiplicador > 1}>{vista.combo} <small>x{vista.multiplicador}</small></Dato>
+      <Dato nombre="Palabras por minuto">{vista.ppm}</Dato>
+      <Dato nombre="Precisión">{vista.precision}%</Dato>
+      <Dato nombre="Código">{vista.hechas}/{total}</Dato>
+      <div className={`energia ${cargada ? 'energia-lista' : ''}`}>
+        <span>{cargada ? '⚡ ¡Pulsa Enter!' : '⚡ Onda de choque'}</span>
+        <div className="energia-barra"><i style={{ width: `${vista.energia}%` }} /></div>
+      </div>
+      <Opciones conTeclado />
+    </header>
+  )
+}

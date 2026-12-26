@@ -1,0 +1,6 @@
+.app { height: 100%; }
+.cielo { position: relative; min-height: 100%; }
+.cielo > canvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cielo-dentro { position: relative; min-height: 100vh; padding: var(--e5); }
+.barra { display: flex; align-items: center; gap: var(--e4); margin-bottom: var(--e5); }
+.barra h1 { flex: 1; font-size: 1.7rem; text-shadow: 0 2px 14px var(--oscuro); }

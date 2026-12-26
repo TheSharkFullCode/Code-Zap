@@ -1,0 +1,152 @@
+// Pone en marcha la batalla: bucle de animación, teclado, sonido y pausa.
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { DIFICULTADES } from '../../../data/ajustes'
+import { CANCIONES } from '../../../data/canciones'
+import { avanzar } from '../../../lib/motor/avanzar'
+import { crearBatalla } from '../../../lib/motor/crear'
+import { lanzarOnda, soltar, teclear } from '../../../lib/motor/teclear'
+import type { Batalla, Suceso } from '../../../lib/motor/tipos'
+import { empezarMusica, pararMusica, pausarMusica } from '../../../services/audio/musica'
+import { leerProgreso, sumarTeclas } from '../../../store/progreso'
+import type { DatoTecla, Pieza, Resumen, Tema } from '../../../types/juego'
+import { leerColores } from '../render/colores'
+import { ALTO, Escena } from '../render/escena'
+import { cargarRecursos } from '../render/recursos'
+import { crearVigia, sonarSucesos } from './sonidos'
+import { hacerResumen, hacerVista, type Vista } from './vista'
+
+interface Opciones { piezas: readonly Pieza[]; tema: Tema; jefe: boolean; alTerminar: (resumen: Resumen) => void }
+interface Partida { batalla: Batalla; escena: Escena | null; teclas: Record<string, DatoTecla> }
+
+const REFRESCO_MS = 120
+const PASO_MAXIMO = 0.05
+const PAUSA_FINAL_MS = 2300
+
+function apuntarTeclas(teclas: Record<string, DatoTecla>, sucesos: readonly Suceso[]): void {
+  for (const suceso of sucesos) {
+    const letra = suceso.tipo === 'acierto' ? suceso.letra : suceso.tipo === 'fallo' ? suceso.esperada : null
+    if (letra === null) continue
+    teclas[letra] ??= { bien: 0, mal: 0 }
+    teclas[letra][suceso.tipo === 'acierto' ? 'bien' : 'mal']++
+  }
+}
+
+/** Solo letras de verdad: AltGr llega como Ctrl+Alt en Windows, así que se deja pasar. */
+const esLetra = (e: KeyboardEvent) => e.key.length === 1 && !e.metaKey && (e.ctrlKey === e.altKey || e.getModifierState('AltGraph'))
+
+function ajustarLienzo(lienzo: HTMLCanvasElement, escena: Escena): number {
+  const nitidez = Math.min(devicePixelRatio || 1, 2)
+  const [ancho, alto] = [Math.round(lienzo.clientWidth * nitidez), Math.round(lienzo.clientHeight * nitidez)]
+  if (lienzo.width !== ancho || lienzo.height !== alto) {
+    lienzo.width = ancho
+    lienzo.height = alto
+    if (alto > 0) escena.medir((ALTO * ancho) / alto)
+  }
+  return alto / ALTO
+}
+
+export function useBatalla(lienzoRef: RefObject<HTMLCanvasElement | null>, { piezas, tema, jefe, alTerminar }: Opciones) {
+  const [partida] = useState<Partida>(() => ({
+    batalla: crearBatalla(piezas, DIFICULTADES[leerProgreso().dificultad], jefe), escena: null, teclas: {},
+  }))
+  const [vista, setVista] = useState<Vista>(() => hacerVista(partida.batalla))
+  const [pausa, setPausa] = useState(false)
+  const [lista, setLista] = useState(false)
+  const pausaRef = useRef(false)
+
+  const cambiarPausa = useCallback((nueva: boolean) => {
+    const enJuego = partida.batalla.fase === 'jugando' || partida.batalla.fase === 'cuenta'
+    pausaRef.current = nueva && enJuego
+    pausarMusica(pausaRef.current)
+    setPausa(pausaRef.current)
+  }, [partida])
+
+  /** Apunta las teclas una sola vez, se termine la batalla o se salga a medias. */
+  const guardarTeclas = useCallback(() => {
+    sumarTeclas(partida.teclas)
+    partida.teclas = {}
+  }, [partida])
+
+  const procesar = useCallback((sucesos: readonly Suceso[]) => {
+    if (sucesos.length === 0) return
+    apuntarTeclas(partida.teclas, sucesos)
+    partida.escena?.manejar(sucesos)
+    sonarSucesos(sucesos)
+    setVista(hacerVista(partida.batalla))
+  }, [partida])
+
+  useEffect(() => {
+    let viva = true
+    const lienzo = lienzoRef.current
+    if (lienzo) {
+      void Promise.all([cargarRecursos(tema, jefe), document.fonts.load("700 25px 'JetBrains Mono'")]).then(([recursos]) => {
+        if (!viva) return
+        partida.escena = new Escena(recursos, tema, leerColores(lienzo))
+        setLista(true)
+      })
+    }
+    return () => { viva = false }
+  }, [partida, lienzoRef, tema, jefe])
+
+  useEffect(() => {
+    const ctx = lienzoRef.current?.getContext('2d')
+    if (!lista || !ctx) return
+    const { batalla } = partida
+    const vigilar = crearVigia()
+    let [cuadro, antes, refresco] = [0, performance.now(), 0]
+    let final: ReturnType<typeof setTimeout> | null = null
+    const girar = (ahora: number) => {
+      const dt = Math.max(0, Math.min(PASO_MAXIMO, (ahora - antes) / 1000))
+      antes = ahora
+      const { escena } = partida
+      if (escena) {
+        if (!pausaRef.current) {
+          procesar(avanzar(batalla, dt))
+          escena.avanzar(dt)
+          vigilar(batalla)
+        }
+        const escala = ajustarLienzo(ctx.canvas, escena)
+        ctx.setTransform(escala, 0, 0, escala, 0, 0)
+        escena.pintar(ctx, batalla)
+      }
+      if (ahora - refresco > REFRESCO_MS && !pausaRef.current) {
+        refresco = ahora
+        setVista(hacerVista(batalla))
+      }
+      if (!final && (batalla.fase === 'victoria' || batalla.fase === 'derrota')) {
+        pararMusica()
+        final = setTimeout(() => {
+          guardarTeclas()
+          alTerminar(hacerResumen(batalla))
+        }, PAUSA_FINAL_MS)
+      }
+      cuadro = requestAnimationFrame(girar)
+    }
+    empezarMusica(CANCIONES[jefe ? 'jefe' : tema])
+    cuadro = requestAnimationFrame(girar)
+    return () => {
+      cancelAnimationFrame(cuadro)
+      if (final) clearTimeout(final)
+      pararMusica()
+    }
+  }, [lista, partida, lienzoRef, procesar, guardarTeclas, alTerminar, tema, jefe])
+
+  useEffect(() => {
+    const pulsar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return e.repeat ? undefined : cambiarPausa(!pausaRef.current)
+      if (pausaRef.current) return
+      if (e.key === 'Enter') { e.preventDefault(); procesar(lanzarOnda(partida.batalla)) }
+      else if (e.key === 'Backspace') { e.preventDefault(); soltar(partida.batalla) }
+      else if (esLetra(e)) { e.preventDefault(); if (!e.repeat) procesar(teclear(partida.batalla, e.key)) }
+    }
+    const irse = () => cambiarPausa(true)
+    window.addEventListener('keydown', pulsar)
+    window.addEventListener('blur', irse)
+    return () => {
+      window.removeEventListener('keydown', pulsar)
+      window.removeEventListener('blur', irse)
+    }
+  }, [partida, procesar, cambiarPausa])
+
+  return { vista, pausa, lista, cambiarPausa, guardarTeclas }
+}

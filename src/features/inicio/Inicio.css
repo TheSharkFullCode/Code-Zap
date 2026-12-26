@@ -1,0 +1,16 @@
+.inicio { min-height: calc(100vh - var(--e5) * 2); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--e4); padding-left: clamp(0px, 5vw, 90px); }
+.inicio > * { max-width: 620px; }
+.inicio-opciones { position: absolute; top: var(--e5); right: var(--e5); }
+.inicio-titulo { font-size: clamp(4rem, 12vw, 9rem); line-height: 0.95; letter-spacing: -0.04em; background: linear-gradient(100deg, var(--texto) 20%, var(--acento) 60%, var(--acento-2)); background-clip: text; color: transparent; filter: drop-shadow(0 6px 26px rgb(0 0 0 / 60%)); }
+.inicio-lema { font-size: 1.25rem; text-shadow: 0 2px 10px var(--oscuro); }
+.inicio-dificultad { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e3); }
+.inicio-dificultad legend { margin-bottom: var(--e2); color: var(--texto-suave); }
+.inicio-dificultad .boton { border-radius: var(--radio); display: grid; text-align: left; padding: var(--e3) var(--e4); }
+.inicio-dificultad small { color: var(--texto-suave); font-weight: 400; }
+.inicio-dificultad .boton[aria-pressed='false'] { opacity: 1; }
+.inicio-dificultad .boton[aria-pressed='true'] { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento); }
+.inicio-botones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e4); margin-top: var(--e3); }
+.inicio-estrellas { font-weight: 600; }
+.inicio footer { color: var(--texto-suave); }
+.inicio-heroe { position: absolute; right: 6vw; bottom: 0; height: min(62vh, 560px); max-width: none; pointer-events: none; }
+@media (max-width: 1080px) { .inicio-heroe { display: none; } }

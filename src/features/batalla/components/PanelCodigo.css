@@ -1,0 +1,13 @@
+.codigo-panel { display: flex; flex-direction: column; min-height: 0; background: var(--fondo-2); border-left: 1px solid var(--borde); }
+.codigo-panel h2 { padding: var(--e3) var(--e4); font-size: 1rem; border-bottom: 1px solid var(--borde); }
+.codigo-panel ol { flex: 1; overflow: auto; margin: 0; padding: var(--e3) var(--e3) var(--e5) 44px; color: var(--texto-suave); font: 0.82rem/1.9 var(--letra-codigo); }
+.codigo-panel li { padding-left: var(--e1); border-radius: var(--radio-s); }
+.codigo-panel code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.linea-actual { background: var(--panel-claro); }
+.trozo { border-radius: 4px; transition: background var(--suave), opacity var(--suave); }
+.trozo-espera, .trozo-vuelo { opacity: 0.3; filter: grayscale(0.8); }
+.trozo-vuelo { opacity: 0.75; text-decoration: underline dotted; text-underline-offset: 4px; }
+.trozo-perdida { background: rgb(255 107 125 / 35%); color: var(--mal); }
+.trozo-hecha { animation: encajar 0.45s ease; }
+@keyframes encajar { from { background: var(--acento); color: var(--oscuro); } }
+@media (max-width: 860px) { .codigo-panel { display: none; } }

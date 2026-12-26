@@ -1,0 +1,49 @@
+/* Todo el estilo del juego sale de aquí. El canvas también lee estos colores. */
+:root {
+  --fondo: #060a18;
+  --fondo-2: #0c1430;
+  --panel: rgb(12 20 48 / 82%);
+  --panel-claro: rgb(120 160 255 / 9%);
+  --borde: rgb(140 175 255 / 20%);
+  --texto: #eef3ff;
+  --texto-suave: #a9b7dc;
+  --oscuro: #04070f;
+
+  --acento: #4fd8ff;
+  --acento-2: #7b8cff;
+  --bien: #5ff0a5;
+  --aviso: #ffc857;
+  --mal: #ff6b7d;
+
+  --tipo-palabra: #ff8fd0;
+  --tipo-etiqueta: #7ee0ff;
+  --tipo-funcion: #ffd66b;
+  --tipo-texto: #8df0a6;
+  --tipo-numero: #ffa869;
+  --tipo-nombre: #e8eeff;
+  --tipo-simbolo: #b7a6ff;
+
+  --dedo-mi: #ff7d95;
+  --dedo-ai: #ffb35c;
+  --dedo-ci: #f5e663;
+  --dedo-ii: #74e08a;
+  --dedo-id: #5fd9d0;
+  --dedo-cd: #6eb1ff;
+  --dedo-ad: #a694ff;
+  --dedo-md: #f08bea;
+  --dedo-p: #c3cbe0;
+
+  --letra: 'Space Grotesk', system-ui, sans-serif;
+  --letra-codigo: 'JetBrains Mono', ui-monospace, monospace;
+
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 40px;
+  --radio: 14px;
+  --radio-s: 8px;
+  --sombra: 0 14px 40px rgb(0 0 0 / 45%);
+  --suave: 0.2s ease;
+}
+
+[data-tema='selva'] { --acento: #5ff0a5; --acento-2: #3fc7d6; }
+[data-tema='dorado'] { --acento: #ffc857; --acento-2: #ff9a62; }
+[data-tema='tecno'] { --acento: #b69bff; --acento-2: #4fd8ff; }
+[data-tema='volcan'] { --acento: #ff8a5c; --acento-2: #ff5f8a; }

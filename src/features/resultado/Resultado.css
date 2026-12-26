@@ -1,0 +1,14 @@
+.resultado { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--e5); align-items: start; padding-top: var(--e5); }
+.resultado-caja { display: grid; gap: var(--e4); padding: var(--e5); }
+.resultado-caja h2 { font-size: 1.25rem; color: var(--acento); }
+.resultado-estrellas { font-size: 2.6rem; line-height: 1; }
+.resultado-botones { display: flex; flex-wrap: wrap; gap: var(--e3); }
+.cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e4); }
+.cifras dt { font-size: 0.8rem; color: var(--texto-suave); }
+.cifras dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.explicado { max-height: 46vh; overflow: auto; margin: 0; padding: 0 var(--e3) 0 0; list-style: none; display: grid; gap: var(--e3); }
+.explicado li { display: grid; }
+.explicado code { white-space: pre-wrap; font-size: 0.95rem; }
+.explicado span:last-child { color: var(--texto-suave); font-size: 0.95rem; }
+.explicado li > span { padding-left: var(--e3); border-left: 2px solid var(--borde); }
+.consola { max-height: 20vh; overflow: auto; padding: var(--e3) var(--e4); border-radius: var(--radio-s); background: var(--oscuro); color: var(--bien); font: 0.95rem/1.6 var(--letra-codigo); }

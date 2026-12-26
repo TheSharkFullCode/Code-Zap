@@ -1,0 +1,13 @@
+.marcador { display: flex; align-items: center; gap: var(--e5); padding: var(--e2) var(--e4); background: var(--fondo-2); border-bottom: 1px solid var(--borde); overflow-x: auto; }
+.dato { display: grid; line-height: 1.15; white-space: nowrap; }
+.dato span, .energia span { font-size: 0.75rem; color: var(--texto-suave); }
+.dato b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.dato small { font-size: 0.85rem; color: var(--texto-suave); }
+.dato-fuerte b, .dato-fuerte small { color: var(--aviso); }
+.energia { flex: 1; min-width: 130px; }
+.energia-barra { height: 10px; border-radius: 9px; background: var(--panel-claro); overflow: hidden; }
+.energia-barra i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--acento-2), var(--acento)); transition: width var(--suave); }
+.energia-lista span { color: var(--aviso); font-weight: 700; }
+.energia-lista .energia-barra i { background: var(--aviso); animation: latir 0.6s ease infinite alternate; }
+.opciones { display: flex; gap: var(--e2); }
+@keyframes latir { to { opacity: 0.55; } }

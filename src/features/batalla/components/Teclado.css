@@ -1,0 +1,17 @@
+.teclado { display: flex; align-items: center; justify-content: center; gap: var(--e5); padding: var(--e2) var(--e4); background: var(--fondo-2); border-top: 1px solid var(--borde); }
+.teclado-ayuda { display: flex; align-items: center; gap: var(--e3); width: 330px; font-size: 1.05rem; font-weight: 600; }
+.teclado-ayuda b { min-width: 52px; padding: 2px var(--e3); border: 2px solid var(--dedo); border-radius: var(--radio-s); color: var(--dedo); font: 700 1.7rem var(--letra-codigo); text-align: center; }
+.teclado-filas { display: grid; gap: 3px; }
+.teclado-fila { display: flex; gap: 3px; }
+.teclado-fila:nth-child(2) { padding-left: 14px; }
+.teclado-fila:nth-child(3) { padding-left: 22px; }
+.teclado-fila:nth-child(5) { justify-content: center; }
+.tecla { width: 30px; height: 24px; display: grid; place-items: center; border-radius: 6px; border-bottom: 3px solid var(--dedo, var(--borde)); background: var(--panel-claro); color: var(--texto-suave); font: 500 0.8rem var(--letra-codigo); text-transform: uppercase; }
+.tecla-ancha { width: 44px; text-transform: none; }
+.tecla-espacio { width: 190px; }
+.tecla-activa { background: var(--dedo); color: var(--oscuro); font-weight: 700; box-shadow: 0 0 16px var(--dedo); }
+.tecla-ayuda { background: var(--texto); color: var(--oscuro); font-weight: 700; box-shadow: 0 0 14px var(--texto); }
+.dedo-mi { --dedo: var(--dedo-mi); } .dedo-ai { --dedo: var(--dedo-ai); } .dedo-ci { --dedo: var(--dedo-ci); }
+.dedo-ii { --dedo: var(--dedo-ii); } .dedo-id { --dedo: var(--dedo-id); } .dedo-cd { --dedo: var(--dedo-cd); }
+.dedo-ad { --dedo: var(--dedo-ad); } .dedo-md { --dedo: var(--dedo-md); } .dedo-p { --dedo: var(--dedo-p); }
+@media (max-width: 860px) { .teclado-filas { display: none; } }
