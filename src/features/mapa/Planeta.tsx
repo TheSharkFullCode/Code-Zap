@@ -2,6 +2,7 @@
 import type { CSSProperties, PointerEvent } from 'react'
 import { PLANETAS } from '../../data/imagenes'
 import type { Mundo } from '../../types/juego'
+import { Particulas } from './Particulas'
 import './Planeta.css'
 
 /** Ancho del botón, en tanto por ciento del mapa: algo más que la esfera. */
@@ -30,6 +31,7 @@ export function Planeta({ mundo, numero, elegido, estrellas, alElegir }: Props) 
       <span className="planeta-flota"><img className="planeta-cuerpo" src={imagen} alt="" /></span>
       <span className="planeta-luz" aria-hidden="true" />
       <span className="planeta-aro" aria-hidden="true" />
+      <Particulas />
       <span className="planeta-ficha">{mundo.icono} {mundo.resumen}</span>
       <span className="planeta-nombre">{numero}. {mundo.nombre}<small>⭐ {estrellas}/{mundo.niveles.length * 3}</small></span>
     </button>

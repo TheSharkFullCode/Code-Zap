@@ -1,0 +1,9 @@
+/* Cada planeta suelta lo suyo: nieve, hojas, arena, código o brasas. Solo se mueven mientras se ven. */
+.particulas { position: absolute; inset: -14%; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+.particulas i { position: absolute; left: var(--sale); width: var(--lado); height: var(--lado); font-style: normal; animation: none var(--tarda) linear var(--espera) infinite paused; }
+.planeta:is(:hover, :focus-visible) .particulas { opacity: 1; }
+.planeta:is(:hover, :focus-visible) .particulas i { animation-play-state: running; }
+
+/* Glaciar: nieve. */
+[data-tema='hielo'] .particulas i { top: 0; border-radius: 50%; background: #f2fbff; box-shadow: 0 0 8px var(--acento); animation-name: nevar; }
+@keyframes nevar { from { opacity: 0; transform: translateY(0); } 20%, 70% { opacity: 0.95; } to { opacity: 0; transform: translate(var(--desvio), 210px); } }
