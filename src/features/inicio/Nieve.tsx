@@ -1,20 +1,30 @@
-// Ventisca de la portada: copos finos que caen de lado y rachas de viento que los empujan.
+// Nieve de la portada: copos lentos que caen y se desvanecen y, cada cierto tiempo, una ventisca rápida.
 import { useEffect, useRef } from 'react'
+import { fuerzaVentisca } from './ventisca'
 
 const COPOS = 190
-/** Caída y viento en píxeles por segundo; racha: cuánto llega a soplar de más. */
-const VIENTO = { caida: 150, sopla: 190, racha: 330 } as const
+/** Píxeles por segundo de los copos de delante. Los del fondo van más despacio. */
+const CALMA = { cae: 34, sopla: 12 } as const
+const VENTISCA = { cae: 185, sopla: 400 } as const
+/** Segundos que vive un copo antes de deshacerse. */
+const VIDA = { minima: 7, extra: 9 } as const
+/** Parte de la vida en la que aparece y en la que se desvanece. */
+const APARECE = 0.12
+const DESAPARECE = 0.4
 const MARGEN = 60
 /** Un parón (otra pestaña) no hace saltar los copos. */
 const PASO_MAXIMO = 0.05
+const TAU = Math.PI * 2
 
-/** lejos: de 0 (al fondo, pequeño y lento) a 1 (delante). */
-interface Copo { x: number; y: number; lejos: number; fase: number }
+/** lejos: de 0 (al fondo, pequeño y lento) a 1 (delante). edad: de 0 (nace) a 1 (se deshace). */
+interface Copo { x: number; y: number; lejos: number; fase: number; edad: number; vida: number }
 
-const nuevoCopo = (): Copo => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, lejos: Math.random() ** 1.8, fase: Math.random() * 7 })
+const nuevoCopo = (edad = 0): Copo => ({
+  x: Math.random() * innerWidth, y: Math.random() * innerHeight * 0.85 - MARGEN,
+  lejos: Math.random() ** 1.6, fase: Math.random() * TAU, edad, vida: VIDA.minima + Math.random() * VIDA.extra,
+})
 
-/** Racha entre 0 y 1: dos ondas lentas que casi nunca coinciden, para que no parezca un ciclo. */
-const racha = (t: number) => Math.max(0, Math.sin(t * 0.45) * 0.6 + Math.sin(t * 0.17 + 1.3) * 0.5) ** 1.5
+const entre = (calma: number, ventisca: number, fuerza: number) => calma + (ventisca - calma) * fuerza
 
 export function Nieve() {
   const lienzoRef = useRef<HTMLCanvasElement>(null)
@@ -22,36 +32,40 @@ export function Nieve() {
     const lienzo = lienzoRef.current
     const ctx = lienzo?.getContext('2d')
     if (!lienzo || !ctx) return
-    const copos = Array.from({ length: COPOS }, nuevoCopo)
+    const copos = Array.from({ length: COPOS }, () => nuevoCopo(Math.random()))
     const medir = () => { lienzo.width = innerWidth; lienzo.height = innerHeight }
     let antes = performance.now()
+    let t = 0
     let turno = 0
     const pintar = (ahora: number) => {
       const dt = Math.min(PASO_MAXIMO, (ahora - antes) / 1000)
       antes = ahora
-      const t = ahora / 1000
+      t += dt
+      const fuerza = fuerzaVentisca(t)
       const { width: ancho, height: alto } = lienzo
-      const sopla = VIENTO.sopla + racha(t) * VIENTO.racha
       ctx.clearRect(0, 0, ancho, alto)
       ctx.strokeStyle = '#f2f8ff'
       ctx.lineCap = 'round'
-      for (const copo of copos) {
-        const fuerza = 0.35 + copo.lejos * 0.9
-        const vx = sopla * fuerza + Math.sin(t * 2 + copo.fase) * 26
-        const vy = VIENTO.caida * fuerza + Math.cos(t * 1.6 + copo.fase) * 18
+      copos.forEach((copo, i) => {
+        const cerca = 0.4 + copo.lejos * 0.8
+        // En calma se mecen de lado a lado; con viento, van casi rectos.
+        const vx = entre(CALMA.sopla, VENTISCA.sopla, fuerza) * cerca + Math.sin(t * 0.8 + copo.fase) * 16
+        const vy = entre(CALMA.cae, VENTISCA.cae, fuerza) * cerca + Math.cos(t * 0.6 + copo.fase) * 5
         copo.x += vx * dt
         copo.y += vy * dt
+        copo.edad += dt / copo.vida
+        if (copo.edad >= 1 || copo.y > alto + MARGEN) copos[i] = nuevoCopo()
         if (copo.x > ancho + MARGEN) copo.x = -MARGEN
-        if (copo.y > alto + MARGEN) { copo.y = -MARGEN; copo.x = Math.random() * (ancho + MARGEN) - MARGEN }
-        ctx.globalAlpha = 0.25 + copo.lejos * 0.55
-        ctx.lineWidth = 1.2 + copo.lejos * 3
-        // La estela crece con el viento: copo redondo en calma, raya en plena racha.
-        const estela = 0.012 + racha(t) * 0.028
+        const seVe = Math.max(0, Math.min(1, copo.edad / APARECE, (1 - copo.edad) / DESAPARECE))
+        ctx.globalAlpha = seVe * (0.35 + copo.lejos * 0.55)
+        ctx.lineWidth = 1.8 + copo.lejos * 3.6
+        // Copo redondo en calma; con la ventisca deja una estela corta.
+        const estela = fuerza * 0.03
         ctx.beginPath()
         ctx.moveTo(copo.x - vx * estela, copo.y - vy * estela)
-        ctx.lineTo(copo.x, copo.y)
+        ctx.lineTo(copo.x, copo.y + 0.01)
         ctx.stroke()
-      }
+      })
       turno = requestAnimationFrame(pintar)
     }
     medir()
