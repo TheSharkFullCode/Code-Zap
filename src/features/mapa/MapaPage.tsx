@@ -54,10 +54,10 @@ export function MapaPage({ inicial, alElegir, alVolver }: Props) {
       <section className="panel mundo" data-tema={elegido.tema} key={elegido.id}>
         <h2>{elegido.icono} {elegido.nombre} <small>{elegido.resumen}</small></h2>
         <ol>
-          {elegido.niveles.map((nivel) => {
+          {elegido.niveles.map((nivel, i) => {
             const abierto = estaAbierto(nivel.id, marcas)
             return (
-              <li key={nivel.id}>
+              <li key={nivel.id} style={{ animationDelay: `${i * 60}ms` }}>
                 <button className={`nivel ${nivel.jefe ? 'nivel-jefe' : ''}`} disabled={!abierto} onClick={() => alElegir(nivel.id)}>
                   <span>{nivel.jefe ? '👹 ' : ''}{nivel.titulo}</span>
                   {abierto ? <Estrellas ganadas={marcas[nivel.id]?.estrellas ?? 0} /> : <span aria-label="Cerrado">🔒</span>}
